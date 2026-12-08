@@ -1,0 +1,359 @@
+---
+const platforms = [
+  {
+    id: "macos-arm64",
+    label: "macOS (Apple Silicon)",
+    short: "macOS ARM64",
+    file: "mozitoolkit-2.0.0-macos-arm64.zip",
+    size: "4.8 MB (占位)",
+  },
+  {
+    id: "windows-x64",
+    label: "Windows (64-bit x86_64)",
+    short: "Windows x64",
+    file: "mozitoolkit-2.0.0-windows-x64.zip",
+    size: "5.2 MB (占位)",
+  },
+  {
+    id: "windows-arm64",
+    label: "Windows (ARM64)",
+    short: "Windows ARM64",
+    file: "mozitoolkit-2.0.0-windows-arm64.zip",
+    size: "5.0 MB (占位)",
+  },
+  {
+    id: "linux-x64",
+    label: "Linux (x86_64 manylinux)",
+    short: "Linux x64",
+    file: "mozitoolkit-2.0.0-linux-x64.zip",
+    size: "5.1 MB (占位)",
+  },
+  {
+    id: "macos-x64",
+    label: "macOS (Intel x64)",
+    short: "macOS x64",
+    file: "mozitoolkit-2.0.0-macos-x64.zip",
+    size: "4.9 MB (占位)",
+  },
+  {
+    id: "linux-arm64",
+    label: "Linux (ARM64)",
+    short: "Linux ARM64",
+    file: "mozitoolkit-2.0.0-linux-arm64.zip",
+    size: "4.9 MB (占位)",
+  },
+];
+
+const repoUrl = "https://cdn.mozi1924.com/mozitoolkit/index.json";
+const defaultPlatform = platforms[0];
+const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${defaultPlatform.file}?repository=${encodeURIComponent(repoUrl)}&blender_version_min=4.2.0`;
+---
+
+<section id="download" class="relative z-20 px-6 -mt-8 pb-12">
+  <div class="max-w-5xl mx-auto">
+    <div
+      class="rounded-2xl border border-[#3f89fc]/30 bg-[#151927]/95 backdrop-blur-xl shadow-2xl p-5 sm:p-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6"
+    >
+      <!-- Left: Add-on Identity & Metadata -->
+      <div class="flex items-start sm:items-center gap-4">
+        <img
+          src="/mtk-assets/logo.svg"
+          alt="MoziToolKit"
+          width="56"
+          height="56"
+          class="w-14 h-14 rounded-xl border border-white/10 shrink-0 shadow-lg"
+        />
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              MoziToolKit
+            </h2>
+            <span
+              class="px-2 py-0.5 rounded-md bg-[#3f89fc]/15 text-[#7cb2ff] text-xs font-mono border border-[#3f89fc]/30"
+            >
+              v2.0.0-concept
+            </span>
+            <span
+              class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-medium border border-amber-500/30"
+            >
+              CDN 占位预览 · 暂未开放实际下载
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-400">
+            兼容 <span class="text-gray-200">Blender 4.2+ / 5.0+ LTS</span> · 协议{" "}
+            <span class="text-gray-200">GPL-3.0-or-later</span> · 内置全平台 ABI3 原生内核
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Blender Extensions Style Platform Selector + Get Add-on Trigger -->
+      <div class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <label class="sr-only" for="mtk-platform-select">选择目标平台</label>
+        <select
+          id="mtk-platform-select"
+          class="rounded-xl bg-[#0e111b] border border-white/15 px-3.5 py-2.5 text-sm text-gray-100 focus:outline-none focus:border-[#3f89fc]"
+        >
+          {
+            platforms.map((p) => (
+              <option
+                value={p.id}
+                data-file={p.file}
+                data-size={p.size}
+                data-short={p.short}
+              >
+                {p.label}
+              </option>
+            ))
+          }
+        </select>
+
+        <button
+          id="mtk-get-addon-btn"
+          type="button"
+          popovertarget="mtk-install-popover"
+          class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#3f89fc] hover:bg-[#5397ff] text-white shadow-lg shadow-[#3f89fc]/30 transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          获取扩展 / Get Add-on
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blender Official Style Drag-to-Install Popover -->
+  <div
+    id="mtk-install-popover"
+    popover="auto"
+    role="dialog"
+    aria-labelledby="mtk-popover-title"
+    class="w-[min(92vw,540px)] rounded-2xl border border-white/15 bg-[#151824] text-white shadow-2xl p-6 space-y-5"
+  >
+    <div class="flex items-start justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img
+          src="/mtk-assets/logo.svg"
+          alt=""
+          width="36"
+          height="36"
+          class="w-9 h-9 rounded-lg border border-white/10"
+        />
+        <div>
+          <h3 id="mtk-popover-title" class="text-lg font-bold text-white">
+            安装 MoziToolKit 到 Blender
+          </h3>
+          <p class="text-xs text-gray-400">
+            当前目标平台：<span id="mtk-popover-platform" class="text-[#7cb2ff] font-medium">{defaultPlatform.short}</span>
+            · <span id="mtk-popover-size">{defaultPlatform.size}</span>
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="mtk-popover-close"
+        type="button"
+        aria-label="关闭安装弹窗"
+        class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Concept Notice -->
+    <div
+      class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-xs text-amber-200 leading-relaxed"
+    >
+      <strong>概念占位说明：</strong>此面板复刻了 Blender Extensions 官方拖拽安装流程。目前 CDN 与正式扩展仓库尚未部署，以下链接为占位 URL；上线后将按钮直接拖入 Blender 即可自动完成隔离安装。
+    </div>
+
+    <!-- Draggable Pill (Core Blender Extensions UX) -->
+    <div class="rounded-2xl border border-dashed border-[#3f89fc]/50 bg-[#0d1018] p-5 text-center space-y-3">
+      <a
+        id="mtk-drag-install-pill"
+        href={defaultPlaceholderUrl}
+        draggable="true"
+        class="group inline-flex items-center justify-center gap-3 w-full sm:w-auto px-6 py-3.5 rounded-full bg-gradient-to-r from-[#3f89fc] to-[#2c6ee0] hover:from-[#5397ff] hover:to-[#3f89fc] text-white font-semibold text-sm shadow-lg shadow-[#3f89fc]/25 cursor-grab active:cursor-grabbing select-none transition-all"
+      >
+        <svg class="w-4 h-4 text-white/80" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="9" cy="6" r="1.6" />
+          <circle cx="15" cy="6" r="1.6" />
+          <circle cx="9" cy="12" r="1.6" />
+          <circle cx="15" cy="12" r="1.6" />
+          <circle cx="9" cy="18" r="1.6" />
+          <circle cx="15" cy="18" r="1.6" />
+        </svg>
+        <span>按住并拖入 Blender 窗口安装</span>
+        <span class="px-2 py-0.5 rounded-full bg-black/25 text-[11px] font-mono">
+          DRAG ME
+        </span>
+      </a>
+
+      <p id="mtk-drag-feedback" class="text-xs text-gray-400 min-h-[1rem]">
+        或复制占位扩展链接：<code id="mtk-placeholder-filename" class="text-gray-300 font-mono">{defaultPlatform.file}</code>
+      </p>
+    </div>
+
+    <!-- 3-Step Visual Guide -->
+    <div class="grid grid-cols-3 gap-2.5 text-center">
+      <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3 space-y-1">
+        <div class="text-xs font-mono text-[#3f89fc]">STEP 01</div>
+        <div class="text-xs font-medium text-white">打开 Blender</div>
+        <div class="text-[11px] text-gray-400">支持 4.2+ / 5.0+ LTS</div>
+      </div>
+      <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3 space-y-1">
+        <div class="text-xs font-mono text-[#ea7601]">STEP 02</div>
+        <div class="text-xs font-medium text-white">拖入上方按钮</div>
+        <div class="text-[11px] text-gray-400">释放在窗口任意区域</div>
+      </div>
+      <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3 space-y-1">
+        <div class="text-xs font-mono text-emerald-400">STEP 03</div>
+        <div class="text-xs font-medium text-white">点击 OK 安装</div>
+        <div class="text-[11px] text-gray-400">自动隔离并启用扩展</div>
+      </div>
+    </div>
+
+    <!-- Footer Fallback Actions -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10 text-xs">
+      <button
+        id="mtk-manual-download-placeholder"
+        type="button"
+        disabled
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/5 text-gray-500 border border-white/10 cursor-not-allowed"
+        title="CDN 部署后开放离线 zip 包下载"
+      >
+        手动下载 .zip（CDN 筹备中）
+      </button>
+
+      <a
+        href="https://github.com/MoziToolKit/MoziToolKit"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 text-[#7cb2ff] hover:text-white transition-colors"
+      >
+        前往 GitHub 源码仓库 →
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const initDownloadBar = () => {
+    const select = document.getElementById("mtk-platform-select") as HTMLSelectElement | null;
+    const popover = document.getElementById("mtk-install-popover") as HTMLElement | null;
+    const triggerBtn = document.getElementById("mtk-get-addon-btn") as HTMLButtonElement | null;
+    const closeBtn = document.getElementById("mtk-popover-close") as HTMLButtonElement | null;
+    const dragPill = document.getElementById("mtk-drag-install-pill") as HTMLAnchorElement | null;
+    const platformText = document.getElementById("mtk-popover-platform");
+    const sizeText = document.getElementById("mtk-popover-size");
+    const filenameText = document.getElementById("mtk-placeholder-filename");
+    const feedbackText = document.getElementById("mtk-drag-feedback");
+
+    if (!select || !popover || !dragPill) return;
+
+    // Auto-detect OS platform as initial default
+    const ua = navigator.userAgent.toLowerCase();
+    const platformHint = ((navigator as unknown as { userAgentData?: { platform?: string } }).userAgentData?.platform || navigator.platform || "").toLowerCase();
+    if (ua.includes("win") || platformHint.includes("win")) {
+      select.value = ua.includes("arm") || ua.includes("aarch64") ? "windows-arm64" : "windows-x64";
+    } else if (ua.includes("linux") || platformHint.includes("linux")) {
+      select.value = ua.includes("arm") || ua.includes("aarch64") ? "linux-arm64" : "linux-x64";
+    } else {
+      select.value = "macos-arm64";
+    }
+
+    const repoUrl = "https://cdn.mozi1924.com/mozitoolkit/index.json";
+    const syncSelectedPlatform = () => {
+      const opt = select.selectedOptions[0];
+      if (!opt) return;
+      const file = opt.dataset.file || "mozitoolkit-2.0.0-macos-arm64.zip";
+      const size = opt.dataset.size || "占位";
+      const shortName = opt.dataset.short || opt.textContent || "";
+      const placeholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${file}?repository=${encodeURIComponent(repoUrl)}&blender_version_min=4.2.0`;
+
+      dragPill.href = placeholderUrl;
+      if (platformText) platformText.textContent = shortName;
+      if (sizeText) sizeText.textContent = size;
+      if (filenameText) filenameText.textContent = file;
+    };
+
+    syncSelectedPlatform();
+    select.addEventListener("change", syncSelectedPlatform);
+
+    dragPill.addEventListener("dragstart", (e) => {
+      if (!e.dataTransfer) return;
+      const url = dragPill.href;
+      e.dataTransfer.effectAllowed = "copyLink";
+      e.dataTransfer.setData("text/uri-list", url);
+      e.dataTransfer.setData("text/plain", url);
+      if (feedbackText) {
+        feedbackText.textContent = "已附带扩展安装 URI，请直接松手在 Blender 窗口中（当前为概念占位 URL）。";
+      }
+    });
+
+    dragPill.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (feedbackText) {
+        feedbackText.textContent = "概念阶段提示：当前尚未配置 CDN，请先体验拖拽交互或期待正式发布！";
+      }
+    });
+
+    // Top-layer exit transition fallback for browsers lacking `overlay` / discrete `display`
+    let supportsDisplayTransition: boolean | undefined;
+    const canTransitionDisplay = (): boolean => {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+        supportsDisplayTransition = false;
+        return false;
+      }
+      const probe = document.createElement("div");
+      probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = "none";
+      supportsDisplayTransition = getComputedStyle(probe).display === "block";
+      probe.remove();
+      return supportsDisplayTransition;
+    };
+
+    const supportsTopLayerExit = () =>
+      Boolean(window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay());
+
+    const closeTopLayer = async (el: HTMLElement) => {
+      if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+        el.classList.remove(":popover-open");
+        return;
+      }
+      if (!supportsTopLayerExit()) {
+        el.setAttribute("data-closing", "");
+        const animations = el.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => setTimeout(r, 2000)),
+          ]);
+        }
+        if (!el.hasAttribute("data-closing")) return;
+        el.removeAttribute("data-closing");
+      }
+      (el as HTMLElement & { hidePopover?: () => void }).hidePopover?.();
+    };
+
+    closeBtn?.addEventListener("click", () => {
+      void closeTopLayer(popover);
+    });
+
+    // Feature-detect native popover support for older browsers
+    if (!Object.hasOwn(HTMLElement.prototype, "popover") && triggerBtn) {
+      triggerBtn.addEventListener("click", () => {
+        popover.classList.toggle(":popover-open");
+      });
+    }
+  };
+
+  document.addEventListener("astro:page-load", initDownloadBar);
+</script>

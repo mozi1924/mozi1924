@@ -1,0 +1,150 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+---
+
+<section
+  id="mtk-hero-stage"
+  class="relative -mt-16 min-h-[100dvh] pt-16 overflow-hidden bg-[#38303f]"
+>
+  <!-- Solid #38303f placeholder while WebGL2 intro initializes; diagonal fallback only on [data-intro-fallback="true"] -->
+  <div
+    id="mtk-intro-backdrop"
+    class="absolute inset-0 pointer-events-none bg-[#38303f]"
+  >
+    <canvas
+      id="mtk-intro-canvas"
+      class="block w-full h-full"
+      aria-label="MoziToolKit 开场流体过渡背景"
+    ></canvas>
+    <!-- Subtle bottom vignette to blend cleanly into Stats band -->
+    <div
+      class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0d0f17] via-[#0d0f17]/45 to-transparent"
+    >
+    </div>
+  </div>
+
+  <!-- Exact MoziToolKit/logo.svg wrench split into two independently animated groups -->
+  <svg
+    id="mtk-wrench-svg"
+    viewBox="0 0 256 256"
+    preserveAspectRatio="xMidYMid meet"
+    aria-hidden="true"
+  >
+    <g id="mtk-wrench-master" transform="translate(128, 128) scale(0.82) translate(-138, -126)">
+      <!-- Jaw & guide (#3F89FC) — closed continuous loop so back piece never appears broken in motion -->
+      <g id="mtk-wrench-jaw">
+        <path
+          d="M132.28,92.58,150.9,74.34a8,8,0,0,1,11.25-.06l37.45,35.38a8,8,0,0,0,11.31,0l3.72-3.72a32,32,0,0,0,0-45.25l-45-42.35a8,8,0,0,0-11.32,0L108.12,68.19L84,92.12,58.34,117.66a8,8,0,0,0,0,11.31L71,141.66a8,8,0,0,0,11.31,0L108,116.4Z"
+          fill="none"
+          stroke="#3f89fc"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="16"
+        />
+      </g>
+
+      <!-- Handle body (#BB7907) -->
+      <g id="mtk-wrench-handle">
+        <path
+          d="M125.66,145.66a8,8,0,0,0,0-11.32L77,85a17,17,0,0,1,0-24h0a17,17,0,0,1,24,0l72.69,73.37a8,8,0,0,1,0,11.32L85,235a17,17,0,0,1-24,0h0a17,17,0,0,1,0-24Z"
+          fill="#bb7907"
+          stroke="#bb7907"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="16"
+        />
+      </g>
+    </g>
+  </svg>
+
+  <!-- Per-character animated wordmark -->
+  <h1 class="sr-only">MoZiToolKit</h1>
+  <div id="mtk-wordmark-overlay" aria-hidden="true"></div>
+
+  <!-- Synchronous FOUC guard before first paint (never hides when reduced motion is preferred) -->
+  <script is:inline>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.getElementById('mtk-hero-stage')?.setAttribute('data-intro-state', 'playing');
+    }
+  </script>
+
+  <!-- Post-intro Replay Control -->
+  <button
+    id="mtk-intro-replay"
+    type="button"
+    title="重播开场动画"
+    aria-label="重播开场动画"
+    class="mtk-hero-reveal mtk-hero-reveal--delayed absolute top-20 right-5 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 backdrop-blur-md text-xs text-gray-300 hover:text-white transition-colors cursor-pointer"
+  >
+    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+    <span>重播开场</span>
+  </button>
+
+  <!-- Two Upgraded Action Buttons anchored right underneath the MoZiToolKit wordmark -->
+  <div id="mtk-hero-actions" data-layout="compact">
+    <div class="mtk-hero-reveal mtk-hero-actions-inner flex flex-wrap items-center gap-3.5">
+      <a
+        href="#download"
+        class="mtk-cta-primary group inline-flex items-center justify-center gap-2.5 px-6 py-3 min-h-[46px] rounded-full font-semibold text-sm sm:text-base text-white hover:brightness-110"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>获取 Blender 扩展</span>
+        <svg class="w-4 h-4 opacity-75 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      </a>
+
+      <a
+        href="#wasm-preview"
+        class="mtk-cta-secondary group inline-flex items-center justify-center gap-2.5 px-6 py-3 min-h-[46px] rounded-full font-semibold text-sm sm:text-base text-white"
+      >
+        <span class="w-2 h-2 rounded-full bg-[#ea7601] shadow-[0_0_8px_#ea7601]" aria-hidden="true"></span>
+        <svg class="w-4 h-4 text-[#ffb347] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+          <line x1="12" y1="22.08" x2="12" y2="12" />
+        </svg>
+        <span>在线预览 WASM 引擎</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Scroll Indicator -->
+  <a
+    href="#stats"
+    class="mtk-hero-reveal mtk-hero-reveal--delayed mtk-scroll-bounce absolute bottom-5 left-1/2 -translate-x-1/2 z-10 text-white/55 hover:text-white transition-colors"
+    aria-label="向下滑动查看更多内容"
+  >
+    <Icon name="chevron-down" className="w-8 h-8" />
+  </a>
+</section>
+
+<script>
+  import { mountMtkIntro, type IntroController } from "../_intro/introStage";
+
+  let activeController: IntroController | null = null;
+
+  const initIntro = () => {
+    activeController?.destroy();
+    activeController = null;
+
+    const heroEl = document.getElementById("mtk-hero-stage");
+    if (heroEl) {
+      activeController = mountMtkIntro(heroEl);
+    }
+  };
+
+  document.addEventListener("astro:page-load", initIntro);
+  document.addEventListener("astro:before-swap", () => {
+    activeController?.destroy();
+    activeController = null;
+  });
+</script>

@@ -1,0 +1,71 @@
+<section class="py-20 px-6 bg-[#111]">
+  <div class="max-w-6xl mx-auto space-y-12">
+    <div class="text-center space-y-3">
+      <p class="text-xs font-mono uppercase tracking-[0.2em] text-[#3f89fc]">
+        Three-Pillar Architecture
+      </p>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">
+        三位一体协同生态体系
+      </h2>
+      <p class="text-sm sm:text-base text-gray-400 max-w-2xl mx-auto">
+        将计算密集型解析、遮挡剔除与图集装箱完全下沉至 Rust 内核，让 Blender 与浏览器都能获得同源一致的体素管线。
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <article
+        class="mtk-scroll-reveal rounded-2xl border border-[#ea7601]/30 bg-[#151722] p-6 space-y-4"
+      >
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-1 rounded-md bg-[#ea7601]/15 text-[#ffb347] text-xs font-mono">
+            MOD · JAVA
+          </span>
+          <span class="text-xs text-gray-500 font-mono">Fabric / Forge / NeoForge</span>
+        </div>
+        <h3 class="text-xl font-bold text-white">Yefira 伴生模组</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">
+          服务端权威体素扫描与实时选区协同，通过全双工 WebSocket 二进制流推送增量体素，支持 xxHash64 校验自愈与幽灵漫游模式。
+        </p>
+        <div class="pt-2 text-xs text-gray-500 font-mono">
+          → Minecraft Live Sync RFC v3.1
+        </div>
+      </article>
+
+      <article
+        class="mtk-scroll-reveal rounded-2xl border border-[#3f89fc]/40 bg-[#151a2a] p-6 space-y-4 shadow-lg shadow-[#3f89fc]/10"
+      >
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-1 rounded-md bg-[#3f89fc]/20 text-[#7cb2ff] text-xs font-mono">
+            CORE · RUST
+          </span>
+          <span class="text-xs text-gray-500 font-mono">PyO3 / ABI3 / WASM</span>
+        </div>
+        <h3 class="text-xl font-bold text-white">libmozitoolkit 内核</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">
+          无头体素计算底座：负责 `.mca` 直读、1.21+ 模型烘焙、6 向遮挡剔除、2D 图集装箱、66 种 Biome 色彩与下方浏览器 WASM 预览。
+        </p>
+        <div class="pt-2 text-xs text-[#7cb2ff] font-mono">
+          → Zero External Python Deps
+        </div>
+      </article>
+
+      <article
+        class="mtk-scroll-reveal rounded-2xl border border-white/10 bg-[#151722] p-6 space-y-4"
+      >
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-1 rounded-md bg-white/10 text-gray-200 text-xs font-mono">
+            DCC · BLENDER 5.0+
+          </span>
+          <span class="text-xs text-gray-500 font-mono">Python + DNA</span>
+        </div>
+        <h3 class="text-xl font-bold text-white">MoziToolKit 扩展</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">
+          Blender 宿主 UI 与场景装配层：通过 Buffer Protocol 与 Blender DNA 裸指针零拷贝直写几何，自动构建 Eevee Next / Cycles 规范 PBR 节点树。
+        </p>
+        <div class="pt-2 text-xs text-gray-500 font-mono">
+          → Buffer Protocol & GN Point Cloud
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

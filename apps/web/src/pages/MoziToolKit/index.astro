@@ -1,0 +1,44 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import MtkStyles from "./_components/MtkStyles.astro";
+import Hero from "./_components/Hero.astro";
+import Stats from "./_components/Stats.astro";
+import Showcase from "./_components/Showcase.astro";
+import DownloadBar from "./_components/DownloadBar.astro";
+import Architecture from "./_components/Architecture.astro";
+import Features from "./_components/Features.astro";
+import WasmPreviewSection from "./_components/WasmPreviewSection.astro";
+import FAQ from "./_components/FAQ.astro";
+import CTA from "./_components/CTA.astro";
+
+const customTitle = "MoziToolKit - 次世代 Minecraft × Blender 资产与实时协同管线";
+const customDescription =
+  "面向 Blender 5.0+ LTS 的高性能 Minecraft 资产处理、规范 PBR 着色器与实时协同系统。由 Rust 引擎 libmozitoolkit 驱动，提供浏览器 WebAssembly 本地存档预览。";
+---
+
+<Layout
+  title={customTitle}
+  description={customDescription}
+  lang="zh-CN"
+  keywords="MoziToolKit, libmozitoolkit, Blender, Minecraft, WebAssembly, Yefira, Live Sync, Anvil"
+>
+  <MtkStyles />
+
+  <Hero />
+
+  <Stats />
+
+  <Showcase />
+
+  <DownloadBar />
+
+  <Architecture />
+
+  <Features />
+
+  <WasmPreviewSection />
+
+  <FAQ />
+
+  <CTA />
+</Layout>

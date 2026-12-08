@@ -1,0 +1,49 @@
+---
+const faqs = [
+  {
+    q: "为什么采用“拖拽到 Blender 窗口”的安装方式？",
+    a: "Blender 4.2+ 与 5.0+ LTS 引入了全新的 Extensions Platform 隔离架构。在官方扩展生态中，用户只需从网页将扩展安装链接拖入 Blender 窗口，Blender 即会自动完成签名、平台 ABI3 Wheel 匹配与沙盒化安装，无需手动寻找插件目录或解压压缩包。",
+  },
+  {
+    q: "在网页预览区选择本地 Minecraft 存档，文件会上传到服务器吗？",
+    a: "不会。在线预览器由编译为 WebAssembly 的 libmozitoolkit 内核在浏览器本地内存中直接运行。你的 .mca 区域文件、level.dat 和 .mtkcache 只会在浏览器沙盒内被读取和网格化，零数据上传；仅当你主动勾选“联网头颅皮肤”时，浏览器才会向 Minecraft 皮肤 CDN 发起只读请求。",
+  },
+  {
+    q: "读取本地存档时为什么需要额外提供 .mtkcache 文件？",
+    a: ".mtkcache 包含了已烘焙好的原版/模组方块模型、2D 矩形装箱图集与 66 种生物群系调色板元数据，这让 WASM 引擎在仅有 2.5 MB 体积的情况下无需绑定庞大的 Minecraft 客户端资源包即可完成高精度还原。如果你只是想快速体验，可以直接点击“加载内置示例场景”。",
+  },
+  {
+    q: "为什么目前下载栏的 CDN 链接和手动下载按钮处于占位状态？",
+    a: "当前页面为 MoziToolKit 2.0 的概念展示与 UI 验证版本，用于对齐品牌视觉、Blender 扩展拖拽安装交互以及 libmtk-wasm 网页端预览能力。待多平台 CI 发布管道与 CDN 分发节点就绪后，将接入真实的扩展索引与安装包直链。",
+  },
+];
+---
+
+<section class="py-20 px-6 bg-[#0d0f17] border-t border-white/5">
+  <div class="max-w-4xl mx-auto space-y-10">
+    <div class="text-center space-y-2">
+      <p class="text-xs font-mono uppercase tracking-[0.2em] text-[#ea7601]">FAQ</p>
+      <h2 id="mtk-faq-heading" class="text-3xl sm:text-4xl font-bold text-white">
+        常见问题解答
+      </h2>
+    </div>
+
+    <div class="mtk-accordion space-y-3" aria-labelledby="mtk-faq-heading">
+      {
+        faqs.map((item, idx) => (
+          <details
+            open={idx === 0}
+            class="rounded-2xl border border-white/10 bg-[#151823] px-5 py-4"
+          >
+            <summary class="text-sm sm:text-base font-semibold text-white py-1 select-none">
+              <span>{item.q}</span>
+            </summary>
+            <div class="pt-3 pl-6 text-xs sm:text-sm text-gray-400 leading-relaxed">
+              {item.a}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

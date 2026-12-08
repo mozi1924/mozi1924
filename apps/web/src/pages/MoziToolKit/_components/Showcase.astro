@@ -1,0 +1,68 @@
+---
+import { Image } from "astro:assets";
+import heroPreviewImg from "@/assets/mozitoolkit/Screenshot From 2026-10-05 23-33-43.png";
+---
+
+<section id="showcase" class="pt-14 pb-20 px-6 bg-gradient-to-b from-[#0d0f17] to-[#111]">
+  <div class="max-w-6xl mx-auto space-y-10">
+    <div class="text-center max-w-3xl mx-auto space-y-3">
+      <p class="text-xs font-mono uppercase tracking-[0.2em] text-[#3f89fc]">
+        Blender 5.0+ Viewport Pipeline
+      </p>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">
+        原生视口工作流与零拷贝装配
+      </h2>
+      <p class="text-sm sm:text-base text-gray-400 leading-relaxed">
+        Blender 前端通过 Buffer Protocol 与 DNA 裸指针直写几何网格，自动构建兼容 Eevee Next 与 Cycles 的标准 Principled 着色节点树。
+      </p>
+    </div>
+
+    <div class="max-w-5xl mx-auto">
+      <div
+        class="mtk-scroll-reveal rounded-2xl border border-white/10 bg-[#141722]/90 shadow-2xl overflow-hidden"
+      >
+        <!-- Window Chrome -->
+        <div
+          class="flex items-center justify-between px-4 py-2.5 bg-[#1a1e2e] border-b border-white/10"
+        >
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+            <span class="ml-3 text-xs text-gray-400 font-mono">
+              Blender 5.0 LTS — MoziToolKit 2.0 Pipeline
+            </span>
+          </div>
+          <span
+            class="px-2.5 py-0.5 rounded-md bg-white/5 text-[11px] text-gray-400 border border-white/10"
+          >
+            概念主视觉占位图 · 后续替换为正式宣传渲染图
+          </span>
+        </div>
+
+        <div class="relative aspect-[16/9] bg-[#0b0d14] overflow-hidden">
+          <Image
+            src={heroPreviewImg}
+            alt="MoziToolKit 在 Blender 中的管线与着色器工作流预览"
+            class="w-full h-full object-cover"
+            loading="lazy"
+          />
+          <div
+            class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111]/70 via-transparent to-transparent"
+          >
+          </div>
+          <div
+            class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-300"
+          >
+            <span class="px-3 py-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/10">
+              LabPBR 通道解码 · Smooth AO · 66 种原版群系调色板
+            </span>
+            <span class="px-3 py-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/10 font-mono text-[#7cb2ff]">
+              Zero-Copy DNA Injection
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

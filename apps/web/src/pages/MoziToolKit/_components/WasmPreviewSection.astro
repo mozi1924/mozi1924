@@ -1,0 +1,32 @@
+---
+import MtkWasmViewer from "./MtkWasmViewer";
+---
+
+<section id="wasm-preview" class="py-20 px-6 bg-[#111]">
+  <div class="max-w-7xl mx-auto space-y-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="space-y-2.5">
+        <p class="text-xs font-mono uppercase tracking-[0.2em] text-[#3f89fc]">
+          Interactive WebAssembly Lab
+        </p>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white">
+          浏览器本地存档与场景 3D 预览
+        </h2>
+        <p class="text-sm sm:text-base text-gray-400 max-w-3xl">
+          直接由 <code class="text-[#7cb2ff]">libmtk-wasm</code> 驱动：选择本地 Minecraft 存档目录（搭配 <code class="text-[#ffb347]">.mtkcache</code>）或独立 <code class="text-[#7cb2ff]">.mtkscene</code> 场景包，无需后端服务器即可实时体会 Rust 网格重构管线。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 text-xs text-gray-400">
+        <span class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10">
+          100% 本地 WASM 计算
+        </span>
+        <span class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10">
+          Three.js 自定义 PBR 着色
+        </span>
+      </div>
+    </div>
+
+    <MtkWasmViewer client:visible />
+  </div>
+</section>

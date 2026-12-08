@@ -228,8 +228,8 @@ export default defineConfig({
             return item;
           }
 
-          // 5. Mozi Rig Showcase & Docs
-          if (pathname === '/mozi-rig') {
+          // 5. Mozi Rig & MoziToolKit Showcase
+          if (pathname === '/mozi-rig' || pathname === '/MoziToolKit') {
             item.changefreq = 'weekly';
             item.priority = 0.9;
             return item;
