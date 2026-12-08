@@ -41,21 +41,21 @@ const capabilities = [
   },
   {
     id: "04",
-    tag: "INTEROP & MULTI-UV",
+    tag: "PIXEL SCULPT & .MTKSCENE",
     accent: "#3f89fc",
-    title: "外部导入兼容与多 UV 无损重贴",
+    title: "像素级拓扑雕刻与 .mtkscene 场景包",
     description:
-      "针对 jmc2obj、Mineways、Ice-Cube 等传统工具导出的模型，自动清洗损坏的自定义法线，保留原始 Local UV 并将图集坐标写入独立 MTK_Atlas 层；换材质包时按面级来源属性原地自愈，不破坏已有拓扑与 UV。",
+      "内置 Adaptive Pixel Split（1px = 1 面确定性切分）、Auto Extrude Repair（INWARD / OUTWARD / SMART 侧面 UV 修复）、Random Extrude 噪声浮雕与 Alpha 透明面筛选，并支持一键清除无效 custom_normal 与 jmc2obj 流体 UV 修复；同时可将场景按需裁剪 Mini-Atlas 打包为自包含 .mtkscene 便携分享。",
     specs: [
-      "保留 Local UV · MTK_Atlas 无损重映射",
-      "一键清除无效 custom_normal & 最近邻采样",
-      "植物风场程序化摇摆（Foliage Waving）",
+      "Adaptive Pixel Split · 智能挤出侧面 UV 修复",
+      "Random Extrude 噪声浮雕 & Alpha 透明面筛选",
+      "清除 custom_normal · jmc2obj 流体 UV · .mtkscene",
     ],
   },
 ] as const;
 ---
 
-<section id="features" class="py-20 px-6 bg-[#0e1017] border-t border-white/5">
+<section id="features" class="py-20 px-6 bg-[#0e1017] border-t border-white/5 scroll-mt-24">
   <div class="max-w-6xl mx-auto space-y-12">
     <div class="text-center space-y-3">
       <p class="text-xs font-mono uppercase tracking-[0.2em] text-[#ea7601]">

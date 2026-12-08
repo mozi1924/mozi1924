@@ -7,7 +7,7 @@ pinned: true
 pinnedOrder: 0
 description: "面向 Blender 5.0+ (LTS) 的高性能 Minecraft 资产处理、规范 PBR 着色器管线与实时协同插件前端。由 libmozitoolkit (Rust) 驱动，配合 Yefira 模组实现双向 Live Sync。"
 repoUrl: "https://github.com/MoziToolKit/MoziToolKit"
-homepage: "https://github.com/MoziToolKit/MoziToolKit"
+homepage: "https://mozi1924.com/MoziToolKit/"
 stars: 2
 forks: 0
 language: "Python"
@@ -77,8 +77,8 @@ MoziToolKit 并非单一孤立插件，而是由三大核心工程紧密协作�
   - 内置 66 种原版规范生物群系，提供温度/湿度双线性三角坐标采样与 Linear RGBA 色彩转换。
   - 面级群系属性注入，实现视口亚毫秒级无缝群系切换。
 - **逐帧动态材质 (Animated Textures)**：解析 `.mcmeta` 动画元数据，生成由时间轴直接驱动的逐帧切换着色器节点组。
-- **导入生态兼容与材质自愈**：自适应兼容 `jmc2obj`、`Mineways`、`Ice-Cube` 与通用导出模型；支持基于面级来源属性的一键原地无损材质自愈。
-- **外部网格多 UV 与无损重贴**：原始 local UV 保留在独立 UV Map 中，图集 UV 写入 `MTK_Atlas`；图集布局不变时复用现有 Atlas UV 仅替换贴图，布局变化时从 local UV 重新映射，换包不再破坏原始 UV。
+- **场景交换与便携导出 (`.mtkscene`)**：支持将世界选区连同裁剪后的 Mini-Atlas（自动 UV 重映射）与 Tree-Shaken 方块模型库打包为单一自包含 `.mtkscene` 文件，脱离原版资源即可在 Blender 或浏览器 WASM 端独立还原。
+- **旧导出工具修复**：支持 `jmc2obj` 倾斜流体 UV 修复与一键清除无效 `custom_normal` 属性。
 
 ### 5. 几何、UV 与拓扑算子 (Mesh & UV Operators)
 - **自适应像素切分 (Adaptive Pixel Split)**：依据贴图像素密度自适应细分平面，实现 1 面 = 1 像素高精度网格，保持顶点组权重与多属性双线性插值。

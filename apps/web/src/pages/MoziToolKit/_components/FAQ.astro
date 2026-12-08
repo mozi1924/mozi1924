@@ -6,15 +6,15 @@ const faqs = [
   },
   {
     q: "在网页预览区选择本地 Minecraft 存档，文件会上传到服务器吗？",
-    a: "不会。在线预览器由编译为 WebAssembly 的 libmozitoolkit 内核在浏览器本地内存中直接运行。你的 .mca 区域文件、level.dat 和 .mtkcache 只会在浏览器沙盒内被读取和网格化，零数据上传；仅当你主动勾选“联网头颅皮肤”时，浏览器才会向 Minecraft 皮肤 CDN 发起只读请求。",
+    a: "不会。在线预览器由编译为 WebAssembly 的 libmozitoolkit 内核在浏览器本地内存中直接运行。你的 .mca 区域文件与 level.dat 只会在浏览器沙盒内被读取和网格化，零数据上传；仅当你主动勾选“联网头颅皮肤”时，浏览器才会向 Minecraft 皮肤 CDN 发起只读请求。",
   },
   {
-    q: "读取本地存档时为什么需要额外提供 .mtkcache 文件？",
-    a: ".mtkcache 包含了已烘焙好的原版/模组方块模型、2D 矩形装箱图集与 66 种生物群系调色板元数据，这让 WASM 引擎在仅有 2.5 MB 体积的情况下无需绑定庞大的 Minecraft 客户端资源包即可完成高精度还原。如果你只是想快速体验，可以直接点击“加载内置示例场景”。",
+    q: "打开本地存档时方块模型与贴图是如何获取的？",
+    a: "为保持 WASM 内核轻量（约 2.7 MB），页面不会在打开时预载庞大的原版资源。仅当你实际选择本地存档目录并确认同意 Minecraft / Mojang EULA 后，浏览器才会按需下载预烘焙的 MC 26.2 + SPBR 22.5 资产缓存（约 17.0 MB）并仅保留在当前会话内存中；若你已有自定义 .mtkcache，也可直接拖入视口覆盖。只想快速体验可点击“加载内置示例（1.5 MB）”。",
   },
   {
-    q: "为什么目前下载栏的 CDN 链接和手动下载按钮处于占位状态？",
-    a: "当前页面为 MoziToolKit 2.0 的概念展示与 UI 验证版本，用于对齐品牌视觉、Blender 扩展拖拽安装交互以及 libmtk-wasm 网页端预览能力。待多平台 CI 发布管道与 CDN 分发节点就绪后，将接入真实的扩展索引与安装包直链。",
+    q: "如何在 Blender 中自动接收 MoziToolKit 的扩展更新？",
+    a: "在 Blender 4.2+ / 5.0+ 的「偏好设置 → 获取扩展 (Get Extensions)」中添加官方扩展仓库 URL（https://assets.mozi1924.com/mozitoolkit/index.json），或者直接将本页下载栏中的安装胶囊拖入 Blender 窗口，即可在沙盒隔离环境中安装与更新；也可点击手动下载 .zip 或前往 GitHub Releases 获取离线包。",
   },
 ];
 ---

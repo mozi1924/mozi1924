@@ -499,8 +499,7 @@ export default function PipelineStage() {
   return (
     <div
       ref={trackRef}
-      className="relative max-w-7xl mx-auto"
-      style={{ height: '1060vh' }}
+      className="mtk-pipeline-track relative max-w-7xl mx-auto"
     >
       <div
         ref={stageRef}

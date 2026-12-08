@@ -4,52 +4,52 @@ const platforms = [
     id: "macos-arm64",
     label: "macOS (Apple Silicon)",
     short: "macOS ARM64",
-    file: "mozitoolkit-2.0.0-macos-arm64.zip",
-    size: "4.8 MB (占位)",
+    file: "mozitoolkit-macos-arm64.zip",
+    size: "—",
   },
   {
     id: "windows-x64",
     label: "Windows (64-bit x86_64)",
     short: "Windows x64",
-    file: "mozitoolkit-2.0.0-windows-x64.zip",
-    size: "5.2 MB (占位)",
+    file: "mozitoolkit-windows-x64.zip",
+    size: "—",
   },
   {
     id: "windows-arm64",
     label: "Windows (ARM64)",
     short: "Windows ARM64",
-    file: "mozitoolkit-2.0.0-windows-arm64.zip",
-    size: "5.0 MB (占位)",
+    file: "mozitoolkit-windows-arm64.zip",
+    size: "—",
   },
   {
     id: "linux-x64",
     label: "Linux (x86_64 manylinux)",
     short: "Linux x64",
-    file: "mozitoolkit-2.0.0-linux-x64.zip",
-    size: "5.1 MB (占位)",
+    file: "mozitoolkit-linux-x64.zip",
+    size: "—",
   },
   {
     id: "macos-x64",
     label: "macOS (Intel x64)",
     short: "macOS x64",
-    file: "mozitoolkit-2.0.0-macos-x64.zip",
-    size: "4.9 MB (占位)",
+    file: "mozitoolkit-macos-x64.zip",
+    size: "—",
   },
   {
     id: "linux-arm64",
     label: "Linux (ARM64)",
     short: "Linux ARM64",
-    file: "mozitoolkit-2.0.0-linux-arm64.zip",
-    size: "4.9 MB (占位)",
+    file: "mozitoolkit-linux-arm64.zip",
+    size: "—",
   },
 ];
 
-const repoUrl = "https://cdn.mozi1924.com/mozitoolkit/index.json";
+const repoUrl = "https://assets.mozi1924.com/mozitoolkit/index.json";
+const fallbackReleasesUrl = "https://github.com/MoziToolKit/MoziToolKit/releases";
 const defaultPlatform = platforms[0];
-const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${defaultPlatform.file}?repository=${encodeURIComponent(repoUrl)}&blender_version_min=4.2.0`;
 ---
 
-<section id="download" class="relative z-20 px-6 -mt-8 pb-12">
+<section id="download" class="relative z-20 px-6 pt-8 pb-12 scroll-mt-24">
   <div class="max-w-5xl mx-auto">
     <div
       class="rounded-2xl border border-[#3f89fc]/30 bg-[#151927]/95 backdrop-blur-xl shadow-2xl p-5 sm:p-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6"
@@ -69,14 +69,16 @@ const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${def
               MoziToolKit
             </h2>
             <span
+              id="mtk-version-badge"
               class="px-2 py-0.5 rounded-md bg-[#3f89fc]/15 text-[#7cb2ff] text-xs font-mono border border-[#3f89fc]/30"
             >
-              v2.0.0-concept
+              Public Beta
             </span>
             <span
-              class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-medium border border-amber-500/30"
+              id="mtk-repo-status"
+              class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-medium border border-emerald-500/30"
             >
-              CDN 占位预览 · 暂未开放实际下载
+              Blender Extensions 仓库 · 连接中
             </span>
           </div>
           <p class="text-xs sm:text-sm text-gray-400">
@@ -130,7 +132,7 @@ const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${def
     popover="auto"
     role="dialog"
     aria-labelledby="mtk-popover-title"
-    class="w-[min(92vw,540px)] rounded-2xl border border-white/15 bg-[#151824] text-white shadow-2xl p-6 space-y-5"
+    class="w-[min(92vw,560px)] rounded-2xl border border-white/15 bg-[#151824] text-white shadow-2xl p-6 space-y-5"
   >
     <div class="flex items-start justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -148,6 +150,7 @@ const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${def
           <p class="text-xs text-gray-400">
             当前目标平台：<span id="mtk-popover-platform" class="text-[#7cb2ff] font-medium">{defaultPlatform.short}</span>
             · <span id="mtk-popover-size">{defaultPlatform.size}</span>
+            · <span id="mtk-popover-version" class="font-mono text-gray-300">Public Beta</span>
           </p>
         </div>
       </div>
@@ -164,18 +167,33 @@ const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${def
       </button>
     </div>
 
-    <!-- Concept Notice -->
+    <!-- Live Repository Notice -->
     <div
-      class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-xs text-amber-200 leading-relaxed"
+      id="mtk-repo-notice"
+      class="rounded-xl bg-[#3f89fc]/10 border border-[#3f89fc]/30 px-3.5 py-2.5 text-xs text-blue-100 leading-relaxed space-y-2"
     >
-      <strong>概念占位说明：</strong>此面板复刻了 Blender Extensions 官方拖拽安装流程。目前 CDN 与正式扩展仓库尚未部署，以下链接为占位 URL；上线后将按钮直接拖入 Blender 即可自动完成隔离安装。
+      <p id="mtk-repo-notice-text">
+        正在同步官方扩展仓库索引，支持在 Blender <strong>获取扩展 (Get Extensions)</strong> 中自动接收更新。
+      </p>
+      <div class="flex items-center gap-2">
+        <code class="flex-1 truncate px-2.5 py-1.5 rounded-lg bg-black/35 border border-white/10 font-mono text-[11px] text-[#9bc4ff]">
+          {repoUrl}
+        </code>
+        <button
+          id="mtk-copy-repo-btn"
+          type="button"
+          class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-medium text-white transition-colors cursor-pointer"
+        >
+          复制仓库 URL
+        </button>
+      </div>
     </div>
 
     <!-- Draggable Pill (Core Blender Extensions UX) -->
     <div class="rounded-2xl border border-dashed border-[#3f89fc]/50 bg-[#0d1018] p-5 text-center space-y-3">
       <a
         id="mtk-drag-install-pill"
-        href={defaultPlaceholderUrl}
+        href={fallbackReleasesUrl}
         draggable="true"
         class="group inline-flex items-center justify-center gap-3 w-full sm:w-auto px-6 py-3.5 rounded-full bg-gradient-to-r from-[#3f89fc] to-[#2c6ee0] hover:from-[#5397ff] hover:to-[#3f89fc] text-white font-semibold text-sm shadow-lg shadow-[#3f89fc]/25 cursor-grab active:cursor-grabbing select-none transition-all"
       >
@@ -194,7 +212,7 @@ const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${def
       </a>
 
       <p id="mtk-drag-feedback" class="text-xs text-gray-400 min-h-[1rem]">
-        或复制占位扩展链接：<code id="mtk-placeholder-filename" class="text-gray-300 font-mono">{defaultPlatform.file}</code>
+        拖拽上方按钮至 Blender 窗口安装，或点击按钮复制仓库 URL：<code id="mtk-archive-filename" class="text-gray-300 font-mono">{defaultPlatform.file}</code>
       </p>
     </div>
 
@@ -217,17 +235,17 @@ const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${def
       </div>
     </div>
 
-    <!-- Footer Fallback Actions -->
+    <!-- Footer Actions -->
     <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10 text-xs">
-      <button
-        id="mtk-manual-download-placeholder"
-        type="button"
-        disabled
-        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/5 text-gray-500 border border-white/10 cursor-not-allowed"
-        title="CDN 部署后开放离线 zip 包下载"
+      <a
+        id="mtk-manual-download-link"
+        href={fallbackReleasesUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-colors"
       >
-        手动下载 .zip（CDN 筹备中）
-      </button>
+        前往 GitHub Releases 下载 .zip
+      </a>
 
       <a
         href="https://github.com/MoziToolKit/MoziToolKit"
@@ -242,6 +260,102 @@ const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${def
 </section>
 
 <script>
+  interface ExtensionIndexEntry {
+    id?: string;
+    version?: string;
+    platforms?: string[];
+    archive_url?: string;
+    archive_size?: number;
+    blender_version_min?: string;
+  }
+
+  interface ExtensionIndexPayload {
+    data?: ExtensionIndexEntry[];
+  }
+
+  const REPO_URL = "https://assets.mozi1924.com/mozitoolkit/index.json";
+  const GITHUB_RELEASES_URL = "https://github.com/MoziToolKit/MoziToolKit/releases";
+
+  function compareVersionsDesc(a: string, b: string): number {
+    const parse = (v: string) =>
+      v
+        .replace(/^v/i, "")
+        .split(/[-.+]/)
+        .map((part) => (/^\d+$/.test(part) ? Number.parseInt(part, 10) : part));
+    const pa = parse(a);
+    const pb = parse(b);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const va = pa[i];
+      const vb = pb[i];
+      if (va === undefined) return 1;
+      if (vb === undefined) return -1;
+      if (typeof va === "number" && typeof vb === "number") {
+        if (va !== vb) return vb - va;
+      } else {
+        const sa = String(va);
+        const sb = String(vb);
+        if (sa !== sb) return sb.localeCompare(sa);
+      }
+    }
+    return 0;
+  }
+
+  function pickEntryForPlatform(
+    entries: ExtensionIndexEntry[],
+    platformId: string,
+  ): ExtensionIndexEntry | null {
+    const exactMatches = entries.filter(
+      (item) => Array.isArray(item.platforms) && item.platforms.includes(platformId),
+    );
+    if (exactMatches.length > 0) {
+      return [...exactMatches].sort((a, b) =>
+        compareVersionsDesc(a.version || "", b.version || ""),
+      )[0];
+    }
+    const universalMatches = entries.filter(
+      (item) => !item.platforms || item.platforms.length === 0,
+    );
+    if (universalMatches.length > 0) {
+      return [...universalMatches].sort((a, b) =>
+        compareVersionsDesc(a.version || "", b.version || ""),
+      )[0];
+    }
+    return entries[0] || null;
+  }
+
+  function formatArchiveSize(bytes?: number): string {
+    if (typeof bytes !== "number" || !Number.isFinite(bytes) || bytes <= 0) {
+      return "—";
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
   const initDownloadBar = () => {
     const select = document.getElementById("mtk-platform-select") as HTMLSelectElement | null;
     const popover = document.getElementById("mtk-install-popover") as HTMLElement | null;
@@ -250,39 +364,167 @@ const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${def
     const dragPill = document.getElementById("mtk-drag-install-pill") as HTMLAnchorElement | null;
     const platformText = document.getElementById("mtk-popover-platform");
     const sizeText = document.getElementById("mtk-popover-size");
-    const filenameText = document.getElementById("mtk-placeholder-filename");
+    const popoverVersionText = document.getElementById("mtk-popover-version");
+    const versionBadge = document.getElementById("mtk-version-badge");
+    const repoStatusBadge = document.getElementById("mtk-repo-status");
+    const repoNotice = document.getElementById("mtk-repo-notice");
+    const repoNoticeText = document.getElementById("mtk-repo-notice-text");
+    const copyRepoBtn = document.getElementById("mtk-copy-repo-btn") as HTMLButtonElement | null;
+    const filenameText = document.getElementById("mtk-archive-filename");
     const feedbackText = document.getElementById("mtk-drag-feedback");
+    const manualDownloadLink = document.getElementById(
+      "mtk-manual-download-link",
+    ) as HTMLAnchorElement | null;
 
-    if (!select || !popover || !dragPill) return;
+    if (!select || !popover || !dragPill || select.dataset.mtkBound === "1") return;
+    select.dataset.mtkBound = "1";
 
     // Auto-detect OS platform as initial default
     const ua = navigator.userAgent.toLowerCase();
-    const platformHint = ((navigator as unknown as { userAgentData?: { platform?: string } }).userAgentData?.platform || navigator.platform || "").toLowerCase();
+    const platformHint = (
+      (navigator as unknown as { userAgentData?: { platform?: string } }).userAgentData
+        ?.platform ||
+      navigator.platform ||
+      ""
+    ).toLowerCase();
     if (ua.includes("win") || platformHint.includes("win")) {
       select.value = ua.includes("arm") || ua.includes("aarch64") ? "windows-arm64" : "windows-x64";
     } else if (ua.includes("linux") || platformHint.includes("linux")) {
       select.value = ua.includes("arm") || ua.includes("aarch64") ? "linux-arm64" : "linux-x64";
-    } else {
+    } else if (ua.includes("mac") || platformHint.includes("mac")) {
       select.value = "macos-arm64";
     }
 
-    const repoUrl = "https://cdn.mozi1924.com/mozitoolkit/index.json";
+    let liveEntries: ExtensionIndexEntry[] | null = null;
+    let isLiveRepoReady = false;
+
     const syncSelectedPlatform = () => {
       const opt = select.selectedOptions[0];
       if (!opt) return;
-      const file = opt.dataset.file || "mozitoolkit-2.0.0-macos-arm64.zip";
-      const size = opt.dataset.size || "占位";
-      const shortName = opt.dataset.short || opt.textContent || "";
-      const placeholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${file}?repository=${encodeURIComponent(repoUrl)}&blender_version_min=4.2.0`;
+      const selectedPlatform = opt.value || "macos-arm64";
+      const fallbackFile = opt.dataset.file || "mozitoolkit.zip";
+      const shortName = opt.dataset.short || opt.textContent || selectedPlatform;
 
-      dragPill.href = placeholderUrl;
       if (platformText) platformText.textContent = shortName;
-      if (sizeText) sizeText.textContent = size;
-      if (filenameText) filenameText.textContent = file;
+
+      if (liveEntries && liveEntries.length > 0) {
+        const entry = pickEntryForPlatform(liveEntries, selectedPlatform);
+        if (entry && entry.archive_url) {
+          const resolvedArchiveUrl = new URL(entry.archive_url, REPO_URL).toString();
+          const minBlender = entry.blender_version_min || "4.2.0";
+          const installUri = `${resolvedArchiveUrl}?repository=${encodeURIComponent(REPO_URL)}&blender_version_min=${encodeURIComponent(minBlender)}`;
+          const rawVersion = (entry.version || "").trim();
+          const displayVersion = rawVersion
+            ? rawVersion.startsWith("v")
+              ? rawVersion
+              : `v${rawVersion}`
+            : "Public Beta";
+          const formattedSize = formatArchiveSize(entry.archive_size);
+          const archiveFilename =
+            resolvedArchiveUrl.split("/").pop()?.split("?")[0] || fallbackFile;
+
+          dragPill.href = installUri;
+          if (versionBadge) versionBadge.textContent = displayVersion;
+          if (popoverVersionText) popoverVersionText.textContent = displayVersion;
+          if (sizeText) sizeText.textContent = formattedSize;
+          if (filenameText) filenameText.textContent = archiveFilename;
+          if (manualDownloadLink) {
+            manualDownloadLink.href = resolvedArchiveUrl;
+            manualDownloadLink.removeAttribute("target");
+            manualDownloadLink.setAttribute("download", archiveFilename);
+            manualDownloadLink.textContent =
+              formattedSize !== "—"
+                ? `手动下载 .zip (${formattedSize})`
+                : "手动下载 .zip 离线包";
+          }
+          return;
+        }
+      }
+
+      // Fallback state (GitHub Releases)
+      dragPill.href = GITHUB_RELEASES_URL;
+      if (versionBadge) versionBadge.textContent = "Public Beta";
+      if (popoverVersionText) popoverVersionText.textContent = "Public Beta";
+      if (sizeText) sizeText.textContent = opt.dataset.size || "—";
+      if (filenameText) filenameText.textContent = fallbackFile;
+      if (manualDownloadLink) {
+        manualDownloadLink.href = GITHUB_RELEASES_URL;
+        manualDownloadLink.setAttribute("target", "_blank");
+        manualDownloadLink.removeAttribute("download");
+        manualDownloadLink.textContent = "前往 GitHub Releases 下载 .zip";
+      }
     };
 
     syncSelectedPlatform();
     select.addEventListener("change", syncSelectedPlatform);
+
+    // Dynamically fetch live Blender Extensions R2 index
+    void (async () => {
+      try {
+        const resp = await fetch(REPO_URL, { headers: { Accept: "application/json" } });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const payload = (await resp.json()) as ExtensionIndexPayload;
+        const entries = Array.isArray(payload?.data) ? payload.data : [];
+        if (entries.length === 0) {
+          throw new Error("Empty extension index");
+        }
+
+        liveEntries = entries;
+        isLiveRepoReady = true;
+
+        if (repoStatusBadge) {
+          repoStatusBadge.textContent = "R2 扩展仓库 · 在线可用";
+          repoStatusBadge.className =
+            "px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-medium border border-emerald-500/30";
+        }
+        if (repoNotice) {
+          repoNotice.className =
+            "rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-2.5 text-xs text-emerald-100 leading-relaxed space-y-2";
+        }
+        if (repoNoticeText) {
+          repoNoticeText.innerHTML =
+            '<strong>官方扩展仓库已就绪：</strong>直接拖入下方胶囊到 Blender 窗口，或在 Blender <strong>获取扩展 (Get Extensions)</strong> 中添加仓库 URL 自动接收更新。';
+        }
+        syncSelectedPlatform();
+      } catch {
+        isLiveRepoReady = false;
+        if (repoStatusBadge) {
+          repoStatusBadge.textContent = "GitHub Releases 后备通道";
+          repoStatusBadge.className =
+            "px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-medium border border-amber-500/30";
+        }
+        if (repoNotice) {
+          repoNotice.className =
+            "rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-xs text-amber-100 leading-relaxed space-y-2";
+        }
+        if (repoNoticeText) {
+          repoNoticeText.innerHTML =
+            '<strong>当前使用 GitHub Releases 后备通道：</strong>R2 扩展索引暂未返回 200，可先复制仓库 URL 或点击下方按钮前往 GitHub Releases 获取安装包。';
+        }
+        syncSelectedPlatform();
+      }
+    })();
+
+    const handleCopyRepoUrl = async (triggerSource: "button" | "pill") => {
+      const ok = await copyText(REPO_URL);
+      if (copyRepoBtn && triggerSource === "button") {
+        copyRepoBtn.textContent = ok ? "已复制 ✓" : "复制失败";
+        window.setTimeout(() => {
+          copyRepoBtn.textContent = "复制仓库 URL";
+        }, 2000);
+      }
+      if (feedbackText) {
+        feedbackText.textContent = ok
+          ? `已复制扩展仓库地址：${REPO_URL}（可在 Blender 获取扩展仓库设置中粘贴添加）`
+          : `请手动复制仓库地址：${REPO_URL}`;
+      }
+    };
+
+    copyRepoBtn?.addEventListener("click", () => {
+      void handleCopyRepoUrl("button");
+    });
 
     dragPill.addEventListener("dragstart", (e) => {
       if (!e.dataTransfer) return;
@@ -291,15 +533,15 @@ const defaultPlaceholderUrl = `https://cdn.mozi1924.com/mozitoolkit/v2.0.0/${def
       e.dataTransfer.setData("text/uri-list", url);
       e.dataTransfer.setData("text/plain", url);
       if (feedbackText) {
-        feedbackText.textContent = "已附带扩展安装 URI，请直接松手在 Blender 窗口中（当前为概念占位 URL）。";
+        feedbackText.textContent = isLiveRepoReady
+          ? "已附带扩展安装 URI，请直接松手在 Blender 窗口中以开始安装。"
+          : "已附带 GitHub Releases 链接；待 R2 索引上线后将直接触发 Blender 扩展安装。";
       }
     });
 
     dragPill.addEventListener("click", (e) => {
       e.preventDefault();
-      if (feedbackText) {
-        feedbackText.textContent = "概念阶段提示：当前尚未配置 CDN，请先体验拖拽交互或期待正式发布！";
-      }
+      void handleCopyRepoUrl("pill");
     });
 
     // Top-layer exit transition fallback for browsers lacking `overlay` / discrete `display`

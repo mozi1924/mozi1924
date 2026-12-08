@@ -1,6 +1,7 @@
 import type { MesherOptions, SaveLevelInfo } from './types';
 
 export interface ViewerConfig {
+  defaultAssetCacheUrl: string;
   scene: {
     backgroundColor: number;
     fogDensity: number;
@@ -34,6 +35,8 @@ export interface ViewerConfig {
  * Keeping these parameters explicit prevents hardcoding viewer policy in Rust bindings.
  */
 export const VIEWER_CONFIG: ViewerConfig = {
+  defaultAssetCacheUrl:
+    'https://assets.mozi1924.com/mozitoolkit/assets/default-26.2-spbr-v21.mtkcache',
   scene: {
     backgroundColor: 0x162235,
     fogDensity: 0.0018,

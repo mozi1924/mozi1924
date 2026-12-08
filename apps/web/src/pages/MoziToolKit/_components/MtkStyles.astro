@@ -165,10 +165,20 @@
     }
   }
 
-  /* ====== Efficient Background Processing for WebGL Canvas Shell ====== */
+  /* ====== Pipeline Sticky Track (responsive SSR height avoids hydration jump) ====== */
+  .mtk-pipeline-track {
+    height: 1060vh;
+  }
+
+  @media (max-width: 767px), (prefers-reduced-motion: reduce) {
+    .mtk-pipeline-track {
+      height: auto;
+    }
+  }
+
+  /* ====== WebGL Canvas Shell ====== */
   .mtk-viewer-shell {
-    content-visibility: auto;
-    contain-intrinsic-size: auto none auto 640px;
+    contain: layout style;
   }
 
   /* ====== Top-layer Popover Entry/Exit Transitions ====== */

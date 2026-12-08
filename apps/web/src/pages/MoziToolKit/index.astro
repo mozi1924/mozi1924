@@ -42,3 +42,155 @@ const customDescription =
 
   <CTA />
 </Layout>
+
+<script>
+  const setupMtkAnchorScroll = () => {
+    const getScrollContainer = () => {
+      const osInstance = (
+        window as unknown as {
+          overlayscrollbarsInstance?: { elements?: () => { viewport?: HTMLElement } };
+        }
+      ).overlayscrollbarsInstance;
+      const osViewport = osInstance?.elements?.()?.viewport;
+      if (osViewport && osViewport.scrollHeight > osViewport.clientHeight) {
+        return osViewport;
+      }
+      return null;
+    };
+
+    const getScrollTop = (viewport: HTMLElement | null) =>
+      viewport ? viewport.scrollTop : window.scrollY || document.documentElement.scrollTop;
+
+    const scrollToY = (
+      viewport: HTMLElement | null,
+      top: number,
+      behavior: ScrollBehavior,
+    ) => {
+      if (viewport) {
+        viewport.scrollTo({ top, behavior });
+      } else {
+        window.scrollTo({ top, behavior });
+      }
+    };
+
+    let cancelActiveVerification: (() => void) | null = null;
+
+    const scrollToElement = (target: HTMLElement, instant = false) => {
+      cancelActiveVerification?.();
+
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const behavior: ScrollBehavior =
+        instant || prefersReducedMotion ? "auto" : "smooth";
+
+      const computeTargetTop = (viewport: HTMLElement | null) => {
+        const marginTop =
+          Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 84;
+        return Math.max(
+          0,
+          getScrollTop(viewport) + target.getBoundingClientRect().top - marginTop,
+        );
+      };
+
+      const viewport = getScrollContainer();
+      const initialTargetTop = computeTargetTop(viewport);
+      scrollToY(viewport, initialTargetTop, behavior);
+
+      let aborted = false;
+      let timer1 = 0;
+      let timer2 = 0;
+
+      const onUserInteract = () => {
+        aborted = true;
+        cleanup();
+      };
+
+      const verifyLanding = (useSmooth: boolean) => {
+        if (aborted) return;
+        const activeViewport = getScrollContainer();
+        const marginTop =
+          Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 84;
+        const delta = target.getBoundingClientRect().top - marginTop;
+        if (Math.abs(delta) > 8) {
+          const correctedTop = Math.max(0, getScrollTop(activeViewport) + delta);
+          scrollToY(
+            activeViewport,
+            correctedTop,
+            useSmooth && !prefersReducedMotion ? "smooth" : "auto",
+          );
+        }
+      };
+
+      const cleanup = () => {
+        window.clearTimeout(timer1);
+        window.clearTimeout(timer2);
+        window.removeEventListener("wheel", onUserInteract);
+        window.removeEventListener("touchstart", onUserInteract);
+        window.removeEventListener("keydown", onUserInteract);
+      };
+
+      window.addEventListener("wheel", onUserInteract, { passive: true, once: true });
+      window.addEventListener("touchstart", onUserInteract, { passive: true, once: true });
+      window.addEventListener("keydown", onUserInteract, { passive: true, once: true });
+
+      // Re-verify after initial hydration/paint and after smooth scroll settles
+      timer1 = window.setTimeout(() => verifyLanding(true), 160);
+      timer2 = window.setTimeout(() => {
+        verifyLanding(false);
+        cleanup();
+      }, 720);
+
+      cancelActiveVerification = () => {
+        aborted = true;
+        cleanup();
+      };
+    };
+
+    const handleDocClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const link = (e.target as HTMLElement | null)?.closest(
+        'a[href^="#"]',
+      ) as HTMLAnchorElement | null;
+      if (!link) return;
+      const rawHash = link.getAttribute("href") || "";
+      if (rawHash.length <= 1) return;
+      const id = decodeURIComponent(rawHash.slice(1));
+      const target = document.getElementById(id);
+      if (!target) return;
+
+      e.preventDefault();
+      if (window.location.hash !== `#${id}`) {
+        history.pushState(null, "", `#${id}`);
+      }
+      scrollToElement(target);
+    };
+
+    document.addEventListener("click", handleDocClick);
+
+    if (window.location.hash.length > 1) {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const target = document.getElementById(id);
+      if (target) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            scrollToElement(target, false);
+          });
+        });
+      }
+    }
+
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        cancelActiveVerification?.();
+        document.removeEventListener("click", handleDocClick);
+      },
+      { once: true },
+    );
+  };
+
+  document.addEventListener("astro:page-load", setupMtkAnchorScroll);
+</script>

@@ -493,7 +493,11 @@ export class MtkViewerEngine {
     await this.rebuildActiveScene({ refitCamera: true });
   }
 
-  public async loadCacheBytes(bytes: Uint8Array, label: string): Promise<void> {
+  public async loadCacheBytes(
+    bytes: Uint8Array,
+    label: string,
+    { autoLoadIndexedSave = true }: { autoLoadIndexedSave?: boolean } = {},
+  ): Promise<void> {
     await this.ensureWasm();
     this.skinFetchGeneration += 1;
     this.emitStats({ isBusy: true, statusText: `加载缓存 ${label}…` });
@@ -523,15 +527,97 @@ export class MtkViewerEngine {
       isBusy: false,
     });
 
-    if (this.indexedSaveSource && this.stats.defaultBounds) {
+    if (autoLoadIndexedSave && this.indexedSaveSource && this.stats.defaultBounds) {
       await this.executeSaveSelection(
         this.stats.selectedDimension || 'overworld',
         this.stats.defaultBounds,
         { refitCamera: true },
       );
-    } else {
+    } else if (!this.indexedSaveSource) {
       this.emitStats({ statusText: '缓存已就绪，请选择存档目录' });
     }
+  }
+
+  public async ensureDefaultCache(
+    onProgress?: (loadedBytes: number, totalBytes: number | null) => void,
+  ): Promise<void> {
+    if (this.activeCache) return;
+    await this.ensureWasm();
+
+    this.emitStats({
+      isBusy: true,
+      statusText: '正在获取默认资产缓存 (MC 26.2 + SPBR)…',
+    });
+
+    let resp: Response;
+    try {
+      resp = await fetch(VIEWER_CONFIG.defaultAssetCacheUrl);
+    } catch {
+      this.emitStats({
+        isBusy: false,
+        statusText: '默认资产缓存下载失败（离线或网络不可达）',
+      });
+      throw new Error(
+        '无法连接资产缓存服务器（可能处于离线状态、网络受限或资源尚未上传），请检查网络后重试，或直接将本地 .mtkcache 拖入视口。',
+      );
+    }
+
+    if (!resp.ok) {
+      this.emitStats({
+        isBusy: false,
+        statusText: `默认资产缓存暂未就绪 (HTTP ${resp.status})`,
+      });
+      throw new Error(
+        `默认资产缓存暂未就绪或不可用 (HTTP ${resp.status})，请稍后重试，或直接将本地 .mtkcache 拖入视口。`,
+      );
+    }
+
+    const lenHeader = resp.headers.get('Content-Length');
+    const parsedTotal = lenHeader ? Number.parseInt(lenHeader, 10) : NaN;
+    const totalBytes = Number.isFinite(parsedTotal) && parsedTotal > 0 ? parsedTotal : null;
+
+    let bytes: Uint8Array;
+    if (resp.body) {
+      const reader = resp.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let loadedBytes = 0;
+      let lastEmitMs = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value && value.byteLength > 0) {
+          chunks.push(value);
+          loadedBytes += value.byteLength;
+          const now = performance.now();
+          if (now - lastEmitMs >= 120) {
+            lastEmitMs = now;
+            onProgress?.(loadedBytes, totalBytes);
+            const loadedMb = (loadedBytes / (1024 * 1024)).toFixed(1);
+            const progressText = totalBytes
+              ? `正在下载默认资产缓存 ${loadedMb} / ${(totalBytes / (1024 * 1024)).toFixed(1)} MB (${Math.min(100, Math.round((loadedBytes / totalBytes) * 100))}%)…`
+              : `正在下载默认资产缓存 ${loadedMb} MB…`;
+            this.emitStats({ isBusy: true, statusText: progressText });
+          }
+        }
+      }
+
+      onProgress?.(loadedBytes, totalBytes ?? loadedBytes);
+      bytes = new Uint8Array(loadedBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+    } else {
+      const buf = new Uint8Array(await resp.arrayBuffer());
+      onProgress?.(buf.byteLength, totalBytes ?? buf.byteLength);
+      bytes = buf;
+    }
+
+    await this.loadCacheBytes(bytes, 'default-26.2-spbr-v21.mtkcache', {
+      autoLoadIndexedSave: false,
+    });
   }
 
   public async indexSaveEntries(
@@ -584,7 +670,7 @@ export class MtkViewerEngine {
       });
     } else {
       this.emitStats({
-        statusText: `存档已索引 (${inspect.level.level_name})，请继续加载 .mtkcache`,
+        statusText: `存档已索引 (${inspect.level.level_name})，待确认 EULA 后加载默认资产缓存`,
       });
     }
 
@@ -749,6 +835,10 @@ export class MtkViewerEngine {
     if (rebuildNeeded && this.activeTextureReader()) {
       await this.rebuildActiveScene({ refitCamera: false });
     }
+  }
+
+  public hasCache(): boolean {
+    return Boolean(this.activeCache);
   }
 
   public isSaveReady(): boolean {
