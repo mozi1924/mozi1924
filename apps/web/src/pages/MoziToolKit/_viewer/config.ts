@@ -70,6 +70,7 @@ export const DEFAULT_MESHER_OPTIONS: MesherOptions = {
   meshFluids: true,
   enableCtm: true,
   enableAnimatedTextures: true,
+  enableGreedyMeshing: true,
   allowNetworkSkins: true,
   leavesCullMode: 'fancy',
   sunIntensity: VIEWER_CONFIG.scene.sunIntensity,

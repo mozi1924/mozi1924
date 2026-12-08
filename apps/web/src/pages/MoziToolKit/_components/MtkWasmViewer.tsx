@@ -749,6 +749,7 @@ export default function MtkWasmViewer() {
                   ['meshFluids', '流体网格'],
                   ['enableCtm', 'CTM 连接纹理'],
                   ['enableAnimatedTextures', '动态贴图帧'],
+                  ['enableGreedyMeshing', '贪婪网格合并'],
                   ['allowNetworkSkins', '联网头颅皮肤'],
                 ] as const
               ).map(([key, label]) => (

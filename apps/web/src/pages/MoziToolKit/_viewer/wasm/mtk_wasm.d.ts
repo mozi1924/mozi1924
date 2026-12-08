@@ -47,6 +47,7 @@ export class WasmMesherConfig {
     enable_animated_textures: boolean;
     enable_ao: boolean;
     enable_ctm: boolean;
+    enable_greedy_meshing: boolean;
     enable_random_offsets: boolean;
     exclude_hidden_volume: boolean;
     /**
@@ -103,6 +104,11 @@ export class WasmRenderBatch {
      * `[base_tint_factor, overlay_tint_factor]` weights, 2 floats per vertex.
      */
     tint_weights_ptr(): number;
+    uv_transforms_len(): number;
+    /**
+     * Greedy-mesh atlas UV window `[u_min, v_min, u_size, v_size]` (4 floats per vertex; `[1, 1, 0, 0]` = direct UV).
+     */
+    uv_transforms_ptr(): number;
     uvs_len(): number;
     uvs_ptr(): number;
     readonly albedo_chunk_id: string | undefined;
@@ -264,6 +270,7 @@ export interface InitOutput {
     readonly wasmmesherconfig_enable_animated_textures: (a: number) => number;
     readonly wasmmesherconfig_enable_ao: (a: number) => number;
     readonly wasmmesherconfig_enable_ctm: (a: number) => number;
+    readonly wasmmesherconfig_enable_greedy_meshing: (a: number) => number;
     readonly wasmmesherconfig_enable_random_offsets: (a: number) => number;
     readonly wasmmesherconfig_exclude_hidden_volume: (a: number) => number;
     readonly wasmmesherconfig_glass_cull_mode: (a: number, b: number) => void;
@@ -276,6 +283,7 @@ export interface InitOutput {
     readonly wasmmesherconfig_set_enable_animated_textures: (a: number, b: number) => void;
     readonly wasmmesherconfig_set_enable_ao: (a: number, b: number) => void;
     readonly wasmmesherconfig_set_enable_ctm: (a: number, b: number) => void;
+    readonly wasmmesherconfig_set_enable_greedy_meshing: (a: number, b: number) => void;
     readonly wasmmesherconfig_set_enable_random_offsets: (a: number, b: number) => void;
     readonly wasmmesherconfig_set_exclude_hidden_volume: (a: number, b: number) => void;
     readonly wasmmesherconfig_set_glass_cull_mode: (a: number, b: number, c: number, d: number) => void;
@@ -311,6 +319,8 @@ export interface InitOutput {
     readonly wasmrenderbatch_tint_weights_len: (a: number) => number;
     readonly wasmrenderbatch_tint_weights_ptr: (a: number) => number;
     readonly wasmrenderbatch_triangle_count: (a: number) => number;
+    readonly wasmrenderbatch_uv_transforms_len: (a: number) => number;
+    readonly wasmrenderbatch_uv_transforms_ptr: (a: number) => number;
     readonly wasmrenderbatch_uvs_len: (a: number) => number;
     readonly wasmrenderbatch_uvs_ptr: (a: number) => number;
     readonly wasmrenderbatch_vertex_count: (a: number) => number;

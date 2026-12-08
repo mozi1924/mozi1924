@@ -180,6 +180,13 @@ export class WasmMesherConfig {
     /**
      * @returns {boolean}
      */
+    get enable_greedy_meshing() {
+        const ret = wasm.wasmmesherconfig_enable_greedy_meshing(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * @returns {boolean}
+     */
     get enable_random_offsets() {
         const ret = wasm.wasmmesherconfig_enable_random_offsets(this.__wbg_ptr);
         return ret !== 0;
@@ -295,6 +302,12 @@ export class WasmMesherConfig {
      */
     set enable_ctm(value) {
         wasm.wasmmesherconfig_set_enable_ctm(this.__wbg_ptr, value);
+    }
+    /**
+     * @param {boolean} value
+     */
+    set enable_greedy_meshing(value) {
+        wasm.wasmmesherconfig_set_enable_greedy_meshing(this.__wbg_ptr, value);
     }
     /**
      * @param {boolean} value
@@ -691,6 +704,21 @@ export class WasmRenderBatch {
      */
     get triangle_count() {
         const ret = wasm.wasmrenderbatch_triangle_count(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @returns {number}
+     */
+    uv_transforms_len() {
+        const ret = wasm.wasmrenderbatch_uv_transforms_len(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * Greedy-mesh atlas UV window `[u_min, v_min, u_size, v_size]` (4 floats per vertex; `[1, 1, 0, 0]` = direct UV).
+     * @returns {number}
+     */
+    uv_transforms_ptr() {
+        const ret = wasm.wasmrenderbatch_uv_transforms_ptr(this.__wbg_ptr);
         return ret >>> 0;
     }
     /**

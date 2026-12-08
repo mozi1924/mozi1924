@@ -7,6 +7,7 @@ export interface MesherOptions {
   meshFluids: boolean;
   enableCtm: boolean;
   enableAnimatedTextures: boolean;
+  enableGreedyMeshing: boolean;
   allowNetworkSkins: boolean;
   leavesCullMode: LeavesCullMode;
   sunIntensity: number;

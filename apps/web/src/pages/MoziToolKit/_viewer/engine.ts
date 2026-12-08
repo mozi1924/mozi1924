@@ -299,6 +299,7 @@ export class MtkViewerEngine {
     cfg.mesh_fluids = this.mesherOptions.meshFluids;
     cfg.enable_ctm = this.mesherOptions.enableCtm;
     cfg.enable_animated_textures = this.mesherOptions.enableAnimatedTextures;
+    cfg.enable_greedy_meshing = this.mesherOptions.enableGreedyMeshing;
     cfg.leaves_cull_mode = this.mesherOptions.leavesCullMode;
     return cfg;
   }
@@ -374,6 +375,13 @@ export class MtkViewerEngine {
             new THREE.BufferAttribute(
               new Float32Array(mem, batch.tint_weights_ptr(), batch.tint_weights_len()).slice(),
               2,
+            ),
+          );
+          geom.setAttribute(
+            'mtkUvTransform',
+            new THREE.BufferAttribute(
+              new Float32Array(mem, batch.uv_transforms_ptr(), batch.uv_transforms_len()).slice(),
+              4,
             ),
           );
           geom.setIndex(
@@ -830,6 +838,7 @@ export class MtkViewerEngine {
       prev.meshFluids !== this.mesherOptions.meshFluids ||
       prev.enableCtm !== this.mesherOptions.enableCtm ||
       prev.enableAnimatedTextures !== this.mesherOptions.enableAnimatedTextures ||
+      prev.enableGreedyMeshing !== this.mesherOptions.enableGreedyMeshing ||
       prev.leavesCullMode !== this.mesherOptions.leavesCullMode;
 
     if (rebuildNeeded && this.activeTextureReader()) {
