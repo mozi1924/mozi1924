@@ -44,56 +44,95 @@ const platforms = [
   },
 ];
 
-const repoUrl = "https://assets.mozi1924.com/mozitoolkit/index.json";
 const fallbackReleasesUrl = "https://github.com/MoziToolKit/MoziToolKit/releases";
-const defaultPlatform = platforms[0];
 ---
 
-<section id="download" class="relative z-20 px-6 pt-8 pb-12 scroll-mt-24">
-  <div class="max-w-5xl mx-auto">
-    <div
-      class="rounded-2xl border border-[#3f89fc]/30 bg-[#151927]/95 backdrop-blur-xl shadow-2xl p-5 sm:p-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6"
-    >
-      <!-- Left: Add-on Identity & Metadata -->
-      <div class="flex items-start sm:items-center gap-4">
-        <img
-          src="/mtk-assets/logo.svg"
-          alt="MoziToolKit"
-          width="56"
-          height="56"
-          class="w-14 h-14 rounded-xl border border-white/10 shrink-0 shadow-lg"
-        />
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              MoziToolKit
-            </h2>
-            <span
-              id="mtk-version-badge"
-              class="px-2 py-0.5 rounded-md bg-[#3f89fc]/15 text-[#7cb2ff] text-xs font-mono border border-[#3f89fc]/30"
-            >
-              Public Beta
-            </span>
-            <span
-              id="mtk-repo-status"
-              class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-medium border border-emerald-500/30"
-            >
-              Blender Extensions 仓库 · 连接中
-            </span>
-          </div>
-          <p class="text-xs sm:text-sm text-gray-400">
-            兼容 <span class="text-gray-200">Blender 4.2+ / 5.0+ LTS</span> · 协议{" "}
-            <span class="text-gray-200">GPL-3.0-or-later</span> · 内置全平台 ABI3 原生内核
-          </p>
-        </div>
-      </div>
+<section
+  id="download"
+  class="relative overflow-hidden bg-[#0e111b] border-t border-white/5 py-20 sm:py-24 px-5 sm:px-8 lg:px-12 scroll-mt-24"
+>
+  <!-- Subtle ambient page wash (no card container) -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_20%_50%,rgba(63,137,252,0.12),transparent_70%),radial-gradient(ellipse_45%_60%_at_80%_50%,rgba(187,121,7,0.08),transparent_70%)]"
+  ></div>
 
-      <!-- Right: Blender Extensions Style Platform Selector + Get Add-on Trigger -->
-      <div class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+  <div class="relative max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-10 lg:gap-12">
+    <!-- Left: Enlarged extracted pipe-wrench logo behind copy -->
+    <div class="relative flex-1 min-w-0 py-4">
+      <svg
+        viewBox="0 0 256 256"
+        fill="none"
+        aria-hidden="true"
+        class="pointer-events-none select-none absolute -left-8 sm:-left-10 top-1/2 -translate-y-1/2 w-64 h-64 sm:w-80 sm:h-80 opacity-[0.22] -rotate-6 z-0"
+      >
+        <g transform="translate(128, 128) scale(0.82) translate(-138, -126)">
+          <path
+            d="M132.28,92.58,150.9,74.34a8,8,0,0,1,11.25-.06l37.45,35.38a8,8,0,0,0,11.31,0l3.72-3.72a32,32,0,0,0,0-45.25l-45-42.35a8,8,0,0,0-11.32,0L108.12,68.19"
+            stroke="#3f89fc"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="16"
+          />
+          <path
+            d="M84,92.12,58.34,117.66a8,8,0,0,0,0,11.31L71,141.66a8,8,0,0,0,11.31,0L108,116.4"
+            stroke="#3f89fc"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="16"
+          />
+          <path
+            d="M125.66,145.66a8,8,0,0,0,0-11.32L77,85a17,17,0,0,1,0-24h0a17,17,0,0,1,24,0l72.69,73.37a8,8,0,0,1,0,11.32L85,235a17,17,0,0,1-24,0h0a17,17,0,0,1,0-24Z"
+            fill="#bb7907"
+            stroke="#bb7907"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="16"
+          />
+        </g>
+      </svg>
+
+      <div class="relative z-10 space-y-3">
+        <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#3f89fc]">
+          Blender Extensions
+        </p>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            获取 MoziToolKit
+          </h2>
+          <span
+            id="mtk-version-badge"
+            class="px-2 py-0.5 rounded-md bg-[#3f89fc]/15 text-[#7cb2ff] text-xs font-mono border border-[#3f89fc]/30"
+          >
+            Public Beta
+          </span>
+          <span
+            id="mtk-repo-status"
+            class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-medium border border-emerald-500/30"
+          >
+            扩展仓库 · 连接中
+          </span>
+        </div>
+
+        <p class="text-sm text-gray-300/90 max-w-xl leading-relaxed">
+          选择目标平台后，直接将右侧安装胶囊拖入 Blender 窗口即可完成沙盒化安装与自动更新。
+        </p>
+
+        <p class="text-xs text-gray-400">
+          兼容 Blender 4.2+ / 5.0+ LTS · GPL-3.0-or-later · 内置全平台 ABI3 原生内核
+        </p>
+      </div>
+    </div>
+
+    <!-- Right: Direct Platform Dropdown + Drag-to-Install Pill + Grey Zip Download Link -->
+    <div class="relative z-10 w-full lg:w-auto shrink-0 space-y-3">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <label class="sr-only" for="mtk-platform-select">选择目标平台</label>
         <select
           id="mtk-platform-select"
-          class="rounded-xl bg-[#0e111b] border border-white/15 px-3.5 py-2.5 text-sm text-gray-100 focus:outline-none focus:border-[#3f89fc]"
+          name="platform"
+          class="mtk-platform-select rounded-xl bg-[#141928] border border-white/15 px-3.5 py-3 text-sm text-gray-100 focus:outline-none focus:border-[#3f89fc] cursor-pointer"
         >
           {
             platforms.map((p) => (
@@ -109,152 +148,49 @@ const defaultPlatform = platforms[0];
           }
         </select>
 
-        <button
-          id="mtk-get-addon-btn"
-          type="button"
-          popovertarget="mtk-install-popover"
-          class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#3f89fc] hover:bg-[#5397ff] text-white shadow-lg shadow-[#3f89fc]/30 transition-all cursor-pointer"
+        <a
+          id="mtk-drag-install-pill"
+          href={fallbackReleasesUrl}
+          draggable="true"
+          class="mtk-drag-pill group inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-gradient-to-r from-[#3f89fc] to-[#2c6ee0] hover:from-[#5397ff] hover:to-[#3f89fc] border border-white/25 text-white font-semibold text-sm cursor-grab active:cursor-grabbing select-none overflow-hidden"
         >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
+          <svg
+            class="w-4 h-4 text-white/85 shrink-0 pointer-events-none"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <circle cx="9" cy="6" r="1.6" />
+            <circle cx="15" cy="6" r="1.6" />
+            <circle cx="9" cy="12" r="1.6" />
+            <circle cx="15" cy="12" r="1.6" />
+            <circle cx="9" cy="18" r="1.6" />
+            <circle cx="15" cy="18" r="1.6" />
           </svg>
-          获取扩展 / Get Add-on
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Blender Official Style Drag-to-Install Popover -->
-  <div
-    id="mtk-install-popover"
-    popover="auto"
-    role="dialog"
-    aria-labelledby="mtk-popover-title"
-    class="w-[min(92vw,560px)] rounded-2xl border border-white/15 bg-[#151824] text-white shadow-2xl p-6 space-y-5"
-  >
-    <div class="flex items-start justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <img
-          src="/mtk-assets/logo.svg"
-          alt=""
-          width="36"
-          height="36"
-          class="w-9 h-9 rounded-lg border border-white/10"
-        />
-        <div>
-          <h3 id="mtk-popover-title" class="text-lg font-bold text-white">
-            安装 MoziToolKit 到 Blender
-          </h3>
-          <p class="text-xs text-gray-400">
-            当前目标平台：<span id="mtk-popover-platform" class="text-[#7cb2ff] font-medium">{defaultPlatform.short}</span>
-            · <span id="mtk-popover-size">{defaultPlatform.size}</span>
-            · <span id="mtk-popover-version" class="font-mono text-gray-300">Public Beta</span>
-          </p>
-        </div>
+          <span class="pointer-events-none">拖入 Blender 安装</span>
+        </a>
       </div>
 
-      <button
-        id="mtk-popover-close"
-        type="button"
-        aria-label="关闭安装弹窗"
-        class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-      >
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-
-    <!-- Live Repository Notice -->
-    <div
-      id="mtk-repo-notice"
-      class="rounded-xl bg-[#3f89fc]/10 border border-[#3f89fc]/30 px-3.5 py-2.5 text-xs text-blue-100 leading-relaxed space-y-2"
-    >
-      <p id="mtk-repo-notice-text">
-        正在同步官方扩展仓库索引，支持在 Blender <strong>获取扩展 (Get Extensions)</strong> 中自动接收更新。
-      </p>
-      <div class="flex items-center gap-2">
-        <code class="flex-1 truncate px-2.5 py-1.5 rounded-lg bg-black/35 border border-white/10 font-mono text-[11px] text-[#9bc4ff]">
-          {repoUrl}
-        </code>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
+        <a
+          id="mtk-manual-download-link"
+          href={fallbackReleasesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-gray-400 hover:text-gray-200 underline decoration-white/20 underline-offset-4 transition-colors"
+        >
+          直接下载 .zip 离线包
+        </a>
+        <span aria-hidden="true" class="text-gray-600">·</span>
         <button
           id="mtk-copy-repo-btn"
           type="button"
-          class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-medium text-white transition-colors cursor-pointer"
+          class="text-gray-400 hover:text-gray-200 underline decoration-white/20 underline-offset-4 transition-colors cursor-pointer"
         >
-          复制仓库 URL
+          复制扩展仓库 URL
         </button>
+        <span id="mtk-drag-feedback" aria-live="polite" class="text-gray-500"></span>
       </div>
-    </div>
-
-    <!-- Draggable Pill (Core Blender Extensions UX) -->
-    <div class="rounded-2xl border border-dashed border-[#3f89fc]/50 bg-[#0d1018] p-5 text-center space-y-3">
-      <a
-        id="mtk-drag-install-pill"
-        href={fallbackReleasesUrl}
-        draggable="true"
-        class="group inline-flex items-center justify-center gap-3 w-full sm:w-auto px-6 py-3.5 rounded-full bg-gradient-to-r from-[#3f89fc] to-[#2c6ee0] hover:from-[#5397ff] hover:to-[#3f89fc] text-white font-semibold text-sm shadow-lg shadow-[#3f89fc]/25 cursor-grab active:cursor-grabbing select-none transition-all"
-      >
-        <svg class="w-4 h-4 text-white/80" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="9" cy="6" r="1.6" />
-          <circle cx="15" cy="6" r="1.6" />
-          <circle cx="9" cy="12" r="1.6" />
-          <circle cx="15" cy="12" r="1.6" />
-          <circle cx="9" cy="18" r="1.6" />
-          <circle cx="15" cy="18" r="1.6" />
-        </svg>
-        <span>按住并拖入 Blender 窗口安装</span>
-        <span class="px-2 py-0.5 rounded-full bg-black/25 text-[11px] font-mono">
-          DRAG ME
-        </span>
-      </a>
-
-      <p id="mtk-drag-feedback" class="text-xs text-gray-400 min-h-[1rem]">
-        拖拽上方按钮至 Blender 窗口安装，或点击按钮复制仓库 URL：<code id="mtk-archive-filename" class="text-gray-300 font-mono">{defaultPlatform.file}</code>
-      </p>
-    </div>
-
-    <!-- 3-Step Visual Guide -->
-    <div class="grid grid-cols-3 gap-2.5 text-center">
-      <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3 space-y-1">
-        <div class="text-xs font-mono text-[#3f89fc]">STEP 01</div>
-        <div class="text-xs font-medium text-white">打开 Blender</div>
-        <div class="text-[11px] text-gray-400">支持 4.2+ / 5.0+ LTS</div>
-      </div>
-      <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3 space-y-1">
-        <div class="text-xs font-mono text-[#ea7601]">STEP 02</div>
-        <div class="text-xs font-medium text-white">拖入上方按钮</div>
-        <div class="text-[11px] text-gray-400">释放在窗口任意区域</div>
-      </div>
-      <div class="rounded-xl bg-white/[0.03] border border-white/10 p-3 space-y-1">
-        <div class="text-xs font-mono text-emerald-400">STEP 03</div>
-        <div class="text-xs font-medium text-white">点击 OK 安装</div>
-        <div class="text-[11px] text-gray-400">自动隔离并启用扩展</div>
-      </div>
-    </div>
-
-    <!-- Footer Actions -->
-    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10 text-xs">
-      <a
-        id="mtk-manual-download-link"
-        href={fallbackReleasesUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-colors"
-      >
-        前往 GitHub Releases 下载 .zip
-      </a>
-
-      <a
-        href="https://github.com/MoziToolKit/MoziToolKit"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 text-[#7cb2ff] hover:text-white transition-colors"
-      >
-        前往 GitHub 源码仓库 →
-      </a>
     </div>
   </div>
 </section>
@@ -331,6 +267,48 @@ const defaultPlatform = platforms[0];
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
+  function escapeXml(value: string): string {
+    return value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function buildDragGhostSvgDataUrl(shortPlatform: string): {
+    url: string;
+    width: number;
+    height: number;
+  } {
+    const label = `拖入 Blender 安装 · ${shortPlatform}`;
+    const width = Math.max(236, Math.min(320, 178 + shortPlatform.length * 7));
+    const height = 44;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+      <defs>
+        <linearGradient id="mtkPillGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#3f89fc"/>
+          <stop offset="100%" stop-color="#2c6ee0"/>
+        </linearGradient>
+      </defs>
+      <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="${(height - 1) / 2}" fill="url(#mtkPillGrad)" stroke="rgba(255,255,255,0.32)" stroke-width="1"/>
+      <g fill="rgba(255,255,255,0.88)">
+        <circle cx="22" cy="16" r="1.4"/>
+        <circle cx="27" cy="16" r="1.4"/>
+        <circle cx="22" cy="22" r="1.4"/>
+        <circle cx="27" cy="22" r="1.4"/>
+        <circle cx="22" cy="28" r="1.4"/>
+        <circle cx="27" cy="28" r="1.4"/>
+      </g>
+      <text x="38" y="26.5" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600">${escapeXml(label)}</text>
+    </svg>`;
+    return {
+      url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+      width,
+      height,
+    };
+  }
+
   async function copyText(text: string): Promise<boolean> {
     try {
       if (navigator.clipboard?.writeText) {
@@ -358,26 +336,29 @@ const defaultPlatform = platforms[0];
 
   const initDownloadBar = () => {
     const select = document.getElementById("mtk-platform-select") as HTMLSelectElement | null;
-    const popover = document.getElementById("mtk-install-popover") as HTMLElement | null;
-    const triggerBtn = document.getElementById("mtk-get-addon-btn") as HTMLButtonElement | null;
-    const closeBtn = document.getElementById("mtk-popover-close") as HTMLButtonElement | null;
     const dragPill = document.getElementById("mtk-drag-install-pill") as HTMLAnchorElement | null;
-    const platformText = document.getElementById("mtk-popover-platform");
-    const sizeText = document.getElementById("mtk-popover-size");
-    const popoverVersionText = document.getElementById("mtk-popover-version");
     const versionBadge = document.getElementById("mtk-version-badge");
     const repoStatusBadge = document.getElementById("mtk-repo-status");
-    const repoNotice = document.getElementById("mtk-repo-notice");
-    const repoNoticeText = document.getElementById("mtk-repo-notice-text");
     const copyRepoBtn = document.getElementById("mtk-copy-repo-btn") as HTMLButtonElement | null;
-    const filenameText = document.getElementById("mtk-archive-filename");
     const feedbackText = document.getElementById("mtk-drag-feedback");
     const manualDownloadLink = document.getElementById(
       "mtk-manual-download-link",
     ) as HTMLAnchorElement | null;
 
-    if (!select || !popover || !dragPill || select.dataset.mtkBound === "1") return;
+    if (!select || !dragPill || select.dataset.mtkBound === "1") return;
     select.dataset.mtkBound = "1";
+
+    // Pre-decoded vector drag ghost ensures clean alpha-transparent rounded corners on OS drag snapshot
+    const dragGhostImg = new Image();
+    let dragGhostDims = { width: 256, height: 44 };
+    const updateDragGhost = (shortPlatform: string) => {
+      const spec = buildDragGhostSvgDataUrl(shortPlatform);
+      dragGhostDims = { width: spec.width, height: spec.height };
+      dragGhostImg.width = spec.width;
+      dragGhostImg.height = spec.height;
+      dragGhostImg.src = spec.url;
+      void dragGhostImg.decode?.().catch(() => {});
+    };
 
     // Auto-detect OS platform as initial default
     const ua = navigator.userAgent.toLowerCase();
@@ -405,7 +386,7 @@ const defaultPlatform = platforms[0];
       const fallbackFile = opt.dataset.file || "mozitoolkit.zip";
       const shortName = opt.dataset.short || opt.textContent || selectedPlatform;
 
-      if (platformText) platformText.textContent = shortName;
+      updateDragGhost(shortName);
 
       if (liveEntries && liveEntries.length > 0) {
         const entry = pickEntryForPlatform(liveEntries, selectedPlatform);
@@ -425,17 +406,14 @@ const defaultPlatform = platforms[0];
 
           dragPill.href = installUri;
           if (versionBadge) versionBadge.textContent = displayVersion;
-          if (popoverVersionText) popoverVersionText.textContent = displayVersion;
-          if (sizeText) sizeText.textContent = formattedSize;
-          if (filenameText) filenameText.textContent = archiveFilename;
           if (manualDownloadLink) {
             manualDownloadLink.href = resolvedArchiveUrl;
             manualDownloadLink.removeAttribute("target");
             manualDownloadLink.setAttribute("download", archiveFilename);
             manualDownloadLink.textContent =
               formattedSize !== "—"
-                ? `手动下载 .zip (${formattedSize})`
-                : "手动下载 .zip 离线包";
+                ? `直接下载 .zip 离线包 (${formattedSize})`
+                : "直接下载 .zip 离线包";
           }
           return;
         }
@@ -444,9 +422,6 @@ const defaultPlatform = platforms[0];
       // Fallback state (GitHub Releases)
       dragPill.href = GITHUB_RELEASES_URL;
       if (versionBadge) versionBadge.textContent = "Public Beta";
-      if (popoverVersionText) popoverVersionText.textContent = "Public Beta";
-      if (sizeText) sizeText.textContent = opt.dataset.size || "—";
-      if (filenameText) filenameText.textContent = fallbackFile;
       if (manualDownloadLink) {
         manualDownloadLink.href = GITHUB_RELEASES_URL;
         manualDownloadLink.setAttribute("target", "_blank");
@@ -479,14 +454,6 @@ const defaultPlatform = platforms[0];
           repoStatusBadge.className =
             "px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-medium border border-emerald-500/30";
         }
-        if (repoNotice) {
-          repoNotice.className =
-            "rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-2.5 text-xs text-emerald-100 leading-relaxed space-y-2";
-        }
-        if (repoNoticeText) {
-          repoNoticeText.innerHTML =
-            '<strong>官方扩展仓库已就绪：</strong>直接拖入下方胶囊到 Blender 窗口，或在 Blender <strong>获取扩展 (Get Extensions)</strong> 中添加仓库 URL 自动接收更新。';
-        }
         syncSelectedPlatform();
       } catch {
         isLiveRepoReady = false;
@@ -495,30 +462,27 @@ const defaultPlatform = platforms[0];
           repoStatusBadge.className =
             "px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-medium border border-amber-500/30";
         }
-        if (repoNotice) {
-          repoNotice.className =
-            "rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-xs text-amber-100 leading-relaxed space-y-2";
-        }
-        if (repoNoticeText) {
-          repoNoticeText.innerHTML =
-            '<strong>当前使用 GitHub Releases 后备通道：</strong>R2 扩展索引暂未返回 200，可先复制仓库 URL 或点击下方按钮前往 GitHub Releases 获取安装包。';
-        }
         syncSelectedPlatform();
       }
     })();
 
+    const showFeedback = (msg: string) => {
+      if (!feedbackText) return;
+      feedbackText.textContent = msg;
+    };
+
     const handleCopyRepoUrl = async (triggerSource: "button" | "pill") => {
       const ok = await copyText(REPO_URL);
       if (copyRepoBtn && triggerSource === "button") {
-        copyRepoBtn.textContent = ok ? "已复制 ✓" : "复制失败";
+        copyRepoBtn.textContent = ok ? "已复制仓库 URL ✓" : "复制失败";
         window.setTimeout(() => {
-          copyRepoBtn.textContent = "复制仓库 URL";
+          copyRepoBtn.textContent = "复制扩展仓库 URL";
         }, 2000);
       }
-      if (feedbackText) {
-        feedbackText.textContent = ok
-          ? `已复制扩展仓库地址：${REPO_URL}（可在 Blender 获取扩展仓库设置中粘贴添加）`
-          : `请手动复制仓库地址：${REPO_URL}`;
+      if (triggerSource === "pill") {
+        showFeedback(ok ? "已复制仓库 URL（请直接拖拽此胶囊到 Blender 窗口）" : "请按住拖拽到 Blender 窗口");
+      } else if (!ok) {
+        showFeedback(`仓库地址：${REPO_URL}`);
       }
     };
 
@@ -532,69 +496,24 @@ const defaultPlatform = platforms[0];
       e.dataTransfer.effectAllowed = "copyLink";
       e.dataTransfer.setData("text/uri-list", url);
       e.dataTransfer.setData("text/plain", url);
-      if (feedbackText) {
-        feedbackText.textContent = isLiveRepoReady
-          ? "已附带扩展安装 URI，请直接松手在 Blender 窗口中以开始安装。"
-          : "已附带 GitHub Releases 链接；待 R2 索引上线后将直接触发 Blender 扩展安装。";
+      if (dragGhostImg.complete && dragGhostImg.naturalWidth > 0) {
+        e.dataTransfer.setDragImage(
+          dragGhostImg,
+          Math.round(dragGhostDims.width / 2),
+          Math.round(dragGhostDims.height / 2),
+        );
       }
+      showFeedback(
+        isLiveRepoReady
+          ? "请松手在 Blender 窗口中以开始安装"
+          : "已附带 GitHub Releases 链接",
+      );
     });
 
     dragPill.addEventListener("click", (e) => {
       e.preventDefault();
       void handleCopyRepoUrl("pill");
     });
-
-    // Top-layer exit transition fallback for browsers lacking `overlay` / discrete `display`
-    let supportsDisplayTransition: boolean | undefined;
-    const canTransitionDisplay = (): boolean => {
-      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
-      if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
-        supportsDisplayTransition = false;
-        return false;
-      }
-      const probe = document.createElement("div");
-      probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
-      document.body.appendChild(probe);
-      getComputedStyle(probe).display;
-      probe.style.display = "none";
-      supportsDisplayTransition = getComputedStyle(probe).display === "block";
-      probe.remove();
-      return supportsDisplayTransition;
-    };
-
-    const supportsTopLayerExit = () =>
-      Boolean(window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay());
-
-    const closeTopLayer = async (el: HTMLElement) => {
-      if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-        el.classList.remove(":popover-open");
-        return;
-      }
-      if (!supportsTopLayerExit()) {
-        el.setAttribute("data-closing", "");
-        const animations = el.getAnimations({ subtree: true });
-        if (animations.length > 0) {
-          await Promise.race([
-            Promise.allSettled(animations.map((a) => a.finished)),
-            new Promise((r) => setTimeout(r, 2000)),
-          ]);
-        }
-        if (!el.hasAttribute("data-closing")) return;
-        el.removeAttribute("data-closing");
-      }
-      (el as HTMLElement & { hidePopover?: () => void }).hidePopover?.();
-    };
-
-    closeBtn?.addEventListener("click", () => {
-      void closeTopLayer(popover);
-    });
-
-    // Feature-detect native popover support for older browsers
-    if (!Object.hasOwn(HTMLElement.prototype, "popover") && triggerBtn) {
-      triggerBtn.addEventListener("click", () => {
-        popover.classList.toggle(":popover-open");
-      });
-    }
   };
 
   document.addEventListener("astro:page-load", initDownloadBar);

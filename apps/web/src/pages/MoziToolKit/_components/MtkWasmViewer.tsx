@@ -428,7 +428,7 @@ export default function MtkWasmViewer() {
   return (
     <div
       ref={shellRef}
-      className="mtk-viewer-shell relative rounded-2xl border border-white/10 bg-[#0d1018]/90 backdrop-blur-xl shadow-2xl overflow-hidden"
+      className="mtk-viewer-shell relative w-full border-t border-white/10 bg-[#0d0f17]"
     >
       {/* Hidden file inputs */}
       <input
@@ -450,7 +450,8 @@ export default function MtkWasmViewer() {
       />
 
       {/* Top Studio Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-[#121622]">
+      <div className="border-b border-white/10 bg-[#10131d]">
+        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 lg:px-12 py-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#3f89fc]/15 text-[#7cb2ff] text-xs font-mono border border-[#3f89fc]/30">
             <Box className="w-3.5 h-3.5" />
@@ -493,6 +494,7 @@ export default function MtkWasmViewer() {
             <FolderOpen className="w-3.5 h-3.5" />
             选择存档目录
           </button>
+        </div>
         </div>
       </div>
 
@@ -545,18 +547,17 @@ export default function MtkWasmViewer() {
 
           {/* Empty / Landing Overlay */}
           {!stats.hasMesh && (
-            <div className="absolute inset-0 z-10 flex p-4 sm:p-6 overflow-y-auto bg-gradient-to-b from-[#0f1523]/75 via-[#111827]/70 to-[#0d1018]/85 backdrop-blur-[2px]">
-              <div className="m-auto max-w-md w-full text-center space-y-4 sm:space-y-5 p-5 sm:p-6 rounded-2xl border border-white/10 bg-[#141926]/90 shadow-2xl">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#3f89fc]/15 text-[#3f89fc] border border-[#3f89fc]/30 mx-auto">
-                  <Sparkles className="w-6 h-6" />
+            <div className="absolute inset-0 z-10 flex items-center justify-center p-6 bg-gradient-to-b from-[#0f1523]/65 via-[#111827]/60 to-[#0d0f17]/80 backdrop-blur-[2px]">
+              <div className="max-w-md w-full text-center space-y-4">
+                <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#3f89fc]/15 text-[#3f89fc] border border-[#3f89fc]/30 mx-auto">
+                  <Sparkles className="w-5 h-5" />
                 </div>
-                <div className="space-y-2">
-                  <h3 className="text-lg font-bold text-white">
-                    浏览器本地 Rust + WASM 实时网格化
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-semibold text-white">
+                    本地 WASM 3D 预览
                   </h3>
-                  <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                    所有 `.mca` 区块解析、1.21+ 规范面剔除、Smooth AO 与图集材质均在本地浏览器 WASM 内存完成，
-                    <span className="text-gray-200 font-medium">零数据上传服务器</span>。
+                  <p className="text-xs sm:text-sm text-gray-300">
+                    纯浏览器本地解析与网格化，零数据上传
                   </p>
                 </div>
 
@@ -565,7 +566,7 @@ export default function MtkWasmViewer() {
                     type="button"
                     onClick={handleLoadDemo}
                     disabled={stats.isBusy}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#3f89fc] hover:bg-[#5397ff] text-white shadow-lg shadow-[#3f89fc]/25 transition-all cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#3f89fc] hover:bg-[#5397ff] text-white transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {stats.isBusy ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -585,14 +586,9 @@ export default function MtkWasmViewer() {
                   </button>
                 </div>
 
-                <div className="space-y-1.5 text-[11px] text-gray-500 leading-relaxed">
-                  <p>
-                    也支持直接将 Minecraft 存档文件夹或 <code className="text-gray-300">.mtkscene</code> 拖入此处
-                  </p>
-                  <p className="text-gray-400">
-                    macOS 用户若从 <code className="text-gray-300">~/Library/Application Support/PrismLauncher</code> 打开存档，可点击「打开本地存档」或直接拖入世界目录；首次加载存档将在确认 Mojang EULA 后按需获取默认资产缓存（~17.0 MB）。
-                  </p>
-                </div>
+                <p className="text-xs text-gray-400">
+                  支持直接拖入存档目录、<code className="text-gray-200">.mtkscene</code> 或 <code className="text-gray-200">.mtkcache</code>
+                </p>
               </div>
             </div>
           )}
@@ -625,22 +621,22 @@ export default function MtkWasmViewer() {
         </div>
 
         {/* Right: Inspector & Controls Panel */}
-        <aside className="border-t lg:border-t-0 lg:border-l border-white/10 bg-[#10131d] p-4 space-y-5 overflow-y-auto max-h-[600px] custom-scrollbar text-xs">
+        <aside className="border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0f131d] px-5 py-4 space-y-5 overflow-y-auto max-h-[600px] custom-scrollbar text-xs">
           {/* Save & Cache Status */}
           <section className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h4 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-[#3f89fc]" />
-                本地存档管线 (S2)
+                存档与选区
               </h4>
               <button
                 type="button"
                 onClick={handlePickSaveDirCompat}
                 disabled={stats.isBusy}
-                title="绕过 showDirectoryPicker 系统目录限制（适用于 PrismLauncher 等目录）"
+                title="绕过系统目录限制（适用于 PrismLauncher 等目录）"
                 className="text-[11px] text-[#7cb2ff] hover:text-white underline disabled:opacity-40 cursor-pointer"
               >
-                兼容模式选目录
+                兼容选目录
               </button>
             </div>
             <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 space-y-1.5">
