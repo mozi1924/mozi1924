@@ -537,16 +537,16 @@ export default function MtkWasmViewer() {
           }}
           onDragLeave={() => setIsDragActive(false)}
           onDrop={handleDrop}
-          className={`relative min-h-[420px] sm:min-h-[540px] lg:min-h-[600px] bg-[#162235] select-none transition-shadow ${
+          className={`relative h-[460px] sm:h-[540px] lg:h-[600px] overflow-hidden bg-[#162235] select-none transition-shadow ${
             isDragActive ? 'ring-2 ring-inset ring-[#3f89fc]' : ''
           }`}
         >
-          <canvas ref={canvasRef} className="block w-full h-full outline-none" />
+          <canvas ref={canvasRef} className="absolute inset-0 block w-full h-full outline-none" />
 
           {/* Empty / Landing Overlay */}
           {!stats.hasMesh && (
-            <div className="absolute inset-0 flex items-center justify-center p-6 bg-gradient-to-b from-[#0f1523]/75 via-[#111827]/70 to-[#0d1018]/85 backdrop-blur-[2px]">
-              <div className="max-w-md w-full text-center space-y-5 p-6 rounded-2xl border border-white/10 bg-[#141926]/90 shadow-2xl">
+            <div className="absolute inset-0 z-10 flex p-4 sm:p-6 overflow-y-auto bg-gradient-to-b from-[#0f1523]/75 via-[#111827]/70 to-[#0d1018]/85 backdrop-blur-[2px]">
+              <div className="m-auto max-w-md w-full text-center space-y-4 sm:space-y-5 p-5 sm:p-6 rounded-2xl border border-white/10 bg-[#141926]/90 shadow-2xl">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#3f89fc]/15 text-[#3f89fc] border border-[#3f89fc]/30 mx-auto">
                   <Sparkles className="w-6 h-6" />
                 </div>
@@ -608,7 +608,7 @@ export default function MtkWasmViewer() {
 
           {/* Floating Viewport Controls */}
           {stats.hasMesh && (
-            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+            <div className="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
               <span className="px-2.5 py-1 rounded-md bg-black/55 backdrop-blur-md text-[11px] text-gray-300 border border-white/10">
                 左键旋转 · 右键平移 · 滚轮缩放
               </span>

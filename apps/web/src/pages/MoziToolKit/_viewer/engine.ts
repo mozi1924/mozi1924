@@ -85,6 +85,9 @@ export class MtkViewerEngine {
   private isPaused = false;
   private isDisposed = false;
   private skinFetchGeneration = 0;
+  private lastViewportWidth = 0;
+  private lastViewportHeight = 0;
+  private lastViewportDpr = 0;
 
   private stats: ViewerStats = {
     mode: 'idle',
@@ -175,6 +178,18 @@ export class MtkViewerEngine {
     const rect = this.container.getBoundingClientRect();
     const w = Math.max(1, Math.floor(rect.width));
     const h = Math.max(1, Math.floor(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (
+      w === this.lastViewportWidth &&
+      h === this.lastViewportHeight &&
+      dpr === this.lastViewportDpr
+    ) {
+      return;
+    }
+    this.lastViewportWidth = w;
+    this.lastViewportHeight = h;
+    this.lastViewportDpr = dpr;
+    this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
