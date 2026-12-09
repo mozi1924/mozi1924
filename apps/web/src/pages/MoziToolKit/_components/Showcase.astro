@@ -2,20 +2,17 @@
 import PipelineStage from "./PipelineStage";
 ---
 
-<section id="showcase" class="pt-16 pb-10 px-4 sm:px-6 bg-gradient-to-b from-[#0d0f17] via-[#0e111a] to-[#111] scroll-mt-24">
-  <div class="max-w-7xl mx-auto space-y-10">
-    <div class="text-center max-w-3xl mx-auto space-y-3">
-      <p class="text-xs font-mono uppercase tracking-[0.2em] text-[#3f89fc]">
-        Interactive Workflow Walkthrough
+<section id="showcase" class="bg-[#0d0f17] border-b border-white/5 scroll-mt-16">
+  <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 pb-5">
+    <div class="space-y-1.5">
+      <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#3f89fc]">
+        Interactive Pipeline
       </p>
-      <h2 class="text-3xl sm:text-4xl font-bold text-white">
-        从单个像素拓扑，到游戏世界实时同步
+      <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+        从像素拓扑到游戏世界实时同步
       </h2>
-      <p class="text-sm sm:text-base text-gray-400 leading-relaxed">
-        向下滚动控制实时动画演进：依次体验自适应像素切分、智能挤出 UV 修复、随机浮雕与透明面镂空、Yefira 幽灵选区同步，以及跨平台 <code class="text-[#7cb2ff]">.mtkscene</code> 便携交换。
-      </p>
     </div>
-
-    <PipelineStage client:load />
   </div>
+
+  <PipelineStage client:load />
 </section>

@@ -221,38 +221,49 @@ export function renderAct1PixelSplit(
 
   // Draw the 3D Minecraft block centered at (0..1, 0..1, 0..1)
   const blockProj = createIsoProjector(cx, cy + scale * 0.35, scale * 1.15);
-  const topTex = tex;
-  const frontTex =
-    textureKey === 'furnace_front_on'
-      ? textures.furnace_front_on
-      : isLava
-        ? textures.lava_still
-        : textures.crafting_table_front;
-  const sideTex =
-    textureKey === 'furnace_front_on'
-      ? textures.furnace_side
-      : isLava
-        ? textures.lava_still
-        : textures.crafting_table_side;
+  const isFurnaceFront = textureKey === 'furnace_front_on';
+  const topTex = isFurnaceFront ? textures.furnace_top : tex;
+  const frontTex = isFurnaceFront
+    ? textures.furnace_front_on
+    : isLava
+      ? textures.lava_still
+      : textures.crafting_table_front;
+  const sideTex = isFurnaceFront
+    ? textures.furnace_side
+    : isLava
+      ? textures.lava_still
+      : textures.crafting_table_side;
 
   drawTexturedIsoCube(ctx, blockProj, -0.5, 0, -0.5, 1, topTex, frontTex, sideTex);
 
-  // Selected top face orange Blender highlight before/during split
-  const p010 = blockProj.project(-0.5, 1, -0.5);
-  const p110 = blockProj.project(0.5, 1, -0.5);
-  const p111 = blockProj.project(0.5, 1, 0.5);
-  const p011 = blockProj.project(-0.5, 1, 0.5);
-  drawQuad(ctx, [p010, p110, p111, p011], 'rgba(234, 118, 1, 0.14)', 'rgba(255, 165, 50, 0.9)', 1.6);
+  const projectTargetFace = (uNorm: number, vNorm: number, lift = 0) =>
+    isFurnaceFront
+      ? blockProj.project(-0.5 + uNorm, 1 - vNorm, 0.5 + lift)
+      : blockProj.project(-0.5 + uNorm, 1 + lift, -0.5 + vNorm);
 
-  // Progressive 16x16 subdivision grid lines on the top face!
+  // Selected target face orange Blender highlight before/during split
+  drawQuad(
+    ctx,
+    [
+      projectTargetFace(0, 0),
+      projectTargetFace(1, 0),
+      projectTargetFace(1, 1),
+      projectTargetFace(0, 1),
+    ],
+    'rgba(234, 118, 1, 0.14)',
+    'rgba(255, 165, 50, 0.9)',
+    1.6,
+  );
+
+  // Progressive 16x16 subdivision grid lines on the active target face
   if (scanProg > 0.01) {
     const visibleSteps = scanProg * 16;
+    const frac = clamp01(visibleSteps / 16);
     ctx.save();
     for (let u = 0; u <= 16; u++) {
       const t = u / 16;
-      const frac = clamp01(visibleSteps / 16);
-      const a = blockProj.project(-0.5 + t, 1, -0.5);
-      const b = blockProj.project(-0.5 + t, 1, -0.5 + frac);
+      const a = projectTargetFace(t, 0);
+      const b = projectTargetFace(t, frac);
       ctx.strokeStyle = 'rgba(255, 165, 50, 0.72)';
       ctx.lineWidth = u === 0 || u === 16 ? 1.5 : 0.75;
       ctx.beginPath();
@@ -264,8 +275,8 @@ export function renderAct1PixelSplit(
       if (v > visibleSteps) continue;
       const t = v / 16;
       const isFrontier = Math.abs(v - visibleSteps) < 1.05 && scanProg < 0.98;
-      const a = blockProj.project(-0.5, 1, -0.5 + t);
-      const b = blockProj.project(0.5, 1, -0.5 + t);
+      const a = projectTargetFace(0, t);
+      const b = projectTargetFace(1, t);
       ctx.strokeStyle = isFrontier ? '#60a5fa' : 'rgba(255, 165, 50, 0.72)';
       ctx.lineWidth = isFrontier ? 2.2 : v === 0 || v === 16 ? 1.5 : 0.75;
       ctx.beginPath();
@@ -274,11 +285,10 @@ export function renderAct1PixelSplit(
       ctx.stroke();
     }
 
-    // Active blue scan wave on 3D face
+    // Active blue scan wave on 3D target face
     if (scanProg < 0.99) {
-      const curZ = -0.5 + scanProg;
-      const sA = blockProj.project(-0.5, 1.005, curZ);
-      const sB = blockProj.project(0.5, 1.005, curZ);
+      const sA = projectTargetFace(0, scanProg, 0.005);
+      const sB = projectTargetFace(1, scanProg, 0.005);
       ctx.strokeStyle = '#3f89fc';
       ctx.lineWidth = 3;
       ctx.shadowColor = '#3f89fc';
@@ -294,10 +304,10 @@ export function renderAct1PixelSplit(
   // Right-click Blender Context Menu animation (0% -> 28%)
   const menuShow = smoothstep(0.03, 0.12, p) * (1 - smoothstep(0.26, 0.36, p));
   if (menuShow > 0.02) {
-    const mx = vpX + vpW * 0.56;
-    const my = topH + 34;
     const mw = 178;
     const mh = 114;
+    const mx = Math.min(vpX + vpW * 0.56, w - mw - 12);
+    const my = topH + 34;
     ctx.save();
     ctx.globalAlpha = menuShow;
     ctx.fillStyle = 'rgba(28, 30, 38, 0.96)';

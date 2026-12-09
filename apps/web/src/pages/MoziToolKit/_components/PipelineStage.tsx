@@ -1,19 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  SlidersHorizontal,
-  Sparkles,
-} from 'lucide-react';
-import {
-  PIPELINE_ACTS,
-  type Act1TextureKey,
-  type Act3CutoutKey,
-  type Act3NoiseMode,
-  type StageInteractiveState,
-} from '../_pipeline/types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { PIPELINE_ACTS, type ActSpec } from '../_pipeline/types';
 import { loadTextureBank, type TextureBank } from '../_pipeline/textures';
 import { renderAct1PixelSplit } from '../_pipeline/act1PixelSplit';
 import { renderAct2SmartExtrude } from '../_pipeline/act2SmartExtrude';
@@ -23,8 +9,8 @@ import { renderAct5ScenePkg } from '../_pipeline/act5ScenePkg';
 
 const HEADER_OFFSET_PX = 64;
 
-// Weighted scroll budget per act so complex multi-phase acts (02/03/04) step finely per mouse wheel notch
-const ACT_WEIGHTS = [1.0, 1.45, 1.45, 1.55, 1.0] as const;
+// Weighted scroll budget per act; last 16% of acts 0..3 crossfade smoothly into the next act
+const ACT_WEIGHTS = [1.0, 1.3, 1.3, 1.35, 1.0] as const;
 const TOTAL_ACT_WEIGHT = ACT_WEIGHTS.reduce((acc, w) => acc + w, 0);
 const ACT_RANGES = ACT_WEIGHTS.reduce<Array<{ start: number; end: number }>>((acc, w) => {
   const start = acc.length === 0 ? 0 : acc[acc.length - 1].end;
@@ -33,26 +19,83 @@ const ACT_RANGES = ACT_WEIGHTS.reduce<Array<{ start: number; end: number }>>((ac
   return acc;
 }, []);
 
+const TRANSITION_FRAC = 0.16;
+const ENTRY_OFFSET = 0.08;
+
+interface TransitionState {
+  primaryIdx: number;
+  primaryProgress: number;
+  secondaryIdx: number | null;
+  secondaryProgress: number;
+  blend: number;
+}
+
 function clamp01(v: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
-function resolveActState(globalP: number): { actIdx: number; actProgress: number } {
-  const p = clamp01(globalP);
-  for (let i = 0; i < ACT_RANGES.length; i++) {
-    const { start, end } = ACT_RANGES[i];
-    if (p <= end || i === ACT_RANGES.length - 1) {
-      const span = Math.max(1e-6, end - start);
-      return { actIdx: i, actProgress: clamp01((p - start) / span) };
-    }
-  }
-  return { actIdx: 0, actProgress: 0 };
+function smoothstep01(t: number): number {
+  const c = clamp01(t);
+  return c * c * (3 - 2 * c);
 }
 
-function actProgressToGlobal(actIdx: number, inActP: number): number {
+function resolveTransitionState(globalP: number): TransitionState {
+  const p = clamp01(globalP);
+  const lastIdx = ACT_RANGES.length - 1;
+
+  for (let i = 0; i <= lastIdx; i++) {
+    const { start, end } = ACT_RANGES[i];
+    if (p <= end || i === lastIdx) {
+      const span = Math.max(1e-6, end - start);
+      const rawP = clamp01((p - start) / span);
+
+      if (i < lastIdx) {
+        const activeSpan = 1 - TRANSITION_FRAC;
+        if (rawP <= activeSpan) {
+          const u = rawP / activeSpan;
+          const primaryProgress = i === 0 ? u : ENTRY_OFFSET + u * (1 - ENTRY_OFFSET);
+          return {
+            primaryIdx: i,
+            primaryProgress,
+            secondaryIdx: null,
+            secondaryProgress: 0,
+            blend: 0,
+          };
+        }
+        const blend = smoothstep01((rawP - activeSpan) / TRANSITION_FRAC);
+        return {
+          primaryIdx: i,
+          primaryProgress: 1,
+          secondaryIdx: i + 1,
+          secondaryProgress: blend * ENTRY_OFFSET,
+          blend,
+        };
+      }
+
+      return {
+        primaryIdx: i,
+        primaryProgress: ENTRY_OFFSET + rawP * (1 - ENTRY_OFFSET),
+        secondaryIdx: null,
+        secondaryProgress: 0,
+        blend: 0,
+      };
+    }
+  }
+
+  return {
+    primaryIdx: 0,
+    primaryProgress: 0,
+    secondaryIdx: null,
+    secondaryProgress: 0,
+    blend: 0,
+  };
+}
+
+function actProgressToGlobal(actIdx: number, inActP = 0.48): number {
   const idx = Math.max(0, Math.min(ACT_RANGES.length - 1, actIdx));
   const { start, end } = ACT_RANGES[idx];
-  return clamp01(start + clamp01(inActP) * (end - start));
+  const activeRatio = idx < ACT_RANGES.length - 1 ? 1 - TRANSITION_FRAC : 1;
+  return clamp01(start + clamp01(inActP) * activeRatio * (end - start));
 }
 
 function drawActFrame(
@@ -62,25 +105,16 @@ function drawActFrame(
   actIdx: number,
   progress: number,
   textures: TextureBank,
-  interactive: StageInteractiveState,
 ): void {
   switch (actIdx) {
     case 0:
-      renderAct1PixelSplit(ctx, w, h, progress, textures, interactive.act1Texture);
+      renderAct1PixelSplit(ctx, w, h, progress, textures, 'furnace_front_on');
       break;
     case 1:
       renderAct2SmartExtrude(ctx, w, h, progress, textures);
       break;
     case 2:
-      renderAct3RandomAlpha(
-        ctx,
-        w,
-        h,
-        progress,
-        textures,
-        interactive.act3Noise,
-        interactive.act3Cutout,
-      );
+      renderAct3RandomAlpha(ctx, w, h, progress, textures, 'PERLIN', 'iron_bars');
       break;
     case 3:
       renderAct4YefiraSync(ctx, w, h, progress, textures);
@@ -91,258 +125,141 @@ function drawActFrame(
   }
 }
 
-interface CompactActCardProps {
-  actIdx: number;
-  textures: TextureBank | null;
-  interactive: StageInteractiveState;
-  setInteractive: React.Dispatch<React.SetStateAction<StageInteractiveState>>;
-  prefersReducedMotion: boolean;
+function renderToCanvas(
+  canvas: HTMLCanvasElement,
+  cw: number,
+  ch: number,
+  dpr: number,
+  actIdx: number,
+  progress: number,
+  textures: TextureBank,
+): void {
+  const pw = Math.round(cw * dpr);
+  const ph = Math.round(ch * dpr);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw;
+    canvas.height = ph;
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  // Use a 760px virtual stage on narrow mobile viewports to keep diagrams crisp and overlap-free
+  const logicalW = cw < 720 ? 760 : cw;
+  const logicalH = cw < 720 ? Math.round(760 * (ch / cw)) : ch;
+
+  ctx.save();
+  ctx.setTransform((cw / logicalW) * dpr, 0, 0, (ch / logicalH) * dpr, 0, 0);
+  drawActFrame(ctx, logicalW, logicalH, actIdx, progress, textures);
+  ctx.restore();
 }
 
-function CompactActCard({
-  actIdx,
-  textures,
-  interactive,
-  setInteractive,
-  prefersReducedMotion,
-}: CompactActCardProps) {
-  const act = PIPELINE_ACTS[actIdx];
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [localProgress, setLocalProgress] = useState(prefersReducedMotion ? 0.78 : 0.65);
-  const [playing, setPlaying] = useState(false);
+function renderBlendedCanvas(
+  mainCanvas: HTMLCanvasElement,
+  offscreenA: HTMLCanvasElement,
+  offscreenB: HTMLCanvasElement,
+  state: TransitionState,
+  textures: TextureBank,
+): void {
+  const rect = mainCanvas.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
 
-  useEffect(() => {
-    if (!playing) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = (now - last) / 1000;
-      last = now;
-      setLocalProgress((prev) => {
-        const next = prev + dt * 0.22;
-        return next > 1 ? 0 : next;
-      });
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing]);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.max(280, Math.round(rect.width));
+  const ch = Math.max(200, Math.round(rect.height));
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !textures) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
-    const cw = Math.max(280, Math.round(rect.width));
-    const ch = Math.max(180, Math.round(rect.height));
-    if (canvas.width !== cw * dpr || canvas.height !== ch * dpr) {
-      canvas.width = cw * dpr;
-      canvas.height = ch * dpr;
-    }
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.save();
-    // Scale cleanly from a 760px virtual stage on narrow mobile cards to avoid text overlap
-    const logicalW = cw < 720 ? 760 : cw;
-    const logicalH = cw < 720 ? Math.round(760 * (ch / cw)) : ch;
-    ctx.scale((cw / logicalW) * dpr, (ch / logicalH) * dpr);
-    drawActFrame(ctx, logicalW, logicalH, actIdx, localProgress, textures, interactive);
-    ctx.restore();
-  }, [actIdx, localProgress, textures, interactive]);
+  if (state.secondaryIdx === null || state.blend <= 0.002) {
+    renderToCanvas(mainCanvas, cw, ch, dpr, state.primaryIdx, state.primaryProgress, textures);
+    return;
+  }
 
+  renderToCanvas(offscreenA, cw, ch, dpr, state.primaryIdx, state.primaryProgress, textures);
+  renderToCanvas(offscreenB, cw, ch, dpr, state.secondaryIdx, state.secondaryProgress, textures);
+
+  const pw = Math.round(cw * dpr);
+  const ph = Math.round(ch * dpr);
+  if (mainCanvas.width !== pw || mainCanvas.height !== ph) {
+    mainCanvas.width = pw;
+    mainCanvas.height = ph;
+  }
+  const ctx = mainCanvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(offscreenA, 0, 0);
+  ctx.globalAlpha = state.blend;
+  ctx.drawImage(offscreenB, 0, 0);
+  ctx.restore();
+}
+
+function NarrativeBlock({ act }: { act: ActSpec }) {
   return (
-    <article className="min-w-0 w-full rounded-2xl border border-white/10 bg-[#141722]/95 overflow-hidden shadow-2xl">
-      <div className="p-4 sm:p-5 space-y-3 border-b border-white/10">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <span
-            className="px-2.5 py-0.5 rounded-full text-[11px] font-mono border shrink-0"
-            style={{
-              color: act.accent,
-              borderColor: `${act.accent}55`,
-              backgroundColor: `${act.accent}1a`,
-            }}
-          >
-            ACT {act.num} · {act.tag}
-          </span>
-          <span className="text-[10px] sm:text-[11px] font-mono text-gray-500 break-all">
-            {act.codeRef}
-          </span>
-        </div>
-        <h3 className="text-xl font-bold text-white">{act.title}</h3>
-        <p className="text-sm text-gray-300 leading-relaxed">{act.description}</p>
-        <ul className="space-y-1.5 pt-1 text-xs text-gray-400">
-          {act.highlights.map((item) => (
-            <li key={item} className="flex items-center gap-2">
-              <span
-                className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: act.accent }}
-              />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="relative aspect-[16/10] bg-[#12151f]">
-        <canvas ref={canvasRef} className="block w-full h-full" />
-      </div>
-
-      <div className="px-4 py-3 bg-[#10131c] border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 flex-1 min-w-[180px]">
-          <button
-            type="button"
-            onClick={() => setPlaying((v) => !v)}
-            aria-label={playing ? '暂停演示动画' : '播放演示动画'}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-white whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{playing ? '暂停' : '演示'}</span>
-          </button>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={Math.round(localProgress * 100)}
-            aria-label={`${act.title} 动画进度`}
-            onChange={(e) => {
-              setPlaying(false);
-              setLocalProgress(Number(e.target.value) / 100);
-            }}
-            className="w-full accent-[#3f89fc] cursor-pointer"
-          />
-          <span className="text-[11px] font-mono text-gray-400 w-9 text-right">
-            {Math.round(localProgress * 100)}%
-          </span>
-        </div>
-
-        <ActControls
-          actIdx={actIdx}
-          interactive={interactive}
-          setInteractive={setInteractive}
-        />
-      </div>
-    </article>
-  );
-}
-
-function ActControls({
-  actIdx,
-  interactive,
-  setInteractive,
-}: {
-  actIdx: number;
-  interactive: StageInteractiveState;
-  setInteractive: React.Dispatch<React.SetStateAction<StageInteractiveState>>;
-}) {
-  if (actIdx === 0) {
-    const texOpts: Array<{ key: Act1TextureKey; label: string }> = [
-      { key: 'crafting_table_top', label: '工作台顶面' },
-      { key: 'furnace_front_on', label: '熔炉正面' },
-      { key: 'lava_strip', label: '动态熔岩 .mcmeta' },
-    ];
-    return (
-      <div className="flex flex-wrap items-center gap-1.5">
-        {texOpts.map((opt) => (
-          <button
-            key={opt.key}
-            type="button"
-            onClick={() => setInteractive((s) => ({ ...s, act1Texture: opt.key }))}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors cursor-pointer ${
-              interactive.act1Texture === opt.key
-                ? 'bg-[#3f89fc] text-white'
-                : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            {opt.label}
-          </button>
-        ))}
-      </div>
-    );
-  }
-
-  if (actIdx === 2) {
-    const noiseOpts: Act3NoiseMode[] = ['RANDOM', 'PERLIN', 'CELL'];
-    const cutoutOpts: Array<{ key: Act3CutoutKey; label: string }> = [
-      { key: 'iron_bars', label: '铁栏杆' },
-      { key: 'azalea_leaves', label: '杜鹃树叶' },
-    ];
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1">
-          {noiseOpts.map((nm) => (
-            <button
-              key={nm}
-              type="button"
-              onClick={() => setInteractive((s) => ({ ...s, act3Noise: nm }))}
-              className={`px-2 py-1 rounded-md text-[11px] font-mono transition-colors cursor-pointer ${
-                interactive.act3Noise === nm
-                  ? 'bg-[#3f89fc] text-white'
-                  : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              {nm}
-            </button>
-          ))}
-        </div>
-        <span className="text-white/20">|</span>
-        <div className="flex items-center gap-1">
-          {cutoutOpts.map((co) => (
-            <button
-              key={co.key}
-              type="button"
-              onClick={() => setInteractive((s) => ({ ...s, act3Cutout: co.key }))}
-              className={`px-2 py-1 rounded-md text-[11px] font-mono transition-colors cursor-pointer ${
-                interactive.act3Cutout === co.key
-                  ? 'bg-[#ea7601] text-white'
-                  : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              {co.label}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (actIdx === 4) {
-    return (
-      <a
-        href="#wasm-preview"
-        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-mono bg-[#3f89fc]/20 text-[#7cb2ff] border border-[#3f89fc]/40 hover:bg-[#3f89fc]/30 transition-colors"
+    <div className="space-y-2 lg:space-y-4">
+      <div
+        className="text-[11px] font-mono tracking-[0.14em] uppercase"
+        style={{ color: act.accent }}
       >
-        <Sparkles className="w-3 h-3" />
-        前往下方 WASM 预览器实操
-      </a>
-    );
-  }
+        ACT {act.num} · {act.tag}
+      </div>
 
-  return null;
+      <div className="space-y-1">
+        <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight">
+          {act.title}
+        </h3>
+        <p className="text-xs sm:text-sm font-medium" style={{ color: act.accent }}>
+          {act.subtitle}
+        </p>
+      </div>
+
+      <p className="text-xs sm:text-sm text-gray-400 leading-relaxed line-clamp-3 lg:line-clamp-none">
+        {act.description}
+      </p>
+
+      <ul className="hidden lg:block space-y-2 pt-2">
+        {act.highlights.map((pt) => (
+          <li key={pt} className="flex items-start gap-2.5 text-sm text-gray-300">
+            <span
+              className="w-1.5 h-1.5 rounded-full mt-2 shrink-0"
+              style={{ backgroundColor: act.accent }}
+            />
+            <span>{pt}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export default function PipelineStage() {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const offscreenARef = useRef<HTMLCanvasElement | null>(null);
+  const offscreenBRef = useRef<HTMLCanvasElement | null>(null);
 
   const [textures, setTextures] = useState<TextureBank | null>(null);
-  const [isCompactMode, setIsCompactMode] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [reducedActIdx, setReducedActIdx] = useState(0);
 
-  // Global scroll progress [0..1] across all 5 acts
   const initialGlobal = actProgressToGlobal(0, 0.45);
   const [globalProgress, setGlobalProgress] = useState(initialGlobal);
   const targetProgressRef = useRef(initialGlobal);
   const currentProgressRef = useRef(initialGlobal);
-  const [autoPlay, setAutoPlay] = useState(false);
+  const rafRef = useRef<number>(0);
+  const lastFrameTimeRef = useRef<number>(0);
 
-  const [interactive, setInteractive] = useState<StageInteractiveState>({
-    act1Texture: 'crafting_table_top',
-    act3Noise: 'PERLIN',
-    act3Cutout: 'iron_bars',
-  });
+  const getOffscreenBuffers = useCallback(() => {
+    if (!offscreenARef.current) {
+      offscreenARef.current = document.createElement('canvas');
+    }
+    if (!offscreenBRef.current) {
+      offscreenBRef.current = document.createElement('canvas');
+    }
+    return { a: offscreenARef.current, b: offscreenBRef.current };
+  }, []);
 
-  // Load real PrismLauncher Minecraft 26.2 textures once
+  // Load Minecraft textures once
   useEffect(() => {
     let alive = true;
     loadTextureBank().then((bank) => {
@@ -353,22 +270,51 @@ export default function PipelineStage() {
     };
   }, []);
 
-  // Detect viewport width & reduced-motion preference
+  // Track reduced-motion preference
   useEffect(() => {
-    const mqWidth = window.matchMedia('(max-width: 767px)');
     const mqMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const syncMedia = () => {
-      setPrefersReducedMotion(mqMotion.matches);
-      setIsCompactMode(mqWidth.matches || mqMotion.matches);
-    };
-    syncMedia();
-    mqWidth.addEventListener('change', syncMedia);
-    mqMotion.addEventListener('change', syncMedia);
-    return () => {
-      mqWidth.removeEventListener('change', syncMedia);
-      mqMotion.removeEventListener('change', syncMedia);
-    };
+    const syncMotion = () => setPrefersReducedMotion(mqMotion.matches);
+    syncMotion();
+    mqMotion.addEventListener('change', syncMotion);
+    return () => mqMotion.removeEventListener('change', syncMotion);
   }, []);
+
+  const drawCurrentFrame = useCallback(
+    (progressVal: number) => {
+      const canvas = canvasRef.current;
+      if (!canvas || !textures) return;
+      const { a, b } = getOffscreenBuffers();
+      const state = resolveTransitionState(progressVal);
+      renderBlendedCanvas(canvas, a, b, state, textures);
+    },
+    [textures, getOffscreenBuffers],
+  );
+
+  // Schedule smooth interpolation frames on demand (zero idle CPU burn)
+  const scheduleAnimation = useCallback(() => {
+    if (prefersReducedMotion || !textures || rafRef.current !== 0) return;
+    lastFrameTimeRef.current = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTimeRef.current) / 1000));
+      lastFrameTimeRef.current = now;
+
+      const diff = targetProgressRef.current - currentProgressRef.current;
+      if (Math.abs(diff) > 0.00025) {
+        currentProgressRef.current += diff * Math.min(1, dt * 10);
+        setGlobalProgress(currentProgressRef.current);
+        drawCurrentFrame(currentProgressRef.current);
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        currentProgressRef.current = targetProgressRef.current;
+        setGlobalProgress(currentProgressRef.current);
+        drawCurrentFrame(currentProgressRef.current);
+        rafRef.current = 0;
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(step);
+  }, [prefersReducedMotion, textures, drawCurrentFrame]);
 
   const computeScrollProgress = useCallback(() => {
     const track = trackRef.current;
@@ -376,169 +322,175 @@ export default function PipelineStage() {
     if (!track || !stage) return;
     const rect = track.getBoundingClientRect();
     const stageH = stage.offsetHeight || window.innerHeight - HEADER_OFFSET_PX;
-    const scrollable = Math.max(1, rect.height - stageH - HEADER_OFFSET_PX);
+    const scrollable = Math.max(1, rect.height - stageH);
     const p = clamp01((HEADER_OFFSET_PX - rect.top) / scrollable);
     targetProgressRef.current = p;
-  }, []);
+    scheduleAnimation();
+  }, [scheduleAnimation]);
 
-  // Scroll listener (capture: true catches OverlayScrollbars .os-viewport scroll!)
+  // Unified scroll & resize listener across desktop and mobile
   useEffect(() => {
-    if (isCompactMode) return;
+    if (prefersReducedMotion) return;
 
     computeScrollProgress();
-    const onScroll = () => {
-      if (autoPlay) setAutoPlay(false);
-      computeScrollProgress();
-    };
-    const onResize = () => computeScrollProgress();
+    const onScroll = () => computeScrollProgress();
 
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       document.removeEventListener('scroll', onScroll, { capture: true });
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', onScroll);
     };
-  }, [isCompactMode, autoPlay, computeScrollProgress]);
+  }, [prefersReducedMotion, computeScrollProgress]);
 
-  // Smooth rAF interpolation & Canvas render loop
+  // Redraw immediately when textures load or canvas resizes
   useEffect(() => {
-    if (isCompactMode || !textures) return;
+    if (!textures) return;
 
-    let raf = 0;
-    let last = performance.now();
-
-    const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-
-      if (autoPlay) {
-        targetProgressRef.current = (targetProgressRef.current + dt * 0.032) % 1;
-        currentProgressRef.current = targetProgressRef.current;
-        setGlobalProgress(currentProgressRef.current);
+    const redraw = () => {
+      if (prefersReducedMotion) {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const { a, b } = getOffscreenBuffers();
+        renderBlendedCanvas(
+          canvas,
+          a,
+          b,
+          {
+            primaryIdx: reducedActIdx,
+            primaryProgress: 0.78,
+            secondaryIdx: null,
+            secondaryProgress: 0,
+            blend: 0,
+          },
+          textures,
+        );
       } else {
-        const diff = targetProgressRef.current - currentProgressRef.current;
-        if (Math.abs(diff) > 0.0003) {
-          currentProgressRef.current += diff * Math.min(1, dt * 8.5);
-          setGlobalProgress(currentProgressRef.current);
-        } else if (currentProgressRef.current !== targetProgressRef.current) {
-          currentProgressRef.current = targetProgressRef.current;
-          setGlobalProgress(currentProgressRef.current);
-        }
+        drawCurrentFrame(currentProgressRef.current);
       }
-
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const rect = canvas.getBoundingClientRect();
-        const cw = Math.max(360, Math.round(rect.width));
-        const ch = Math.max(260, Math.round(rect.height));
-        if (canvas.width !== cw * dpr || canvas.height !== ch * dpr) {
-          canvas.width = cw * dpr;
-          canvas.height = ch * dpr;
-        }
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          const { actIdx, actProgress: actProg } = resolveActState(currentProgressRef.current);
-
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          drawActFrame(ctx, cw, ch, actIdx, actProg, textures, interactive);
-          ctx.restore();
-        }
-      }
-
-      raf = requestAnimationFrame(loop);
     };
 
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [isCompactMode, textures, autoPlay, interactive]);
+    redraw();
 
-  const jumpToAct = useCallback((actIdx: number, inActProgress = 0.62) => {
-    setAutoPlay(false);
-    const track = trackRef.current;
-    const stage = stageRef.current;
-    if (!track || !stage) return;
+    const canvas = canvasRef.current;
+    if (!canvas || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => redraw());
+    ro.observe(canvas);
+    return () => ro.disconnect();
+  }, [textures, prefersReducedMotion, reducedActIdx, drawCurrentFrame, getOffscreenBuffers]);
 
-    const desiredGlobal = actProgressToGlobal(actIdx, inActProgress);
-    const rect = track.getBoundingClientRect();
-    const stageH = stage.offsetHeight || window.innerHeight - HEADER_OFFSET_PX;
-    const scrollable = Math.max(1, rect.height - stageH - HEADER_OFFSET_PX);
-    const desiredTop = HEADER_OFFSET_PX - desiredGlobal * scrollable;
-    const deltaY = rect.top - desiredTop;
-
-    const osViewport = document.querySelector('.os-viewport') as HTMLElement | null;
-    if (osViewport && osViewport.scrollHeight > osViewport.clientHeight) {
-      osViewport.scrollBy({ top: deltaY, behavior: 'smooth' });
-    } else {
-      window.scrollBy({ top: deltaY, behavior: 'smooth' });
-    }
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== 0) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
   }, []);
 
-  if (isCompactMode) {
-    return (
-      <div className="max-w-3xl mx-auto space-y-6">
-        {PIPELINE_ACTS.map((act, idx) => (
-          <CompactActCard
-            key={act.id}
-            actIdx={idx}
-            textures={textures}
-            interactive={interactive}
-            setInteractive={setInteractive}
-            prefersReducedMotion={prefersReducedMotion}
-          />
-        ))}
-      </div>
-    );
-  }
+  const jumpToAct = useCallback(
+    (actIdx: number) => {
+      if (prefersReducedMotion) {
+        setReducedActIdx(actIdx);
+        return;
+      }
+      const track = trackRef.current;
+      const stage = stageRef.current;
+      if (!track || !stage) return;
 
-  const totalActs = PIPELINE_ACTS.length;
-  const { actIdx: activeActIdx, actProgress } = resolveActState(globalProgress);
-  const activeAct = PIPELINE_ACTS[activeActIdx];
+      const desiredGlobal = actProgressToGlobal(actIdx, 0.48);
+      const rect = track.getBoundingClientRect();
+      const stageH = stage.offsetHeight || window.innerHeight - HEADER_OFFSET_PX;
+      const scrollable = Math.max(1, rect.height - stageH);
+      const desiredTop = HEADER_OFFSET_PX - desiredGlobal * scrollable;
+      const deltaY = rect.top - desiredTop;
+
+      const osViewport = document.querySelector('.os-viewport') as HTMLElement | null;
+      if (osViewport && osViewport.scrollHeight > osViewport.clientHeight) {
+        osViewport.scrollBy({ top: deltaY, behavior: 'smooth' });
+      } else {
+        window.scrollBy({ top: deltaY, behavior: 'smooth' });
+      }
+    },
+    [prefersReducedMotion],
+  );
+
+  const transition: TransitionState = prefersReducedMotion
+    ? {
+        primaryIdx: reducedActIdx,
+        primaryProgress: 0.78,
+        secondaryIdx: null,
+        secondaryProgress: 0,
+        blend: 0,
+      }
+    : resolveTransitionState(globalProgress);
+
+  const primaryAct = PIPELINE_ACTS[transition.primaryIdx];
+  const secondaryAct =
+    transition.secondaryIdx !== null ? PIPELINE_ACTS[transition.secondaryIdx] : null;
+  const isCrossfading = secondaryAct !== null && transition.blend > 0.002;
 
   return (
-    <div
-      ref={trackRef}
-      className="mtk-pipeline-track relative max-w-7xl mx-auto"
-    >
+    <div ref={trackRef} className="mtk-pipeline-track relative w-full">
       <div
         ref={stageRef}
-        className="sticky top-[4.25rem] h-[calc(100dvh-5rem)] min-h-[540px] max-h-[820px] flex flex-col justify-between rounded-3xl border border-white/10 bg-[#12151f]/95 backdrop-blur-xl shadow-2xl overflow-hidden"
+        className={
+          prefersReducedMotion
+            ? 'relative w-full min-h-[540px] flex flex-col bg-[#0d0f17] border-t border-white/5'
+            : 'sticky top-16 h-[calc(100dvh-4rem)] w-full flex flex-col bg-[#0d0f17] border-t border-white/5 overflow-clip'
+        }
       >
-        {/* Top Apple-style Chapter Rail */}
-        <div className="px-4 sm:px-6 py-3 bg-[#171b28]/90 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+        {/* Minimal Embedded Chapter Rail */}
+        <div className="border-b border-white/5 bg-[#0d0f17]/95 backdrop-blur-md">
           <nav
             aria-label="核心管线章节导航"
-            className="flex flex-wrap items-center gap-1.5"
+            className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-2.5 flex items-center gap-1 sm:gap-2 overflow-x-auto mtk-no-scrollbar"
           >
             {PIPELINE_ACTS.map((act, idx) => {
-              const isActive = idx === activeActIdx;
+              const weight =
+                idx === transition.primaryIdx
+                  ? 1 - transition.blend
+                  : idx === transition.secondaryIdx
+                    ? transition.blend
+                    : 0;
+              const isDominant = weight >= 0.5;
+              const tabProgress =
+                idx === transition.primaryIdx
+                  ? transition.primaryProgress
+                  : idx === transition.secondaryIdx
+                    ? transition.secondaryProgress
+                    : 0;
+
               return (
                 <button
                   key={act.id}
                   type="button"
                   onClick={() => jumpToAct(idx)}
-                  aria-current={isActive ? 'step' : undefined}
-                  className={`relative px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-white/15 text-white shadow-sm'
-                      : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
-                  }`}
+                  aria-current={isDominant ? 'step' : undefined}
+                  className="relative shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer hover:bg-white/[0.04]"
+                  style={{
+                    color: isDominant ? '#ffffff' : 'rgba(156, 163, 175, 0.85)',
+                    backgroundColor:
+                      weight > 0.05 ? `rgba(255, 255, 255, ${(0.08 * weight).toFixed(3)})` : undefined,
+                  }}
                 >
                   <span
                     className="font-mono mr-1.5"
-                    style={{ color: isActive ? act.accent : undefined }}
+                    style={{
+                      color: weight > 0.15 ? act.accent : 'rgba(156, 163, 175, 0.65)',
+                    }}
                   >
                     {act.num}
                   </span>
-                  <span>{act.title}</span>
-                  {isActive && (
+                  <span>{act.shortTitle}</span>
+                  {weight > 0.02 && (
                     <span
-                      className="absolute left-3 right-3 bottom-0.5 h-[2px] rounded-full"
+                      className="absolute left-3 right-3 bottom-0.5 h-[2px] rounded-full origin-left"
                       style={{
+                        opacity: weight,
                         background: `linear-gradient(90deg, ${act.accent} ${Math.round(
-                          actProgress * 100,
-                        )}%, rgba(255,255,255,0.12) ${Math.round(actProgress * 100)}%)`,
+                          tabProgress * 100,
+                        )}%, rgba(255,255,255,0.12) ${Math.round(tabProgress * 100)}%)`,
                       }}
                     />
                   )}
@@ -546,140 +498,52 @@ export default function PipelineStage() {
               );
             })}
           </nav>
-
-          {/* Playback & Prev/Next Controls (WCAG 2.2.2 Pause/Play + Direct Control) */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => jumpToAct(Math.max(0, activeActIdx - 1))}
-              disabled={activeActIdx === 0}
-              aria-label="上一幕"
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30 text-gray-300 cursor-pointer disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setAutoPlay((v) => !v)}
-              aria-label={autoPlay ? '暂停自动推进' : '自动播放演示'}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                autoPlay
-                  ? 'bg-[#3f89fc]/20 border-[#3f89fc]/50 text-[#93c5fd]'
-                  : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10'
-              }`}
-            >
-              {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{autoPlay ? '暂停演示' : '自动演示'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => jumpToAct(Math.min(totalActs - 1, activeActIdx + 1))}
-              disabled={activeActIdx === totalActs - 1}
-              aria-label="下一幕"
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30 text-gray-300 cursor-pointer disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
         </div>
 
-        {/* Main Split Stage: Narrative Column + Live Canvas Viewport */}
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
-          {/* Narrative Sidebar */}
-          <div className="lg:col-span-4 p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10 bg-gradient-to-b from-[#151926] to-[#11141e]">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono border"
+        {/* Embedded Split Stage: Narrative + Full-Area Canvas */}
+        <div className="flex-1 min-h-0 w-full max-w-[1440px] mx-auto grid grid-cols-1 grid-rows-[auto_1fr] lg:grid-cols-12 lg:grid-rows-1">
+          {/* Narrative Column (scroll-linked crossfade) */}
+          <div className="lg:col-span-4 px-5 py-4 sm:px-8 sm:py-6 lg:px-12 lg:py-10 flex items-center min-h-0">
+            <div className="relative w-full lg:h-full flex items-center">
+              <div
+                className="w-full"
+                style={{
+                  opacity: isCrossfading ? 1 - transition.blend : 1,
+                  transform:
+                    !prefersReducedMotion && isCrossfading
+                      ? `translateY(${(-10 * transition.blend).toFixed(2)}px)`
+                      : undefined,
+                }}
+              >
+                <NarrativeBlock act={primaryAct} />
+              </div>
+
+              {isCrossfading && secondaryAct && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 flex items-center pointer-events-none"
                   style={{
-                    color: activeAct.accent,
-                    borderColor: `${activeAct.accent}55`,
-                    backgroundColor: `${activeAct.accent}1a`,
+                    opacity: transition.blend,
+                    transform: prefersReducedMotion
+                      ? undefined
+                      : `translateY(${(10 * (1 - transition.blend)).toFixed(2)}px)`,
                   }}
                 >
-                  ACT {activeAct.num} · {activeAct.tag}
-                </span>
-                <span className="text-[11px] font-mono text-gray-500">
-                  {Math.round(actProgress * 100)}%
-                </span>
-              </div>
-
-              <div className="space-y-1.5">
-                <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                  {activeAct.title}
-                </h3>
-                <p className="text-sm font-medium" style={{ color: activeAct.accent }}>
-                  {activeAct.subtitle}
-                </p>
-              </div>
-
-              <p className="text-sm text-gray-300 leading-relaxed">
-                {activeAct.description}
-              </p>
-
-              <ul className="space-y-2 pt-2">
-                {activeAct.highlights.map((pt) => (
-                  <li key={pt} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-300">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0"
-                      style={{ backgroundColor: activeAct.accent }}
-                    />
-                    <span>{pt}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="pt-4 mt-4 border-t border-white/10 space-y-3">
-              <ActControls
-                actIdx={activeActIdx}
-                interactive={interactive}
-                setInteractive={setInteractive}
-              />
-
-              <div className="space-y-1 text-[11px] font-mono">
-                <div className="text-gray-400 break-words">{activeAct.codeRef}</div>
-                <div className="text-gray-500 flex items-center justify-between">
-                  <span>滚轮 / 触控板控制动画演进</span>
-                  <span className="text-[#7cb2ff]">继续下滑 ↓</span>
+                  <div className="w-full">
+                    <NarrativeBlock act={secondaryAct} />
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
-          {/* Interactive Scrubbed Canvas Viewport */}
-          <div className="lg:col-span-8 flex flex-col bg-[#10131c] min-h-[340px]">
-            <div className="relative flex-1 min-h-0">
-              <canvas
-                ref={canvasRef}
-                className="block w-full h-full"
-                aria-label={`${activeAct.title} 交互式工作流演示`}
-              />
-            </div>
-
-            {/* Dedicated Bottom Scrub Strip (zero overlap with Canvas HUD) */}
-            <div className="px-4 py-2 bg-[#141825] border-t border-white/10 flex items-center justify-between gap-4 text-[11px] font-mono text-gray-300">
-              <span className="text-gray-400 hidden sm:inline">
-                实时滚动关键帧 · ACT {activeAct.num} / 05
-              </span>
-              <div className="flex items-center gap-2.5 ml-auto">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#3f89fc] shrink-0" />
-                <span className="text-gray-400">手动微调</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={Math.round(actProgress * 100)}
-                  aria-label="手动微调当前幕动画进度"
-                  onChange={(e) => {
-                    const p = Number(e.target.value) / 100;
-                    jumpToAct(activeActIdx, p);
-                  }}
-                  className="w-28 sm:w-40 accent-[#3f89fc] cursor-pointer"
-                />
-                <span className="w-8 text-right text-[#93c5fd]">{Math.round(actProgress * 100)}%</span>
-              </div>
-            </div>
+          {/* Live Canvas Viewport */}
+          <div className="lg:col-span-8 relative min-h-[220px] bg-[#12151f] border-t lg:border-t-0 lg:border-l border-white/5">
+            <canvas
+              ref={canvasRef}
+              className="block w-full h-full"
+              aria-label={`${(isCrossfading && transition.blend >= 0.5 && secondaryAct ? secondaryAct : primaryAct).title} 工作流实时演示`}
+            />
           </div>
         </div>
       </div>

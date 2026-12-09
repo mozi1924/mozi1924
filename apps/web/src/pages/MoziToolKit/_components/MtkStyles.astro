@@ -165,15 +165,29 @@
     }
   }
 
-  /* ====== Pipeline Sticky Track (responsive SSR height avoids hydration jump) ====== */
+  /* ====== Pipeline Sticky Track (unified desktop & mobile) ====== */
   .mtk-pipeline-track {
-    height: 1060vh;
+    height: 680dvh;
   }
 
-  @media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  @media (max-width: 1023px) {
+    .mtk-pipeline-track {
+      height: 540dvh;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
     .mtk-pipeline-track {
       height: auto;
     }
+  }
+
+  .mtk-no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .mtk-no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   /* ====== WebGL Canvas Shell ====== */

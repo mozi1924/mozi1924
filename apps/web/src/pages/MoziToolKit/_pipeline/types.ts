@@ -3,6 +3,7 @@ export interface ActSpec {
   num: string;
   tag: string;
   accent: '#3f89fc' | '#ea7601' | '#00ffcc';
+  shortTitle: string;
   title: string;
   subtitle: string;
   description: string;
@@ -16,10 +17,11 @@ export const PIPELINE_ACTS: ActSpec[] = [
     num: '01',
     tag: 'ADAPTIVE PIXEL SPLIT',
     accent: '#3f89fc',
+    shortTitle: '像素切分',
     title: '自适应像素切分',
     subtitle: '1 个面 = 1 个像素，绝不盲目细分',
     description:
-      '右键触发 Adaptive Pixel Split，内核自动计算面在 UV 空间覆盖的像素跨度并按 1:1 网格精准切分。面对 16×512 等纵向动态材质（.mcmeta），自动截断为单帧正方形基底防止面数爆炸，同时双线性插值完整保留骨骼蒙皮权重。',
+      '内核自动计算面在 UV 空间覆盖的像素跨度并按 1:1 网格精准切分。面对 16×512 等纵向动态材质（.mcmeta），自动截断为单帧正方形基底防止面数爆炸，同时双线性插值完整保留骨骼蒙皮权重。',
     highlights: [
       'UV 跨度感知 · 1px = 1 Face 确定性拓扑',
       '纵向动态长条图单帧截断防爆（16×512 → 16×16）',
@@ -32,6 +34,7 @@ export const PIPELINE_ACTS: ActSpec[] = [
     num: '02',
     tag: 'SMART EXTRUDE & UV REPAIR',
     accent: '#ea7601',
+    shortTitle: '智能挤出',
     title: '智能挤出与侧面 UV 修复',
     subtitle: '拉出与推入，自动切换两种 UV 采样几何',
     description:
@@ -48,6 +51,7 @@ export const PIPELINE_ACTS: ActSpec[] = [
     num: '03',
     tag: 'RANDOM EXTRUDE & ALPHA CUTOUT',
     accent: '#3f89fc',
+    shortTitle: '浮雕镂空',
     title: '随机挤出与透明面剔除',
     subtitle: '批量浮雕质感 + 像素级 Alpha 镂空',
     description:
@@ -64,8 +68,9 @@ export const PIPELINE_ACTS: ActSpec[] = [
     num: '04',
     tag: 'YEFIRA LIVE SYNC',
     accent: '#00ffcc',
+    shortTitle: '实时同步',
     title: 'Yefira 幽灵选区与实时同步',
-    subtitle: '游戏内拖拽蓝框，Blender 视口同步生长',
+    subtitle: '游戏内拖拽选区，Blender 视口同步生长',
     description:
       '按 G 进入 Yefira Ghost 幽灵漫游，在游戏里用荧光绿预览框拖出选区并微调三轴 Gizmo；体素数据经本地免端口 ipc:// 或 WebSocket 二进制流（RFC v3.1）直入 Rust 内核，实时完成 6 向遮挡剔除、Smooth AO 与 66Hz 单方块增量更新。',
     highlights: [
@@ -80,6 +85,7 @@ export const PIPELINE_ACTS: ActSpec[] = [
     num: '05',
     tag: '.MTKSCENE & CROSS-PLATFORM',
     accent: '#ea7601',
+    shortTitle: '场景封装',
     title: 'MTK 场景包与全平台原生引擎',
     subtitle: '单文件轻量交换 · 6 平台零外部依赖',
     description:
