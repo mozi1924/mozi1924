@@ -18,7 +18,6 @@ interface VoxelBlock {
 }
 
 const BASE_TERRAIN: VoxelBlock[] = [
-  // Base 4x4 terrain slab with stepped hill & mini structure
   { x: 0, y: 0, z: 0, kind: 'stone', ao: 0.78 },
   { x: 1, y: 0, z: 0, kind: 'stone', ao: 0.8 },
   { x: 2, y: 0, z: 0, kind: 'stone', ao: 0.85 },
@@ -35,13 +34,11 @@ const BASE_TERRAIN: VoxelBlock[] = [
   { x: 1, y: 0, z: 3, kind: 'grass', ao: 0.96 },
   { x: 2, y: 0, z: 3, kind: 'grass', ao: 0.98 },
   { x: 3, y: 0, z: 3, kind: 'grass', ao: 1.0 },
-  // Layer y = 1
   { x: 0, y: 1, z: 0, kind: 'grass', ao: 0.95 },
   { x: 1, y: 1, z: 0, kind: 'grass', ao: 0.92 },
   { x: 2, y: 1, z: 0, kind: 'oak', ao: 0.96 },
   { x: 0, y: 1, z: 1, kind: 'grass', ao: 0.96 },
   { x: 1, y: 1, z: 1, kind: 'craft', ao: 1.0 },
-  // Layer y = 2
   { x: 0, y: 2, z: 0, kind: 'oak', ao: 0.98 },
 ];
 
@@ -194,9 +191,9 @@ function drawYefiraGizmo(
   const az = proj.project(wx, wy, wz + 0.85);
 
   const arrows: Array<{ to: typeof o; color: string }> = [
-    { to: ax, color: '#ff3333' }, // SelectionStyle.COLOR_HANDLE_X
-    { to: ay, color: '#33ff33' }, // SelectionStyle.COLOR_HANDLE_Y
-    { to: az, color: '#3388ff' }, // SelectionStyle.COLOR_HANDLE_Z
+    { to: ax, color: '#ff3333' },
+    { to: ay, color: '#33ff33' },
+    { to: az, color: '#3388ff' },
   ];
   ctx.save();
   for (const arr of arrows) {
@@ -211,7 +208,6 @@ function drawYefiraGizmo(
     ctx.arc(arr.to.x, arr.to.y, 3.2, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Center gold handle (#FFCC00)
   ctx.fillStyle = '#ffcc00';
   ctx.strokeStyle = '#111';
   ctx.lineWidth = 1;
@@ -222,6 +218,7 @@ function drawYefiraGizmo(
 
 /**
  * Renders Act 4: Yefira Ghost Mode Selection -> RFC v3.1 Live Sync -> Blender 5.0+ Viewport.
+ * Adapts to portrait vertical stacking on narrow screens.
  */
 export function renderAct4YefiraSync(
   ctx: CanvasRenderingContext2D,
@@ -233,22 +230,36 @@ export function renderAct4YefiraSync(
   ctx.fillStyle = '#12151f';
   ctx.fillRect(0, 0, w, h);
 
-  const bridgeW = 84;
-  const paneW = Math.round((w - bridgeW) * 0.5);
-  const rightX = paneW + bridgeW;
+  const isPortrait = h > w * 1.02;
+  const bridgeSize = isPortrait ? 48 : 84;
 
-  // ====== LEFT PANE: MINECRAFT + YEFIRA GHOST MODE ======
+  const leftRect = isPortrait
+    ? { x: 0, y: 0, w, h: Math.round((h - bridgeSize) * 0.5) }
+    : { x: 0, y: 0, w: Math.round((w - bridgeSize) * 0.5), h };
+
+  const bridgeRect = isPortrait
+    ? { x: 0, y: leftRect.h, w, h: bridgeSize }
+    : { x: leftRect.w, y: 0, w: bridgeSize, h };
+
+  const rightRect = isPortrait
+    ? { x: 0, y: leftRect.h + bridgeSize, w, h: h - leftRect.h - bridgeSize }
+    : { x: leftRect.w + bridgeSize, y: 0, w: w - leftRect.w - bridgeSize, h };
+
+  // ====== PANE 1: MINECRAFT + YEFIRA GHOST MODE ======
   ctx.save();
-  // Sky-to-horizon subtle Minecraft backdrop
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+  const skyGrad = ctx.createLinearGradient(0, leftRect.y, 0, leftRect.y + leftRect.h);
   skyGrad.addColorStop(0, '#101b2e');
   skyGrad.addColorStop(1, '#192234');
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, paneW, h);
+  ctx.fillRect(leftRect.x, leftRect.y, leftRect.w, leftRect.h);
 
-  const projL = createIsoProjector(paneW * 0.5, h * 0.62, Math.min(paneW * 0.135, h * 0.125));
+  const isoScaleL = Math.min(leftRect.w * 0.13, leftRect.h * 0.13);
+  const projL = createIsoProjector(
+    leftRect.x + leftRect.w * 0.5,
+    leftRect.y + leftRect.h * 0.62,
+    isoScaleL,
+  );
 
-  // Sort blocks back-to-front by (x + z) then y
   const deltaGrow = smoothstep(0.72, 0.9, p);
   const allMcBlocks = [...BASE_TERRAIN, ...(deltaGrow > 0.05 ? DELTA_BLOCKS : [])].sort(
     (a, b) => a.x + a.z - (b.x + b.z) || a.y - b.y,
@@ -259,10 +270,6 @@ export function renderAct4YefiraSync(
     drawVoxel(ctx, projL, blk, textures, sc, false);
   }
 
-  // Selection progression matching SelectionStyle.java:
-  // 0.00..0.12: Hover single block (#00FFEE)
-  // 0.12..0.34: Dragging green box creation (#00FF55)
-  // 0.34..1.00: Committed cyan box (#00FFFF) + Gizmo handles (#FF3333/#33FF33/#3388FF/#FFCC00)
   if (p < 0.12) {
     drawWireBox(ctx, projL, 0, 0, 0, 1, 1, 1, '#00ffee', 'rgba(0, 255, 238, 0.2)', 2.4);
   } else if (p < 0.34) {
@@ -287,22 +294,20 @@ export function renderAct4YefiraSync(
     drawYefiraGizmo(ctx, projL, 0, 0, 0);
   }
 
-  // Exact GhostHudOverlay.java top bar: 0xB0000000 + 1px #00FFCC bottom line
   ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-  ctx.fillRect(0, 0, paneW, 26);
+  ctx.fillRect(leftRect.x, leftRect.y, leftRect.w, 26);
   ctx.fillStyle = '#00ffcc';
-  ctx.fillRect(0, 25, paneW, 1.5);
+  ctx.fillRect(leftRect.x, leftRect.y + 25, leftRect.w, 1.5);
 
   ctx.fillStyle = '#00ffff';
   ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText('YEFIRA GHOST MODE', 10, 17);
+  ctx.fillText('YEFIRA GHOST MODE', leftRect.x + 10, leftRect.y + 17);
 
   ctx.fillStyle = '#55ff55';
   const statusStr = p > 0.34 ? 'IPC · 1 CLIENT' : 'IPC READY';
   const sw = ctx.measureText(statusStr).width;
-  ctx.fillText(statusStr, paneW - sw - 10, 17);
+  ctx.fillText(statusStr, leftRect.x + leftRect.w - sw - 10, leftRect.y + 17);
 
-  // Bottom-left Selection info badge (exact GhostHudOverlay.java colors)
   const isDragging = p >= 0.12 && p < 0.34;
   const dimText =
     p < 0.12
@@ -311,89 +316,140 @@ export function renderAct4YefiraSync(
         ? `Dragging: ${Math.max(1, Math.round(lerp(1, 4, smoothstep(0.12, 0.32, p))))}×3×4`
         : 'Selection: 4×3×4 (48 blocks)';
   ctx.fillStyle = isDragging ? 'rgba(0, 51, 0, 0.78)' : 'rgba(0, 0, 0, 0.68)';
-  ctx.fillRect(8, h - 30, 198, 20);
+  ctx.fillRect(leftRect.x + 8, leftRect.y + leftRect.h - 28, 198, 20);
   ctx.fillStyle = isDragging ? '#55ff55' : p < 0.12 ? '#ffff55' : '#55ffff';
   ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(dimText, 14, h - 16);
+  ctx.fillText(dimText, leftRect.x + 14, leftRect.y + leftRect.h - 14);
   ctx.restore();
 
   // ====== CENTER BRIDGE: RFC v3.1 BINARY STREAM ======
   ctx.save();
   ctx.fillStyle = '#0c0f18';
-  ctx.fillRect(paneW, 0, bridgeW, h);
+  ctx.fillRect(bridgeRect.x, bridgeRect.y, bridgeRect.w, bridgeRect.h);
   ctx.strokeStyle = 'rgba(255,255,255,0.08)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(paneW, 0);
-  ctx.lineTo(paneW, h);
-  ctx.moveTo(rightX, 0);
-  ctx.lineTo(rightX, h);
+  if (isPortrait) {
+    ctx.moveTo(0, bridgeRect.y);
+    ctx.lineTo(w, bridgeRect.y);
+    ctx.moveTo(0, rightRect.y);
+    ctx.lineTo(w, rightRect.y);
+  } else {
+    ctx.moveTo(bridgeRect.x, 0);
+    ctx.lineTo(bridgeRect.x, h);
+    ctx.moveTo(rightRect.x, 0);
+    ctx.lineTo(rightRect.x, h);
+  }
   ctx.stroke();
 
   const streamActive = smoothstep(0.3, 0.45, p);
-  const lineY = h * 0.5;
-  ctx.strokeStyle = `rgba(63, 137, 252, ${0.2 + 0.65 * streamActive})`;
-  ctx.lineWidth = 2;
-  ctx.setLineDash([5, 4]);
-  ctx.beginPath();
-  ctx.moveTo(paneW + 6, lineY);
-  ctx.lineTo(rightX - 6, lineY);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  if (isPortrait) {
+    const midX = w * 0.5;
+    ctx.strokeStyle = `rgba(63, 137, 252, ${0.2 + 0.65 * streamActive})`;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(midX, bridgeRect.y + 4);
+    ctx.lineTo(midX, bridgeRect.y + bridgeRect.h - 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
 
-  // Animated binary packets flying across bridge
-  if (streamActive > 0.05) {
-    for (let i = 0; i < 3; i++) {
-      const t = ((p * 4.5 + i * 0.33) % 1);
-      const px = lerp(paneW + 10, rightX - 10, t);
-      ctx.fillStyle = p > 0.72 ? '#00ffcc' : '#3f89fc';
-      ctx.shadowColor = p > 0.72 ? '#00ffcc' : '#3f89fc';
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.arc(px, lineY, 4, 0, Math.PI * 2);
-      ctx.fill();
+    if (streamActive > 0.05) {
+      for (let i = 0; i < 2; i++) {
+        const t = (p * 4.5 + i * 0.5) % 1;
+        const py = lerp(bridgeRect.y + 6, bridgeRect.y + bridgeRect.h - 6, t);
+        ctx.fillStyle = p > 0.72 ? '#00ffcc' : '#3f89fc';
+        ctx.beginPath();
+        ctx.arc(midX, py, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
-    ctx.shadowBlur = 0;
+
+    const pillW = 248;
+    const pillX = (w - pillW) * 0.5;
+    const pillY = bridgeRect.y + 10;
+    ctx.fillStyle = '#141a2b';
+    ctx.strokeStyle = streamActive > 0.5 ? '#3f89fc' : 'rgba(255,255,255,0.18)';
+    drawRoundedRect(ctx, pillX, pillY, pillW, 28, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#7cb2ff';
+    ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText(
+      `libmtk · ${p > 0.72 ? '66Hz Delta' : 'RFC v3.1'} · xxHash64`,
+      w * 0.5,
+      pillY + 18,
+    );
+    ctx.textAlign = 'left';
+  } else {
+    const lineY = h * 0.5;
+    ctx.strokeStyle = `rgba(63, 137, 252, ${0.2 + 0.65 * streamActive})`;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(bridgeRect.x + 6, lineY);
+    ctx.lineTo(rightRect.x - 6, lineY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (streamActive > 0.05) {
+      for (let i = 0; i < 3; i++) {
+        const t = (p * 4.5 + i * 0.33) % 1;
+        const px = lerp(bridgeRect.x + 10, rightRect.x - 10, t);
+        ctx.fillStyle = p > 0.72 ? '#00ffcc' : '#3f89fc';
+        ctx.shadowColor = p > 0.72 ? '#00ffcc' : '#3f89fc';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(px, lineY, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    ctx.fillStyle = '#141a2b';
+    ctx.strokeStyle = streamActive > 0.5 ? '#3f89fc' : 'rgba(255,255,255,0.18)';
+    drawRoundedRect(ctx, bridgeRect.x + 7, lineY - 38, bridgeRect.w - 14, 76, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#7cb2ff';
+    ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText('libmtk', bridgeRect.x + bridgeRect.w * 0.5, lineY - 16);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText(p > 0.72 ? '66Hz Delta' : 'RFC v3.1', bridgeRect.x + bridgeRect.w * 0.5, lineY + 4);
+    ctx.fillStyle = '#00ffcc';
+    ctx.fillText('xxHash64', bridgeRect.x + bridgeRect.w * 0.5, lineY + 22);
+    ctx.textAlign = 'left';
   }
-
-  // Rust Core pill in middle
-  ctx.fillStyle = '#141a2b';
-  ctx.strokeStyle = streamActive > 0.5 ? '#3f89fc' : 'rgba(255,255,255,0.18)';
-  drawRoundedRect(ctx, paneW + 7, lineY - 38, bridgeW - 14, 76, 8);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#7cb2ff';
-  ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText('libmtk', paneW + bridgeW * 0.5, lineY - 16);
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(p > 0.72 ? '66Hz Delta' : 'RFC v3.1', paneW + bridgeW * 0.5, lineY + 4);
-  ctx.fillStyle = '#00ffcc';
-  ctx.fillText('xxHash64', paneW + bridgeW * 0.5, lineY + 22);
-  ctx.textAlign = 'left';
   ctx.restore();
 
-  // ====== RIGHT PANE: BLENDER 5.0+ VIEWPORT ======
+  // ====== PANE 2: BLENDER 5.0+ VIEWPORT ======
   ctx.save();
   ctx.fillStyle = '#1b1d26';
-  ctx.fillRect(rightX, 0, paneW, h);
+  ctx.fillRect(rightRect.x, rightRect.y, rightRect.w, rightRect.h);
 
   ctx.fillStyle = '#232630';
-  ctx.fillRect(rightX, 0, paneW, 26);
+  ctx.fillRect(rightRect.x, rightRect.y, rightRect.w, 26);
   ctx.fillStyle = '#e5e7eb';
   ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText('Blender 5.0+ · Yefira_World', rightX + 10, 17);
+  ctx.fillText('Blender 5.0+ · Yefira_World', rightRect.x + 10, rightRect.y + 17);
 
   ctx.fillStyle = '#ea7601';
   const rBadge = 'Smooth AO · DNA';
   const rw = ctx.measureText(rBadge).width;
-  ctx.fillText(rBadge, rightX + paneW - rw - 10, 17);
+  ctx.fillText(rBadge, rightRect.x + rightRect.w - rw - 10, rightRect.y + 17);
 
-  const projR = createIsoProjector(rightX + paneW * 0.5, h * 0.62, Math.min(paneW * 0.135, h * 0.125));
+  const isoScaleR = Math.min(rightRect.w * 0.13, rightRect.h * 0.13);
+  const projR = createIsoProjector(
+    rightRect.x + rightRect.w * 0.5,
+    rightRect.y + rightRect.h * 0.62,
+    isoScaleR,
+  );
 
-  // Blender floor grid
   ctx.strokeStyle = 'rgba(255,255,255,0.06)';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
@@ -412,7 +468,6 @@ export function renderAct4YefiraSync(
     ctx.stroke();
   }
 
-  // Materialize Blender terrain progressively during 0.36..0.70, then add Delta blocks in 0.74..0.95
   const meshProgress = smoothstep(0.36, 0.70, p);
   const sortedBase = [...BASE_TERRAIN].sort((a, b) => a.x + a.z - (b.x + b.z) || a.y - b.y);
   const totalBase = sortedBase.length;
@@ -448,9 +503,9 @@ export function renderAct4YefiraSync(
     }
   }
 
-  // Bottom status in Blender
+  const blPillY = rightRect.y + rightRect.h - 32;
   ctx.fillStyle = 'rgba(13,16,26,0.9)';
-  drawRoundedRect(ctx, rightX + 8, h - 34, paneW - 16, 22, 6);
+  drawRoundedRect(ctx, rightRect.x + 8, blPillY, rightRect.w - 16, 22, 6);
   ctx.fill();
   ctx.fillStyle = meshProgress < 0.05 ? '#64748b' : '#93c5fd';
   ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -460,6 +515,6 @@ export function renderAct4YefiraSync(
       : p < 0.72
         ? `0x04 BASELINE_CHUNK · ${visibleCount}/${totalBase} voxels`
         : '✓ 66Hz Delta Sync · Seam Healing Closed';
-  ctx.fillText(blMsg, rightX + 16, h - 19);
+  ctx.fillText(blMsg, rightRect.x + 16, blPillY + 15);
   ctx.restore();
 }

@@ -47,44 +47,55 @@ export function renderAct1PixelSplit(
   textures: TextureBank,
   textureKey: Act1TextureKey,
 ): void {
-  // Background Blender workspace split
   ctx.fillStyle = '#181a22';
   ctx.fillRect(0, 0, w, h);
 
-  const splitX = Math.round(w * 0.44);
+  const isPortrait = h > w * 1.02;
   const topH = 28;
 
-  // Left Pane: UV / Image Editor
+  const uvRect = isPortrait
+    ? { x: 0, y: 0, w, h: Math.round(h * 0.43) }
+    : { x: 0, y: 0, w: Math.round(w * 0.44), h };
+
+  const vpRect = isPortrait
+    ? { x: 0, y: uvRect.h + 3, w, h: h - uvRect.h - 3 }
+    : { x: uvRect.w + 3, y: 0, w: w - uvRect.w - 3, h };
+
+  // ====== PANE 1: UV / Image Editor ======
   ctx.fillStyle = '#1d1f29';
-  ctx.fillRect(0, 0, splitX, h);
+  ctx.fillRect(uvRect.x, uvRect.y, uvRect.w, uvRect.h);
   drawBlenderPaneHeader(
     ctx,
-    0,
-    0,
-    splitX,
+    uvRect.x,
+    uvRect.y,
+    uvRect.w,
     'UV Editor',
     textureKey === 'lava_strip' ? '16×320 .mcmeta' : '16×16 px',
     '#3f89fc',
   );
 
   // Subtle checkerboard grid behind UV space
-  const uvSize = Math.min(splitX - 56, h - topH - 78, 256);
-  const uvX = Math.round((splitX - uvSize) * 0.5);
-  const uvY = Math.round(topH + (h - topH - uvSize - 24) * 0.5);
+  const uvSize = Math.min(
+    uvRect.w - 56,
+    uvRect.h - topH - (isPortrait ? 52 : 78),
+    isPortrait ? 170 : 256,
+  );
+  const uvX = Math.round(uvRect.x + (uvRect.w - uvSize) * 0.5);
+  const uvY = Math.round(uvRect.y + topH + (uvRect.h - topH - uvSize - 30) * 0.5);
 
   ctx.save();
   ctx.strokeStyle = 'rgba(255,255,255,0.05)';
   ctx.lineWidth = 1;
-  for (let gx = 16; gx < splitX; gx += 24) {
+  for (let gx = uvRect.x + 16; gx < uvRect.x + uvRect.w; gx += 24) {
     ctx.beginPath();
-    ctx.moveTo(gx, topH);
-    ctx.lineTo(gx, h);
+    ctx.moveTo(gx, uvRect.y + topH);
+    ctx.lineTo(gx, uvRect.y + uvRect.h);
     ctx.stroke();
   }
-  for (let gy = topH + 16; gy < h; gy += 24) {
+  for (let gy = uvRect.y + topH + 16; gy < uvRect.y + uvRect.h; gy += 24) {
     ctx.beginPath();
-    ctx.moveTo(0, gy);
-    ctx.lineTo(splitX, gy);
+    ctx.moveTo(uvRect.x, gy);
+    ctx.lineTo(uvRect.x + uvRect.w, gy);
     ctx.stroke();
   }
   ctx.restore();
@@ -97,16 +108,14 @@ export function renderAct1PixelSplit(
         ? textures.lava_still
         : textures.crafting_table_top;
 
-  // Draw UV texture (for lava strip, show stacked vertical strip + 16x16 frame clamp)
   if (isLava && tex.loaded) {
     const stripW = Math.round(uvSize * 0.36);
-    const stripX = Math.round((splitX - stripW) * 0.5);
-    const stripH = Math.min(h - topH - 54, stripW * 2.8);
-    const stripY = Math.round(topH + (h - topH - stripH - 22) * 0.5);
+    const stripX = Math.round(uvRect.x + (uvRect.w - stripW) * 0.5);
+    const stripH = Math.min(uvRect.h - topH - 54, stripW * 2.8);
+    const stripY = Math.round(uvRect.y + topH + (uvRect.h - topH - stripH - 22) * 0.5);
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    // Draw cropped visible slice of vertical strip (top 45px of 320px strip)
     const framesShown = Math.min(3, Math.floor(tex.height / 16));
     for (let f = 0; f < framesShown; f++) {
       const fy = stripY + f * stripW;
@@ -116,7 +125,6 @@ export function renderAct1PixelSplit(
     }
     ctx.restore();
 
-    // Frame 0 clamp box
     const clampAppear = smoothstep(0.18, 0.35, p);
     ctx.strokeStyle = `rgba(234, 118, 1, ${0.4 + 0.6 * clampAppear})`;
     ctx.lineWidth = 2;
@@ -126,7 +134,6 @@ export function renderAct1PixelSplit(
     ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText('Frame 0 Clamped (16×16)', stripX - 18, stripY - 8);
 
-    // Draw 16x16 grid & scanline inside Frame 0
     drawUvGridAndScan(ctx, stripX, stripY, stripW, p);
   } else {
     ctx.save();
@@ -142,46 +149,55 @@ export function renderAct1PixelSplit(
     drawUvGridAndScan(ctx, uvX, uvY, uvSize, p);
   }
 
-  // UV Island corner orange Blender dots
-  const boxX = isLava ? Math.round((splitX - Math.round(uvSize * 0.36)) * 0.5) : uvX;
+  const boxX = isLava ? Math.round(uvRect.x + (uvRect.w - Math.round(uvSize * 0.36)) * 0.5) : uvX;
   const boxS = isLava ? Math.round(uvSize * 0.36) : uvSize;
   const boxY = isLava
-    ? Math.round(topH + (h - topH - Math.min(h - topH - 54, boxS * 2.8) - 22) * 0.5)
+    ? Math.round(uvRect.y + topH + (uvRect.h - topH - Math.min(uvRect.h - topH - 54, boxS * 2.8) - 22) * 0.5)
     : uvY;
 
   ctx.strokeStyle = 'rgba(255, 160, 40, 0.85)';
   ctx.lineWidth = 1.5;
   ctx.strokeRect(boxX, boxY, boxS, boxS);
 
-  // Bottom UV status pill
+  // UV status pill
   const scanProg = smoothstep(0.24, 0.78, p);
   const doneRows = Math.round(scanProg * 16);
+  const uvPillY = uvRect.y + uvRect.h - 30;
   ctx.fillStyle = 'rgba(13, 16, 26, 0.88)';
-  drawRoundedRect(ctx, 14, h - 34, splitX - 28, 22, 6);
+  drawRoundedRect(ctx, uvRect.x + 14, uvPillY, uvRect.w - 28, 22, 6);
   ctx.fill();
   ctx.fillStyle = '#93c5fd';
   ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillText(
     `Grid_X: 16  Grid_Y: 16  |  Faces: ${Math.max(1, doneRows * 16)} / 256`,
-    24,
-    h - 19,
+    uvRect.x + 24,
+    uvPillY + 15,
   );
 
   // Divider bar
   ctx.fillStyle = '#0c0e14';
-  ctx.fillRect(splitX, 0, 3, h);
+  if (isPortrait) {
+    ctx.fillRect(0, uvRect.h, w, 3);
+  } else {
+    ctx.fillRect(uvRect.w, 0, 3, h);
+  }
 
-  // Right Pane: 3D Viewport
-  const vpX = splitX + 3;
-  const vpW = w - vpX;
+  // ====== PANE 2: 3D Viewport ======
   ctx.fillStyle = '#1b1d26';
-  ctx.fillRect(vpX, 0, vpW, h);
-  drawBlenderPaneHeader(ctx, vpX, 0, vpW, '3D Viewport · Edit Mode', 'Perspective', '#ea7601');
+  ctx.fillRect(vpRect.x, vpRect.y, vpRect.w, vpRect.h);
+  drawBlenderPaneHeader(
+    ctx,
+    vpRect.x,
+    vpRect.y,
+    vpRect.w,
+    '3D Viewport · Edit Mode',
+    'Perspective',
+    '#ea7601',
+  );
 
-  // Isometric Blender floor grid
-  const cx = vpX + vpW * 0.5;
-  const cy = topH + (h - topH) * 0.58;
-  const scale = Math.min(vpW * 0.34, (h - topH) * 0.34);
+  const cx = vpRect.x + vpRect.w * 0.5;
+  const cy = vpRect.y + topH + (vpRect.h - topH) * 0.55;
+  const scale = Math.min(vpRect.w * 0.32, (vpRect.h - topH) * 0.34);
   const proj = createIsoProjector(cx, cy, scale);
 
   ctx.save();
@@ -202,7 +218,6 @@ export function renderAct1PixelSplit(
     ctx.lineTo(d.x, d.y);
     ctx.stroke();
   }
-  // X/Y axes
   const ox = proj.project(-1.5, 0, 0.5);
   const ax = proj.project(2.5, 0, 0.5);
   ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
@@ -219,7 +234,6 @@ export function renderAct1PixelSplit(
   ctx.stroke();
   ctx.restore();
 
-  // Draw the 3D Minecraft block centered at (0..1, 0..1, 0..1)
   const blockProj = createIsoProjector(cx, cy + scale * 0.35, scale * 1.15);
   const isFurnaceFront = textureKey === 'furnace_front_on';
   const topTex = isFurnaceFront ? textures.furnace_top : tex;
@@ -241,7 +255,6 @@ export function renderAct1PixelSplit(
       ? blockProj.project(-0.5 + uNorm, 1 - vNorm, 0.5 + lift)
       : blockProj.project(-0.5 + uNorm, 1 + lift, -0.5 + vNorm);
 
-  // Selected target face orange Blender highlight before/during split
   drawQuad(
     ctx,
     [
@@ -255,7 +268,6 @@ export function renderAct1PixelSplit(
     1.6,
   );
 
-  // Progressive 16x16 subdivision grid lines on the active target face
   if (scanProg > 0.01) {
     const visibleSteps = scanProg * 16;
     const frac = clamp01(visibleSteps / 16);
@@ -285,7 +297,6 @@ export function renderAct1PixelSplit(
       ctx.stroke();
     }
 
-    // Active blue scan wave on 3D target face
     if (scanProg < 0.99) {
       const sA = projectTargetFace(0, scanProg, 0.005);
       const sB = projectTargetFace(1, scanProg, 0.005);
@@ -306,8 +317,8 @@ export function renderAct1PixelSplit(
   if (menuShow > 0.02) {
     const mw = 178;
     const mh = 114;
-    const mx = Math.min(vpX + vpW * 0.56, w - mw - 12);
-    const my = topH + 34;
+    const mx = Math.min(vpRect.x + vpRect.w * 0.56, vpRect.x + vpRect.w - mw - 12);
+    const my = vpRect.y + topH + 22;
     ctx.save();
     ctx.globalAlpha = menuShow;
     ctx.fillStyle = 'rgba(28, 30, 38, 0.96)';
@@ -321,7 +332,6 @@ export function renderAct1PixelSplit(
     ctx.font = '600 9px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText('MoziToolKit · Face Menu', mx + 10, my + 17);
 
-    // Highlighted active menu item
     const clickPulse = smoothstep(0.15, 0.23, p);
     ctx.fillStyle = clickPulse > 0.5 ? '#3f89fc' : 'rgba(63,137,252,0.35)';
     drawRoundedRect(ctx, mx + 6, my + 24, mw - 12, 22, 4);
@@ -339,7 +349,6 @@ export function renderAct1PixelSplit(
       ctx.fillText(label, mx + 12, my + 39 + idx * 21);
     });
 
-    // Cursor icon clicking the first item
     const curX = lerp(mx + 140, mx + 92, smoothstep(0.06, 0.18, p));
     const curY = lerp(my + 95, my + 36, smoothstep(0.06, 0.18, p));
     ctx.fillStyle = '#ffffff';
@@ -356,23 +365,24 @@ export function renderAct1PixelSplit(
     ctx.restore();
   }
 
-  // Right bottom attribute badge once split finishes
+  // Bottom attribute badge once split finishes
   const badgeAlpha = smoothstep(0.75, 0.92, p);
   if (badgeAlpha > 0.02) {
+    const badgeY = vpRect.y + vpRect.h - 36;
     ctx.save();
     ctx.globalAlpha = badgeAlpha;
     ctx.fillStyle = 'rgba(13, 18, 30, 0.9)';
     ctx.strokeStyle = 'rgba(63, 137, 252, 0.45)';
     ctx.lineWidth = 1;
-    drawRoundedRect(ctx, vpX + 14, h - 38, vpW - 28, 26, 7);
+    drawRoundedRect(ctx, vpRect.x + 14, badgeY, vpRect.w - 28, 24, 7);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#93c5fd';
     ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText(
       '✓ 256 Quads  |  W(s,t) Bilinear Weights  |  Weld 1e-4',
-      vpX + 24,
-      h - 21,
+      vpRect.x + 24,
+      badgeY + 16,
     );
     ctx.restore();
   }

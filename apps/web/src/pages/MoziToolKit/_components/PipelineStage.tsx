@@ -6,11 +6,12 @@ import { renderAct2SmartExtrude } from '../_pipeline/act2SmartExtrude';
 import { renderAct3RandomAlpha } from '../_pipeline/act3RandomAlpha';
 import { renderAct4YefiraSync } from '../_pipeline/act4YefiraSync';
 import { renderAct5ScenePkg } from '../_pipeline/act5ScenePkg';
+import Act6NativePlatforms from './Act6NativePlatforms';
 
 const HEADER_OFFSET_PX = 64;
 
-// Weighted scroll budget per act; last 16% of acts 0..3 crossfade smoothly into the next act
-const ACT_WEIGHTS = [1.0, 1.3, 1.3, 1.35, 1.0] as const;
+// Weighted scroll budget across 6 acts; last 16% of acts 0..4 crossfade smoothly into the next act
+const ACT_WEIGHTS = [1.0, 1.25, 1.25, 1.3, 1.15, 1.2] as const;
 const TOTAL_ACT_WEIGHT = ACT_WEIGHTS.reduce((acc, w) => acc + w, 0);
 const ACT_RANGES = ACT_WEIGHTS.reduce<Array<{ start: number; end: number }>>((acc, w) => {
   const start = acc.length === 0 ? 0 : acc[acc.length - 1].end;
@@ -98,7 +99,7 @@ function actProgressToGlobal(actIdx: number, inActP = 0.48): number {
   return clamp01(start + clamp01(inActP) * activeRatio * (end - start));
 }
 
-function drawActFrame(
+function drawCanvasAct(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
@@ -143,13 +144,13 @@ function renderToCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Use a 760px virtual stage on narrow mobile viewports to keep diagrams crisp and overlap-free
-  const logicalW = cw < 720 ? 760 : cw;
-  const logicalH = cw < 720 ? Math.round(760 * (ch / cw)) : ch;
+  // Use a balanced virtual stage on narrow screens (480px portrait / 760px landscape)
+  const logicalW = cw < 720 ? (ch > cw ? 480 : 760) : cw;
+  const logicalH = cw < 720 ? Math.round(logicalW * (ch / cw)) : ch;
 
   ctx.save();
   ctx.setTransform((cw / logicalW) * dpr, 0, 0, (ch / logicalH) * dpr, 0, 0);
-  drawActFrame(ctx, logicalW, logicalH, actIdx, progress, textures);
+  drawCanvasAct(ctx, logicalW, logicalH, actIdx, progress, textures);
   ctx.restore();
 }
 
@@ -160,6 +161,9 @@ function renderBlendedCanvas(
   state: TransitionState,
   textures: TextureBank,
 ): void {
+  // Act 6 (idx 5) renders via Act6NativePlatforms DOM/SVG overlay
+  if (state.primaryIdx >= 5) return;
+
   const rect = mainCanvas.getBoundingClientRect();
   if (rect.width < 10 || rect.height < 10) return;
 
@@ -167,7 +171,8 @@ function renderBlendedCanvas(
   const cw = Math.max(280, Math.round(rect.width));
   const ch = Math.max(200, Math.round(rect.height));
 
-  if (state.secondaryIdx === null || state.blend <= 0.002) {
+  // When transitioning from Act 5 (idx 4) to Act 6 (idx 5), draw Act 5 cleanly underneath
+  if (state.secondaryIdx === null || state.secondaryIdx >= 5 || state.blend <= 0.002) {
     renderToCanvas(mainCanvas, cw, ch, dpr, state.primaryIdx, state.primaryProgress, textures);
     return;
   }
@@ -195,7 +200,7 @@ function renderBlendedCanvas(
 
 function NarrativeBlock({ act }: { act: ActSpec }) {
   return (
-    <div className="space-y-2 lg:space-y-4">
+    <div className="space-y-1.5 lg:space-y-4">
       <div
         className="text-[11px] font-mono tracking-[0.14em] uppercase"
         style={{ color: act.accent }}
@@ -203,8 +208,8 @@ function NarrativeBlock({ act }: { act: ActSpec }) {
         ACT {act.num} · {act.tag}
       </div>
 
-      <div className="space-y-1">
-        <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight">
+      <div className="space-y-0.5 lg:space-y-1">
+        <h3 className="text-lg sm:text-2xl lg:text-3xl font-bold text-white tracking-tight">
           {act.title}
         </h3>
         <p className="text-xs sm:text-sm font-medium" style={{ color: act.accent }}>
@@ -212,7 +217,7 @@ function NarrativeBlock({ act }: { act: ActSpec }) {
         </p>
       </div>
 
-      <p className="text-xs sm:text-sm text-gray-400 leading-relaxed line-clamp-3 lg:line-clamp-none">
+      <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
         {act.description}
       </p>
 
@@ -259,7 +264,6 @@ export default function PipelineStage() {
     return { a: offscreenARef.current, b: offscreenBRef.current };
   }, []);
 
-  // Load Minecraft textures once
   useEffect(() => {
     let alive = true;
     loadTextureBank().then((bank) => {
@@ -270,7 +274,6 @@ export default function PipelineStage() {
     };
   }, []);
 
-  // Track reduced-motion preference
   useEffect(() => {
     const mqMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const syncMotion = () => setPrefersReducedMotion(mqMotion.matches);
@@ -290,7 +293,6 @@ export default function PipelineStage() {
     [textures, getOffscreenBuffers],
   );
 
-  // Schedule smooth interpolation frames on demand (zero idle CPU burn)
   const scheduleAnimation = useCallback(() => {
     if (prefersReducedMotion || !textures || rafRef.current !== 0) return;
     lastFrameTimeRef.current = performance.now();
@@ -328,7 +330,6 @@ export default function PipelineStage() {
     scheduleAnimation();
   }, [scheduleAnimation]);
 
-  // Unified scroll & resize listener across desktop and mobile
   useEffect(() => {
     if (prefersReducedMotion) return;
 
@@ -343,14 +344,13 @@ export default function PipelineStage() {
     };
   }, [prefersReducedMotion, computeScrollProgress]);
 
-  // Redraw immediately when textures load or canvas resizes
   useEffect(() => {
     if (!textures) return;
 
     const redraw = () => {
       if (prefersReducedMotion) {
         const canvas = canvasRef.current;
-        if (!canvas) return;
+        if (!canvas || reducedActIdx >= 5) return;
         const { a, b } = getOffscreenBuffers();
         renderBlendedCanvas(
           canvas,
@@ -398,7 +398,7 @@ export default function PipelineStage() {
       const stage = stageRef.current;
       if (!track || !stage) return;
 
-      const desiredGlobal = actProgressToGlobal(actIdx, 0.48);
+      const desiredGlobal = actProgressToGlobal(actIdx, 0.52);
       const rect = track.getBoundingClientRect();
       const stageH = stage.offsetHeight || window.innerHeight - HEADER_OFFSET_PX;
       const scrollable = Math.max(1, rect.height - stageH);
@@ -430,6 +430,13 @@ export default function PipelineStage() {
     transition.secondaryIdx !== null ? PIPELINE_ACTS[transition.secondaryIdx] : null;
   const isCrossfading = secondaryAct !== null && transition.blend > 0.002;
 
+  const showAct6 = transition.primaryIdx === 5 || (isCrossfading && transition.secondaryIdx === 5);
+  const act6Progress =
+    transition.primaryIdx === 5 ? transition.primaryProgress : transition.secondaryProgress;
+  const act6Opacity = transition.primaryIdx === 5 ? 1 : transition.blend;
+  const activeVisualAct =
+    isCrossfading && transition.blend >= 0.5 && secondaryAct ? secondaryAct : primaryAct;
+
   return (
     <div ref={trackRef} className="mtk-pipeline-track relative w-full">
       <div
@@ -444,7 +451,7 @@ export default function PipelineStage() {
         <div className="border-b border-white/5 bg-[#0d0f17]/95 backdrop-blur-md">
           <nav
             aria-label="核心管线章节导航"
-            className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-2.5 flex items-center gap-1 sm:gap-2 overflow-x-auto mtk-no-scrollbar"
+            className="max-w-[1440px] mx-auto px-3 sm:px-8 lg:px-12 py-2 flex items-center gap-1 sm:gap-2 overflow-x-auto mtk-no-scrollbar"
           >
             {PIPELINE_ACTS.map((act, idx) => {
               const weight =
@@ -467,11 +474,13 @@ export default function PipelineStage() {
                   type="button"
                   onClick={() => jumpToAct(idx)}
                   aria-current={isDominant ? 'step' : undefined}
-                  className="relative shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer hover:bg-white/[0.04]"
+                  className="relative shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer hover:bg-white/[0.04]"
                   style={{
                     color: isDominant ? '#ffffff' : 'rgba(156, 163, 175, 0.85)',
                     backgroundColor:
-                      weight > 0.05 ? `rgba(255, 255, 255, ${(0.08 * weight).toFixed(3)})` : undefined,
+                      weight > 0.05
+                        ? `rgba(255, 255, 255, ${(0.08 * weight).toFixed(3)})`
+                        : undefined,
                   }}
                 >
                   <span
@@ -485,7 +494,7 @@ export default function PipelineStage() {
                   <span>{act.shortTitle}</span>
                   {weight > 0.02 && (
                     <span
-                      className="absolute left-3 right-3 bottom-0.5 h-[2px] rounded-full origin-left"
+                      className="absolute left-2.5 right-2.5 bottom-0.5 h-[2px] rounded-full origin-left"
                       style={{
                         opacity: weight,
                         background: `linear-gradient(90deg, ${act.accent} ${Math.round(
@@ -500,10 +509,10 @@ export default function PipelineStage() {
           </nav>
         </div>
 
-        {/* Embedded Split Stage: Narrative + Full-Area Canvas */}
+        {/* Embedded Split Stage: Narrative + Visual Viewport */}
         <div className="flex-1 min-h-0 w-full max-w-[1440px] mx-auto grid grid-cols-1 grid-rows-[auto_1fr] lg:grid-cols-12 lg:grid-rows-1">
-          {/* Narrative Column (scroll-linked crossfade) */}
-          <div className="lg:col-span-4 px-5 py-4 sm:px-8 sm:py-6 lg:px-12 lg:py-10 flex items-center min-h-0">
+          {/* Narrative Column (scroll-linked crossfade, zero ellipsis truncation) */}
+          <div className="lg:col-span-4 px-4 py-3 sm:px-8 sm:py-5 lg:px-12 lg:py-10 flex items-center min-h-0">
             <div className="relative w-full lg:h-full flex items-center">
               <div
                 className="w-full"
@@ -537,13 +546,21 @@ export default function PipelineStage() {
             </div>
           </div>
 
-          {/* Live Canvas Viewport */}
-          <div className="lg:col-span-8 relative min-h-[220px] bg-[#12151f] border-t lg:border-t-0 lg:border-l border-white/5">
+          {/* Live Viewport (Canvas for Acts 1–5 + SVG/DOM Stage for Act 6) */}
+          <div className="lg:col-span-8 relative min-h-[240px] bg-[#12151f] border-t lg:border-t-0 lg:border-l border-white/5 overflow-clip">
             <canvas
               ref={canvasRef}
               className="block w-full h-full"
-              aria-label={`${(isCrossfading && transition.blend >= 0.5 && secondaryAct ? secondaryAct : primaryAct).title} 工作流实时演示`}
+              aria-label={`${activeVisualAct.title} 工作流实时演示`}
             />
+
+            {showAct6 && (
+              <Act6NativePlatforms
+                progress={act6Progress}
+                prefersReducedMotion={prefersReducedMotion}
+                opacity={act6Opacity}
+              />
+            )}
           </div>
         </div>
       </div>
