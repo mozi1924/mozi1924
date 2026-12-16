@@ -3,43 +3,54 @@ import Layout from "../../layouts/Layout.astro";
 import MtkStyles from "./_components/MtkStyles.astro";
 import Hero from "./_components/Hero.astro";
 import Stats from "./_components/Stats.astro";
+import Manifesto from "./_components/Manifesto.astro";
 import Showcase from "./_components/Showcase.astro";
-import DownloadBar from "./_components/DownloadBar.astro";
-import Architecture from "./_components/Architecture.astro";
+import SelectorOitLab from "./_components/SelectorOitLab.astro";
 import Features from "./_components/Features.astro";
+import Architecture from "./_components/Architecture.astro";
 import WasmPreviewSection from "./_components/WasmPreviewSection.astro";
+import DownloadBar from "./_components/DownloadBar.astro";
 import FAQ from "./_components/FAQ.astro";
 import CTA from "./_components/CTA.astro";
 
 const customTitle = "MoziToolKit - 次世代 Minecraft × Blender 资产与实时协同管线";
 const customDescription =
-  "面向 Blender 5.0+ LTS 的高性能 Minecraft 资产处理、规范 PBR 着色器与实时协同系统。由 Rust 引擎 libmozitoolkit 驱动，提供浏览器 WebAssembly 本地存档预览。";
+  "面向 Blender 5.0+ LTS 的高性能 Minecraft 资产处理、独立 wgpu 3D 存档选区器、4-Layer OIT 透明管线与 Yefira 实时协同系统。由 Rust 引擎 libmozitoolkit 驱动，支持浏览器 WebAssembly 本地存档预览。";
 ---
 
 <Layout
   title={customTitle}
   description={customDescription}
   lang="zh-CN"
-  keywords="MoziToolKit, libmozitoolkit, Blender, Minecraft, WebAssembly, Yefira, Live Sync, Anvil"
+  keywords="MoziToolKit, libmozitoolkit, mtk-selector, Blender, Minecraft, WebAssembly, Yefira, Live Sync, Depth Peeling OIT, Anvil"
 >
   <MtkStyles />
 
+  <!-- 00 · Opening Wrench Intro & Endfield Telemetry Strip (Obsidian) -->
   <Hero />
-
   <Stats />
 
+  <!-- 01 · Monograph Prologue: Rough Archival Paper × Classical Marble Sculpture -->
+  <Manifesto />
+
+  <!-- 02 · Hardcore 5-Act Sticky Industrial Pipeline (Obsidian, 1380dvh w/ Dwell Plateaus) -->
   <Showcase />
 
+  <!-- 03 · Dec 2026 Breakthrough Lab: mtk-selector Y-Clip/LOD & 4-Layer OIT (Paper × Dark Plates) -->
+  <SelectorOitLab />
+
+  <!-- 04 · Three Breathing Editorial Engineering Spreads (Warm Paper) -->
   <Features />
 
+  <!-- 05 · Three-Pillar Industrial Infrastructure Topology (Obsidian) -->
   <Architecture />
 
+  <!-- 06 · Local WebAssembly 3D Lab Console (Obsidian) -->
   <WasmPreviewSection />
 
+  <!-- 07 · Native ABI3 Distribution Spec Sheet, Editorial Ledger FAQ & Classical Colophon (Warm Paper) -->
   <DownloadBar />
-
   <FAQ />
-
   <CTA />
 </Layout>
 
@@ -134,7 +145,6 @@ const customDescription =
       window.addEventListener("touchstart", onUserInteract, { passive: true, once: true });
       window.addEventListener("keydown", onUserInteract, { passive: true, once: true });
 
-      // Re-verify after initial hydration/paint and after smooth scroll settles
       timer1 = window.setTimeout(() => verifyLanding(true), 160);
       timer2 = window.setTimeout(() => {
         verifyLanding(false);

@@ -16,9 +16,9 @@ import Icon from "@/components/ui/Icon.astro";
       class="block w-full h-full"
       aria-label="MoziToolKit 开场流体过渡背景"
     ></canvas>
-    <!-- Subtle bottom vignette to blend cleanly into Stats band -->
+    <!-- Crisp matte obsidian vignette blending into Industrial Telemetry Strip -->
     <div
-      class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0d0f17] via-[#0d0f17]/45 to-transparent"
+      class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0d0e12] via-[#0d0e12]/55 to-transparent"
     >
     </div>
   </div>
@@ -68,35 +68,35 @@ import Icon from "@/components/ui/Icon.astro";
     }
   </script>
 
-  <!-- Post-intro Replay Control -->
+  <!-- Post-intro Replay Control (Sharp Industrial Plate) -->
   <button
     id="mtk-intro-replay"
     type="button"
     title="重播开场动画"
     aria-label="重播开场动画"
-    class="mtk-hero-reveal mtk-hero-reveal--delayed absolute top-20 right-5 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 backdrop-blur-md text-xs text-gray-300 hover:text-white transition-colors cursor-pointer"
+    class="mtk-hero-reveal mtk-hero-reveal--delayed mtk-font-mono absolute top-20 right-5 z-20 inline-flex items-center gap-2 px-3 py-1.5 bg-[#0d0e12]/70 hover:bg-[#0d0e12]/90 border border-[#f2ece1]/20 hover:border-[#d9680b] backdrop-blur-md text-[11px] tracking-[0.14em] uppercase text-[#f2ece1]/75 hover:text-[#f2ece1] transition-colors cursor-pointer"
   >
     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
       <path d="M3 3v5h5" />
     </svg>
-    <span>重播开场</span>
+    <span>REPLAY INTRO</span>
   </button>
 
-  <!-- Two Upgraded Action Buttons anchored right underneath the MoZiToolKit wordmark -->
+  <!-- Sharp Endfield-Inspired Action Controls anchored underneath the MoZiToolKit wordmark -->
   <div id="mtk-hero-actions" data-layout="compact">
     <div class="mtk-hero-reveal mtk-hero-actions-inner flex flex-wrap items-center gap-3.5">
       <a
         href="#download"
-        class="mtk-cta-primary group inline-flex items-center justify-center gap-2.5 px-6 py-3 min-h-[46px] rounded-full font-semibold text-sm sm:text-base text-white hover:brightness-110"
+        class="mtk-cta-primary mtk-chamfer-sm mtk-font-mono group inline-flex items-center justify-center gap-2.5 px-6 py-3 min-h-[46px] font-bold text-xs sm:text-sm tracking-[0.1em] uppercase"
       >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="7 10 12 15 17 10" />
           <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
-        <span>获取 Blender 扩展</span>
-        <svg class="w-4 h-4 opacity-75 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <span>获取 BLENDER 扩展</span>
+        <svg class="w-4 h-4 opacity-80 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14" />
           <path d="m12 5 7 7-7 7" />
         </svg>
@@ -104,15 +104,10 @@ import Icon from "@/components/ui/Icon.astro";
 
       <a
         href="#wasm-preview"
-        class="mtk-cta-secondary group inline-flex items-center justify-center gap-2.5 px-6 py-3 min-h-[46px] rounded-full font-semibold text-sm sm:text-base text-white"
+        class="mtk-cta-secondary mtk-font-mono group inline-flex items-center justify-center gap-2.5 px-6 py-3 min-h-[46px] font-medium text-xs sm:text-sm tracking-[0.08em] uppercase"
       >
-        <span class="w-2 h-2 rounded-full bg-[#ea7601] shadow-[0_0_8px_#ea7601]" aria-hidden="true"></span>
-        <svg class="w-4 h-4 text-[#ffb347] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-          <line x1="12" y1="22.08" x2="12" y2="12" />
-        </svg>
-        <span>在线预览 WASM 引擎</span>
+        <span class="w-1.5 h-1.5 bg-[#00e5b8]" aria-hidden="true"></span>
+        <span>WASM 本地沙盒预览</span>
       </a>
     </div>
   </div>
@@ -120,10 +115,10 @@ import Icon from "@/components/ui/Icon.astro";
   <!-- Scroll Indicator -->
   <a
     href="#stats"
-    class="mtk-hero-reveal mtk-hero-reveal--delayed mtk-scroll-bounce absolute bottom-5 left-1/2 -translate-x-1/2 z-10 text-white/55 hover:text-white transition-colors"
+    class="mtk-hero-reveal mtk-hero-reveal--delayed mtk-scroll-bounce absolute bottom-5 left-1/2 -translate-x-1/2 z-10 text-[#f2ece1]/55 hover:text-[#f2ece1] transition-colors"
     aria-label="向下滑动查看更多内容"
   >
-    <Icon name="chevron-down" className="w-8 h-8" />
+    <Icon name="chevron-down" className="w-7 h-7" />
   </a>
 </section>
 

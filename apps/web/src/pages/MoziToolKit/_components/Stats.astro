@@ -1,36 +1,51 @@
-<section id="stats" class="border-y border-white/5 bg-[#0d0f17] py-10 px-6 scroll-mt-24">
-  <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center font-sans">
-    <div>
-      <div class="text-3xl sm:text-4xl font-bold text-[#3f89fc] stat-number mb-1">
-        Rust Core
+---
+const telemetry = [
+  { label: "KERNEL", value: "RUST · API v13", sub: "DNA 零拷贝内存直写", accent: "#eceae4" },
+  { label: "OPTICAL PASS", value: "4-LAYER OIT", sub: "冰水深度剥离半透明", accent: "#00e5b8" },
+  { label: "SAVE SELECTOR", value: "64-CHUNK LOD", sub: "wgpu 原生 3D 选区器", accent: "#3f89fc" },
+  { label: "BIOME PALETTE", value: "66 VANILLA", sub: "原版权威 Linear RGBA", accent: "#ea7601" },
+  { label: "MC FORMAT", value: "1.20 — 26.4", sub: "紧凑区块与实时同步", accent: "#eceae4" },
+] as const;
+---
+
+<section
+  id="stats"
+  class="mtk-obsidian-surface border-y border-[#eceae4]/12 scroll-mt-20"
+>
+  <div class="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-6">
+    <div class="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-[#eceae4]/10 mtk-font-mono text-[10px] tracking-[0.2em] text-[#eceae4]/45 uppercase">
+      <div class="flex items-center gap-3">
+        <span class="inline-block w-8 h-1.5 mtk-hazard-micro" aria-hidden="true"></span>
+        <span>SYSTEM SPECIFICATION // LIBMOZITOOLKIT + YEFIRA + BLENDER 5.0+</span>
       </div>
-      <div class="text-xs sm:text-sm text-gray-400 uppercase tracking-wider">
-        DNA 零拷贝内存直写
-      </div>
+      <span class="hidden sm:inline">GPL-3.0-OR-LATER · ZERO TELEMETRY</span>
     </div>
-    <div>
-      <div class="text-3xl sm:text-4xl font-bold text-white stat-number mb-1">
-        66
-      </div>
-      <div class="text-xs sm:text-sm text-gray-400 uppercase tracking-wider">
-        原版权威群系调色板
-      </div>
-    </div>
-    <div>
-      <div class="text-3xl sm:text-4xl font-bold text-[#ea7601] stat-number mb-1">
-        16³
-      </div>
-      <div class="text-xs sm:text-sm text-gray-400 uppercase tracking-wider">
-        增量 Section 实时同步
-      </div>
-    </div>
-    <div>
-      <div class="text-3xl sm:text-4xl font-bold text-white stat-number mb-1">
-        WASM
-      </div>
-      <div class="text-xs sm:text-sm text-gray-400 uppercase tracking-wider">
-        浏览器本地存档预览
-      </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-[#eceae4]/10 mtk-font-mono">
+      {
+        telemetry.map((item, idx) => (
+          <div
+            class:list={[
+              "py-3 md:py-1",
+              idx === 0 ? "md:pr-5" : "md:px-5",
+              idx === telemetry.length - 1 ? "col-span-2 md:col-span-1 md:pr-0" : "",
+            ]}
+          >
+            <div class="text-[10px] tracking-[0.18em] text-[#eceae4]/42 uppercase">
+              {item.label}
+            </div>
+            <div
+              class="mt-1.5 text-lg sm:text-xl font-bold tracking-tight"
+              style={`color: ${item.accent};`}
+            >
+              {item.value}
+            </div>
+            <div class="mt-1 text-[11px] font-sans text-[#eceae4]/52">
+              {item.sub}
+            </div>
+          </div>
+        ))
+      }
     </div>
   </div>
 </section>

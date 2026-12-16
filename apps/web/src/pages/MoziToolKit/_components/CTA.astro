@@ -1,37 +1,68 @@
-<section class="py-20 px-6 bg-[#111]">
-  <div class="max-w-5xl mx-auto">
-    <div
-      class="rounded-3xl border border-white/10 bg-gradient-to-br from-[#181e30] via-[#151722] to-[#211812] p-8 sm:p-12 text-center space-y-6 shadow-2xl"
-    >
-      <img
-        src="/mtk-assets/logo.svg"
-        alt="MoziToolKit"
-        width="56"
-        height="56"
-        class="w-14 h-14 rounded-2xl mx-auto border border-white/10 shadow-lg"
-      />
-      <h2 class="text-2xl sm:text-4xl font-bold text-white">
-        从 Python 插件到系统级 Rust 体素引擎
-      </h2>
-      <p class="text-sm sm:text-base text-gray-300 max-w-2xl mx-auto leading-relaxed">
-        想深入了解 MoziToolKit 的演进历程、Blender DNA 裸指针直写优化以及 Live Sync 协议设计？欢迎阅读架构复盘长文或前往 GitHub 关注仓库动态。
-      </p>
+---
+// Chapter IX: Classical Colophon CTA on Warm Archival Paper featuring CC0 Roman Herodotus Bust
+---
 
-      <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
-        <a
-          href="/blogs/from-mozitoolkit-to-libmozitoolkit"
-          class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm bg-[#ea7601] hover:bg-[#ff8814] text-white transition-colors"
-        >
-          阅读技术演进复盘
-        </a>
-        <a
-          href="https://github.com/MoziToolKit"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-colors"
-        >
-          GitHub 开源组织 →
-        </a>
+<section class="mtk-paper-surface py-20 sm:py-28 overflow-x-clip">
+  <div class="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
+    <div class="mtk-scroll-reveal mtk-fiducial border border-[#171614]/20 bg-[#e7dfcf]/75 p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <!-- Left: Editorial Colophon Statement -->
+      <div class="lg:col-span-8 space-y-6">
+        <div class="flex items-center gap-3 mtk-font-mono text-[11px] tracking-[0.2em] text-[#5c574f] uppercase">
+          <img
+            src="/mtk-assets/logo.svg"
+            alt="MoziToolKit"
+            width="28"
+            height="28"
+            class="w-7 h-7 border border-[#171614]/20"
+          />
+          <span>COLOPHON // ARCHITECTURE MONOGRAPH</span>
+        </div>
+
+        <h2 class="mtk-font-serif text-3xl sm:text-5xl text-[#171614] font-normal leading-[1.18]">
+          从 Python 插件，<br />演进至系统级 Rust 体素引擎。
+        </h2>
+
+        <p class="mtk-prose text-sm sm:text-base text-[#3d3933] max-w-xl leading-[1.85]">
+          想深入了解 Blender DNA 裸指针直写、4-Layer Depth Peeling OIT 推导以及 Yefira 实时同步协议设计？欢迎阅读完整架构复盘长文或前往 GitHub 关注开源进展。
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+          <a
+            href="/blogs/from-mozitoolkit-to-libmozitoolkit"
+            class="mtk-chamfer-sm mtk-font-mono inline-flex items-center gap-2.5 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-[0.08em] bg-[#171614] hover:bg-[#d9680b] text-[#f2ece1] transition-colors"
+          >
+            <span>阅读技术演进复盘</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href="https://github.com/MoziToolKit"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mtk-font-mono inline-flex items-center gap-2 px-6 py-3.5 font-semibold text-xs sm:text-sm tracking-[0.08em] border border-[#171614]/30 hover:border-[#171614] text-[#171614] transition-colors"
+          >
+            <span>GITHUB 开源组织</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: Genuine CC0 Roman Marble Bust of Herodotus Archival Stamp -->
+      <div class="lg:col-span-4 flex flex-col items-center lg:items-end justify-center">
+        <div class="relative w-44 sm:w-52 flex flex-col items-center">
+          <img
+            src="/mtk-assets/sculptures/herodotus-bust.webp"
+            alt="公元二世纪希罗多德大理石半身像 (CC0)"
+            width="230"
+            height="419"
+            loading="lazy"
+            decoding="async"
+            class="w-40 sm:w-44 h-auto object-contain mix-blend-multiply opacity-[0.9]"
+          />
+          <div class="w-full pt-3 mt-2 border-t border-[#171614]/20 flex items-center justify-between mtk-font-mono text-[9.5px] tracking-[0.14em] text-[#5c574f]">
+            <span>HERODOTUS · 2ND C.</span>
+            <span>CC0 ARCHIVE</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>

@@ -1,44 +1,66 @@
 ---
 const faqs = [
   {
+    code: "Q.01",
+    q: "为什么采用独立侧车 mtk-selector 而不是内嵌在 Blender 窗口？",
+    a: "独立 wgpu 进程（libmtk_selector）彻底规避了 macOS AppKit 主线程事件循环冲突与 OpenGL / Vulkan 上下文争抢，让选区器能以 64 区块 3 级 Multi-LOD 满帧流式浏览存档、实时执行 GPU 侧 Y-Clip 地质剖切，并在点击 Apply 后通过 JSONL IPC 无损回传至 Blender。",
+  },
+  {
+    code: "Q.02",
     q: "为什么采用“拖拽到 Blender 窗口”的安装方式？",
-    a: "Blender 4.2+ 与 5.0+ LTS 引入了全新的 Extensions Platform 隔离架构。在官方扩展生态中，用户只需从网页将扩展安装链接拖入 Blender 窗口，Blender 即会自动完成签名、平台 ABI3 Wheel 匹配与沙盒化安装，无需手动寻找插件目录或解压压缩包。",
+    a: "Blender 4.2+ 与 5.0+ LTS 引入了官方 Extensions Platform 隔离架构。将安装卡带拖入 Blender 窗口后，Blender 会自动完成平台 ABI3 Wheel 匹配、沙盒安装与 R2 仓库后续版本更新，无需手动解压插件目录。",
   },
   {
+    code: "Q.03",
     q: "在网页预览区选择本地 Minecraft 存档，文件会上传到服务器吗？",
-    a: "不会。在线预览器由编译为 WebAssembly 的 libmozitoolkit 内核在浏览器本地内存中直接运行。你的 .mca 区域文件与 level.dat 只会在浏览器沙盒内被读取和网格化，零数据上传；仅当你主动勾选“联网头颅皮肤”时，浏览器才会向 Minecraft 皮肤 CDN 发起只读请求。",
+    a: "不会。在线预览器由编译为 WebAssembly 的 libmozitoolkit 内核在浏览器本地内存中直接运行，并支持 4-Pass Depth Peeling OIT 半透明渲染。你的 .mca 区域文件与 level.dat 零数据上传；仅当你主动勾选“联网头颅皮肤”时，浏览器才会向 Minecraft 皮肤 CDN 发起只读请求。",
   },
   {
+    code: "Q.04",
     q: "打开本地存档时方块模型与贴图是如何获取的？",
-    a: "为保持 WASM 内核轻量（约 2.7 MB），页面不会在打开时预载庞大的原版资源。仅当你实际选择本地存档目录并确认同意 Minecraft / Mojang EULA 后，浏览器才会按需下载预烘焙的 MC 26.2 + SPBR 22.5 资产缓存（约 17.0 MB）并仅保留在当前会话内存中；若你已有自定义 .mtkcache，也可直接拖入视口覆盖。只想快速体验可点击“加载内置示例（1.5 MB）”。",
+    a: "为保持 WASM 内核轻量，页面不会在打开时预载庞大的原版资源。仅当你选择本地存档目录并确认同意 Mojang EULA 后，浏览器才按需拉取预烘焙资产缓存并保存在当前会话内存中；若你已有自定义 .mtkcache，可直接拖入覆盖。只想快速体验可直接点击“加载内置示例”。",
   },
   {
-    q: "如何在 Blender 中自动接收 MoziToolKit 的扩展更新？",
-    a: "在 Blender 4.2+ / 5.0+ 的「偏好设置 → 获取扩展 (Get Extensions)」中添加官方扩展仓库 URL（https://assets.mozi1924.com/mozitoolkit/index.json），或者直接将本页下载栏中的安装胶囊拖入 Blender 窗口，即可在沙盒隔离环境中安装与更新；也可点击手动下载 .zip 或前往 GitHub Releases 获取离线包。",
+    code: "Q.05",
+    q: "如何在 Blender 中自动接收 MoziToolKit 的 Beta 频道更新？",
+    a: "在 Blender「偏好设置 → 获取扩展 (Get Extensions)」中添加官方扩展仓库 URL（https://assets.mozi1924.com/mozitoolkit/index.json），或直接拖入上方安装卡带；也可以直接下载平台 .zip 离线包或前往 GitHub Releases 获取。",
   },
-];
+] as const;
 ---
 
-<section class="py-20 px-6 bg-[#0d0f17] border-t border-white/5">
-  <div class="max-w-4xl mx-auto space-y-10">
-    <div class="text-center space-y-2">
-      <p class="text-xs font-mono uppercase tracking-[0.2em] text-[#ea7601]">FAQ</p>
-      <h2 id="mtk-faq-heading" class="text-3xl sm:text-4xl font-bold text-white">
-        常见问题解答
-      </h2>
+<section class="mtk-paper-surface border-b border-[#171614]/15 py-20 sm:py-28">
+  <div class="relative z-10 max-w-[1040px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+    <div class="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-[#171614]/15">
+      <div class="space-y-2">
+        <p class="mtk-font-mono text-[11px] uppercase tracking-[0.22em] text-[#5c574f]">
+          SEC-08 // FIELD NOTES &amp; INDEX LEDGER
+        </p>
+        <h2 id="mtk-faq-heading" class="mtk-font-serif text-3xl sm:text-5xl font-normal text-[#171614]">
+          工程手记与常见问答
+        </h2>
+      </div>
+      <span class="mtk-font-mono text-[11px] text-[#5c574f]">05 ENTRIES</span>
     </div>
 
-    <div class="mtk-accordion space-y-3" aria-labelledby="mtk-faq-heading">
+    <div class="mtk-ledger divide-y divide-[#171614]/16 border-b border-[#171614]/16" aria-labelledby="mtk-faq-heading">
       {
         faqs.map((item, idx) => (
-          <details
-            open={idx === 0}
-            class="rounded-2xl border border-white/10 bg-[#151823] px-5 py-4"
-          >
-            <summary class="text-sm sm:text-base font-semibold text-white py-1 select-none">
-              <span>{item.q}</span>
+          <details open={idx === 0} class="py-5">
+            <summary class="flex items-center justify-between gap-4 py-1 select-none">
+              <div class="flex items-baseline gap-4 sm:gap-6">
+                <span class="mtk-font-mono text-xs text-[#d9680b] shrink-0">{item.code}</span>
+                <span class="mtk-font-serif text-lg sm:text-xl text-[#171614] font-normal leading-snug">
+                  {item.q}
+                </span>
+              </div>
+              <span
+                class="mtk-ledger-plus mtk-font-mono text-xl leading-none text-[#5c574f] shrink-0"
+                aria-hidden="true"
+              >
+                +
+              </span>
             </summary>
-            <div class="pt-3 pl-6 text-xs sm:text-sm text-gray-400 leading-relaxed">
+            <div class="pt-3 pl-10 sm:pl-14 pr-4 text-sm text-[#3d3933] leading-[1.85] max-w-3xl mtk-prose">
               {item.a}
             </div>
           </details>

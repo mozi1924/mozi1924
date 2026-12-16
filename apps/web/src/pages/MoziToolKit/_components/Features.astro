@@ -1,109 +1,475 @@
 ---
-const capabilities = [
-  {
-    id: "01",
-    tag: "ANVIL SAVE & VOXEL CARVE",
-    accent: "#ea7601",
-    title: "存档直读与体素点云雕刻",
-    description:
-      "无需打开游戏，直接按空间包围盒从原版 .mca 区域文件读取 384 高度世界与 3D 群系分布。生成的网格自动挂载伴生体素点云（_VoxelCloud），支持在 Edit Mode 中 X-Ray 框删点云后一键 Rebuild Mesh 非破坏性重构。",
-    specs: [
-      "零拷贝 NBT 解码 · 按需空间切片",
-      "Geometry Nodes 轻量化点云预览",
-      "Voxel Carve Mode 双向无损重构",
-    ],
-  },
-  {
-    id: "02",
-    tag: "MC BAKER & FACE CULLING",
-    accent: "#3f89fc",
-    title: "1.21+ 模型烘焙与规范面剔除",
-    description:
-      "递归展开原版与模组 BlockState / Model JSON 继承链（multipart & #texture 变量），严格对齐 Minecraft 1.21+ skipRendering 规则与台阶/楼梯 2D 矩形差集切分，计算平滑 4 角环境光遮蔽（Smooth AO）并清洗冗余叠面。",
-    specs: [
-      "6 向邻域遮挡剔除 & 流体曲面插值",
-      "CTM 47-tile / Continuity / Fusion 解算",
-      "MeshSanitizer 重叠面消重清洗",
-    ],
-  },
-  {
-    id: "03",
-    tag: "CANONICAL PBR & BIOMES",
-    accent: "#ea7601",
-    title: "预编译规范 PBR 与 66 群系色彩",
-    description:
-      "在资产预编译阶段将 LabPBR _n/_s 贴图直接解码为标准的 _n（法线+高度）、_orm（AO/粗糙度/金属度/自发光）与 _aux 通道，Blender 仅装配纯净 Principled BSDF 节点，原生兼容 Eevee Next 与 Cycles。",
-    specs: [
-      "2D 矩形装箱图集 + Safe Padding 防溢色",
-      "66 种原版群系 Linear RGBA 实时切换",
-      ".mcmeta 逐帧动态材质时间轴驱动",
-    ],
-  },
-  {
-    id: "04",
-    tag: "PIXEL SCULPT & .MTKSCENE",
-    accent: "#3f89fc",
-    title: "像素级拓扑雕刻与 .mtkscene 场景包",
-    description:
-      "内置 Adaptive Pixel Split（1px = 1 面确定性切分）、Auto Extrude Repair（INWARD / OUTWARD / SMART 侧面 UV 修复）、Random Extrude 噪声浮雕与 Alpha 透明面筛选，并支持一键清除无效 custom_normal 与 jmc2obj 流体 UV 修复；同时可将场景按需裁剪 Mini-Atlas 打包为自包含 .mtkscene 便携分享。",
-    specs: [
-      "Adaptive Pixel Split · 智能挤出侧面 UV 修复",
-      "Random Extrude 噪声浮雕 & Alpha 透明面筛选",
-      "清除 custom_normal · jmc2obj 流体 UV · .mtkscene",
-    ],
-  },
-] as const;
+// Chapter IV: Three Spacious, De-Densified Editorial Engineering Spreads on Warm Archival Paper
+// Replaces the old 2x2 dense SaaS cards with breathing magazine spreads + interactive micro-specimens
 ---
 
-<section id="features" class="py-20 px-6 bg-[#0e1017] border-t border-white/5 scroll-mt-24">
-  <div class="max-w-6xl mx-auto space-y-12">
-    <div class="text-center space-y-3">
-      <p class="text-xs font-mono uppercase tracking-[0.2em] text-[#ea7601]">
-        Underlying Engine Capabilities
-      </p>
-      <h2 class="text-3xl sm:text-4xl font-bold text-white">
-        底层工程管线与全生态兼容
-      </h2>
-      <p class="text-sm sm:text-base text-gray-400 max-w-2xl mx-auto">
-        全部计算由纯 Rust 内核 <code class="text-[#7cb2ff]">libmozitoolkit</code> 接管，通过 Buffer Protocol 与 Blender DNA 裸指针零拷贝直写场景网格。
+<section
+  id="features"
+  class="mtk-paper-surface border-b border-[#171614]/15 py-20 sm:py-28 lg:py-36 scroll-mt-20"
+>
+  <div class="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 space-y-24 lg:space-y-32">
+    <!-- Section Title Plate -->
+    <div class="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[#171614]/15">
+      <div class="space-y-2.5">
+        <p class="mtk-font-mono text-[11px] uppercase tracking-[0.22em] text-[#5c574f]">
+          SEC-04 // INFRASTRUCTURE MONOGRAPH SPREADS
+        </p>
+        <h2 class="mtk-font-serif text-3xl sm:text-5xl text-[#171614] font-normal">
+          底层工程工艺图鉴
+        </h2>
+      </div>
+      <p class="mtk-font-mono text-[11px] tracking-[0.12em] text-[#5c574f]">
+        LIBMOZITOOLKIT · API v13 · ZERO PYTHON DEPS
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {
-        capabilities.map((cap) => (
-          <article class="mtk-scroll-reveal rounded-2xl border border-white/10 bg-[#141824] p-6 sm:p-7 flex flex-col justify-between space-y-5 hover:border-[#3f89fc]/40 transition-colors duration-300">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span
-                  class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono border"
-                  style={`color: ${cap.accent}; border-color: ${cap.accent}44; background: ${cap.accent}15;`}
-                >
-                  {cap.tag}
-                </span>
-                <span class="text-xs font-mono text-gray-500">#{cap.id}</span>
-              </div>
+    <!-- ================================================================= -->
+    <!-- SPREAD 01: Anvil 26.3/26.4 & Meshing-Time Coplanar Face Dedup     -->
+    <!-- ================================================================= -->
+    <article class="mtk-scroll-reveal grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <div class="lg:col-span-5 space-y-5">
+        <div class="mtk-font-mono text-[11px] tracking-[0.2em] text-[#d9680b]">
+          PLATE 04.A // ANVIL 26.3–26.4 &amp; COPLANAR DEDUP
+        </div>
+        <h3 class="mtk-font-serif text-3xl sm:text-4xl text-[#171614] font-normal leading-[1.2]">
+          直读紧凑区块，<br />网格期无损共面消重。
+        </h3>
+        <p class="mtk-prose text-sm sm:text-[15px] leading-[1.85] text-[#3d3933]">
+          原生支持 Minecraft 26.3/26.4 紧凑调色板与 384 高度直读，自动挂载伴生体素点云（<code class="mtk-font-mono text-xs text-[#171614]">_VoxelCloud</code>）以供无损框删重构；同时将共面消重下沉至网格化阶段，红石线等复杂贴面零闪烁。
+        </p>
+        <div class="grid grid-cols-2 gap-6 pt-5 border-t border-[#171614]/15 mtk-font-mono text-[11px]">
+          <div>
+            <div class="text-[#5c574f]">SAVE DECODER</div>
+            <div class="mt-1 text-[#171614] font-semibold">Rayon 并行容错解码</div>
+          </div>
+          <div>
+            <div class="text-[#5c574f]">GEOMETRY CLEANUP</div>
+            <div class="mt-1 text-[#171614] font-semibold">1.21+ skipRendering</div>
+          </div>
+        </div>
+      </div>
 
-              <h3 class="text-xl font-bold text-white">{cap.title}</h3>
-              <p class="text-sm text-gray-400 leading-relaxed">
-                {cap.description}
-              </p>
+      <!-- Right Specimen: Copper / Redstone Coplanar Deduplication Plate -->
+      <div class="lg:col-span-7">
+        <div class="mtk-fiducial border border-[#171614]/18 bg-[#e7dfcf]/75 p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#171614]/15">
+            <span class="mtk-font-mono text-[11px] tracking-[0.16em] text-[#5c574f]">
+              SPECIMEN // COPLANAR MESH SANITIZER (API v13)
+            </span>
+            <button
+              id="mtk-dedup-toggle"
+              type="button"
+              class="mtk-font-mono text-[11px] px-3 py-1 border border-[#171614] bg-[#171614] text-[#f2ece1] hover:bg-[#d9680b] hover:border-[#d9680b] transition-colors cursor-pointer"
+            >
+              状态: 共面消重已启用
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 items-center">
+            <!-- Specimen Tiles -->
+            <div class="border border-[#171614]/15 bg-[#f2ece1] p-4 flex flex-col items-center gap-3">
+              <div class="relative w-16 h-16">
+                <img
+                  src="/mtk-assets/textures/stone_bricks.png"
+                  alt="石砖基底贴图"
+                  width="64"
+                  height="64"
+                  loading="lazy"
+                  class="w-16 h-16 mtk-pixelated border border-[#171614]/25"
+                />
+                <img
+                  id="mtk-dedup-redstone"
+                  src="/mtk-assets/textures/redstone_dust.png"
+                  alt="红石粉无损烘焙层"
+                  width="64"
+                  height="64"
+                  loading="lazy"
+                  class="absolute inset-0 w-16 h-16 mtk-pixelated transition-all duration-300"
+                />
+              </div>
+              <span class="mtk-font-mono text-[10px] text-[#5c574f] text-center">REDSTONE WIRE</span>
             </div>
 
-            <ul class="space-y-1.5 pt-3 border-t border-white/10 text-xs text-gray-300">
-              {cap.specs.map((pt) => (
-                <li class="flex items-center gap-2">
+            <div class="border border-[#171614]/15 bg-[#f2ece1] p-4 flex flex-col items-center gap-3">
+              <img
+                src="/mtk-assets/textures/copper_block.png"
+                alt="工业铜块贴图"
+                width="64"
+                height="64"
+                loading="lazy"
+                class="w-16 h-16 mtk-pixelated border border-[#171614]/25"
+              />
+              <span class="mtk-font-mono text-[10px] text-[#5c574f] text-center">CTM 47-TILE</span>
+            </div>
+
+            <div class="border border-[#171614]/15 bg-[#f2ece1] p-4 flex flex-col items-center gap-3">
+              <img
+                src="/mtk-assets/textures/oxidized_copper.png"
+                alt="氧化铜材质贴图"
+                width="64"
+                height="64"
+                loading="lazy"
+                class="w-16 h-16 mtk-pixelated border border-[#171614]/25"
+              />
+              <span class="mtk-font-mono text-[10px] text-[#5c574f] text-center">SMOOTH 4-CORNER AO</span>
+            </div>
+          </div>
+
+          <div
+            id="mtk-dedup-readout"
+            class="mtk-font-mono text-xs text-[#171614] flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#171614]/15"
+          >
+            <span>OVERLAPPING COPLANAR QUADS: <strong class="text-[#d9680b]">0</strong></span>
+            <span class="text-[#5c574f]">LOSSLESS REDSTONE BAKING · ZERO Z-FIGHTING</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="border-t border-[#171614]/15" aria-hidden="true"></div>
+
+    <!-- ================================================================= -->
+    <!-- SPREAD 02: 66 Vanilla Biomes Interactive Swatch & Canonical PBR   -->
+    <!-- ================================================================= -->
+    <article class="mtk-scroll-reveal grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <!-- Left Interactive Biome Chromatic Specimen -->
+      <div class="lg:col-span-7 order-2 lg:order-1">
+        <div class="mtk-fiducial border border-[#171614]/18 bg-[#e7dfcf]/75 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-8">
+          <canvas
+            id="mtk-biome-canvas"
+            width="210"
+            height="210"
+            class="w-44 h-44 shrink-0 mtk-pixelated"
+            aria-label="66 原版群系草方块与水体色彩实时着色标本"
+          ></canvas>
+
+          <div class="flex-1 w-full space-y-4 mtk-font-mono text-xs">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#171614]/15">
+              <span class="text-[#5c574f]">ACTIVE BIOME</span>
+              <span id="mtk-biome-id" class="font-bold text-[#171614]">minecraft:plains</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <div class="text-[10px] text-[#5c574f]">FOLIAGE / GRASS</div>
+                <div class="mt-1.5 flex items-center gap-2">
                   <span
-                    class="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={`background: ${cap.accent};`}
-                  />
-                  <span>{pt}</span>
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))
-      }
-    </div>
+                    id="mtk-biome-grass-chip"
+                    class="inline-block w-4 h-4 border border-[#171614]/35 bg-[#79c05a]"
+                  ></span>
+                  <span id="mtk-biome-grass-hex" class="text-[#171614] font-semibold">#79C05A</span>
+                </div>
+              </div>
+              <div>
+                <div class="text-[10px] text-[#5c574f]">WATER LINEAR</div>
+                <div class="mt-1.5 flex items-center gap-2">
+                  <span
+                    id="mtk-biome-water-chip"
+                    class="inline-block w-4 h-4 border border-[#171614]/35 bg-[#3f76e4]"
+                  ></span>
+                  <span id="mtk-biome-water-hex" class="text-[#171614] font-semibold">#3F76E4</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-[#171614]/15 text-[10.5px] text-[#5c574f] leading-relaxed">
+              PRECOMPILED _N / _ORM / _AUX · 2PX SAFE PADDING · EEVEE NEXT &amp; CYCLES
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Editorial Copy + Sharp Biome Switcher -->
+      <div class="lg:col-span-5 order-1 lg:order-2 space-y-5">
+        <div class="mtk-font-mono text-[11px] tracking-[0.2em] text-[#3f89fc]">
+          PLATE 04.B // CANONICAL PBR &amp; 66 BIOMES
+        </div>
+        <h3 class="mtk-font-serif text-3xl sm:text-4xl text-[#171614] font-normal leading-[1.2]">
+          66 种原版权威群系，<br />纯净 PBR 规范装配。
+        </h3>
+        <p class="mtk-prose text-sm sm:text-[15px] leading-[1.85] text-[#3d3933]">
+          资产预编译期直接解码 LabPBR 为标准 <code class="mtk-font-mono text-xs text-[#171614]">_n / _orm / _aux</code> 通道，Blender 内仅装配纯净 Principled BSDF 节点树，并支持 66 种群系 Linear RGBA 实时切换。
+        </p>
+
+        <div id="mtk-biome-btns" class="flex flex-wrap gap-1.5 pt-2">
+          <button type="button" data-biome="plains" class="mtk-biome-btn px-2.5 py-1.5 mtk-font-mono text-[10.5px] border border-[#171614] bg-[#171614] text-[#f2ece1] cursor-pointer transition-colors">
+            PLAINS 平原
+          </button>
+          <button type="button" data-biome="cherry" class="mtk-biome-btn px-2.5 py-1.5 mtk-font-mono text-[10.5px] border border-[#171614]/25 text-[#171614] hover:border-[#171614] cursor-pointer transition-colors">
+            CHERRY 樱花
+          </button>
+          <button type="button" data-biome="swamp" class="mtk-biome-btn px-2.5 py-1.5 mtk-font-mono text-[10.5px] border border-[#171614]/25 text-[#171614] hover:border-[#171614] cursor-pointer transition-colors">
+            SWAMP 沼泽
+          </button>
+          <button type="button" data-biome="badlands" class="mtk-biome-btn px-2.5 py-1.5 mtk-font-mono text-[10.5px] border border-[#171614]/25 text-[#171614] hover:border-[#171614] cursor-pointer transition-colors">
+            BADLANDS 恶地
+          </button>
+          <button type="button" data-biome="taiga" class="mtk-biome-btn px-2.5 py-1.5 mtk-font-mono text-[10.5px] border border-[#171614]/25 text-[#171614] hover:border-[#171614] cursor-pointer transition-colors">
+            TAIGA 针叶
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <div class="border-t border-[#171614]/15" aria-hidden="true"></div>
+
+    <!-- ================================================================= -->
+    <!-- SPREAD 03: .mtkscene Binary Interchange Container Blueprint       -->
+    <!-- ================================================================= -->
+    <article class="mtk-scroll-reveal grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <div class="lg:col-span-5 space-y-5">
+        <div class="mtk-font-mono text-[11px] tracking-[0.2em] text-[#d9680b]">
+          PLATE 04.C // .MTKSCENE BINARY CONTAINER
+        </div>
+        <h3 class="mtk-font-serif text-3xl sm:text-4xl text-[#171614] font-normal leading-[1.2]">
+          639 MB 资源栈，<br />压缩为 1.4 MB 便携单文件。
+        </h3>
+        <p class="mtk-prose text-sm sm:text-[15px] leading-[1.85] text-[#3d3933]">
+          告别跨机协作时打包整套游戏客户端与材质包。Rust 内核按选区做 Tree-Shaking 与 Mini-Atlas 裁剪，封装为 <code class="mtk-font-mono text-xs text-[#171614]">MTKP</code> 单文件容器，Blender 与下方浏览器 WASM 预览器同源直读。
+        </p>
+      </div>
+
+      <!-- Right Dark Embedded Binary Schematic Plate -->
+      <div class="lg:col-span-7">
+        <div class="bg-[#0d0e12] text-[#eceae4] border border-[#171614]/30 p-6 sm:p-7 space-y-6 shadow-[8px_8px_0_rgba(23,22,20,0.12)]">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#eceae4]/12 mtk-font-mono text-[11px]">
+            <span class="text-[#ea7601] font-semibold">CONTAINER SPEC // MTKP v1</span>
+            <span class="text-[#eceae4]/50">CLICK SEGMENT TO INSPECT</span>
+          </div>
+
+          <!-- Compression Ratio Visual Ruler -->
+          <div class="space-y-2 mtk-font-mono text-[10.5px]">
+            <div class="flex items-center justify-between text-[#eceae4]/50">
+              <span>RAW STACK (JAR + PBR PACKS + .MCA)</span>
+              <span>~639 MB</span>
+            </div>
+            <div class="h-2 w-full bg-[#eceae4]/12">
+              <div class="h-full w-full bg-[#eceae4]/22"></div>
+            </div>
+            <div class="flex items-center justify-between text-[#00e5b8] pt-1">
+              <span>TREE-SHAKEN .MTKSCENE OUTPUT</span>
+              <span class="font-bold">~1.4 MB (99.7% PRUNED)</span>
+            </div>
+            <div class="h-2 w-full bg-[#eceae4]/12">
+              <div class="h-full w-[6%] bg-[#00e5b8]"></div>
+            </div>
+          </div>
+
+          <!-- Interactive 4-Segment Byte Map -->
+          <div id="mtk-seg-btns" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mtk-font-mono text-[11px]">
+            <button type="button" data-seg="hdr" class="mtk-seg-btn py-2.5 px-2 bg-[#3f89fc]/20 border border-[#3f89fc] text-[#9bc4ff] cursor-pointer transition-colors">
+              01 · 64B HDR
+            </button>
+            <button type="button" data-seg="atls" class="mtk-seg-btn py-2.5 px-2 bg-white/[0.03] border border-[#eceae4]/15 text-[#eceae4]/65 hover:border-[#eceae4]/45 cursor-pointer transition-colors">
+              02 · MINI-ATLAS
+            </button>
+            <button type="button" data-seg="modl" class="mtk-seg-btn py-2.5 px-2 bg-white/[0.03] border border-[#eceae4]/15 text-[#eceae4]/65 hover:border-[#eceae4]/45 cursor-pointer transition-colors">
+              03 · TREE-MODL
+            </button>
+            <button type="button" data-seg="voxl" class="mtk-seg-btn py-2.5 px-2 bg-white/[0.03] border border-[#eceae4]/15 text-[#eceae4]/65 hover:border-[#eceae4]/45 cursor-pointer transition-colors">
+              04 · ZSTD VOXL
+            </button>
+          </div>
+
+          <div
+            id="mtk-seg-detail"
+            class="min-h-[48px] text-xs sm:text-[13px] text-[#eceae4]/75 leading-relaxed pt-1 border-t border-[#eceae4]/10"
+          >
+            <strong class="mtk-font-mono text-[#9bc4ff]">[MTKP 64B HEADER]</strong> 固定字节魔数、TOC 分块索引与 memmap2 零拷贝偏移指针；跨版本向下兼容读取，零解包即开即用。
+          </div>
+        </div>
+      </div>
+    </article>
   </div>
 </section>
+
+<script>
+  const setupFeatureSpreads = () => {
+    const ac = new AbortController();
+
+    // 1. Coplanar Dedup Specimen Toggle
+    const dedupBtn = document.getElementById("mtk-dedup-toggle") as HTMLButtonElement | null;
+    const dedupRedstone = document.getElementById("mtk-dedup-redstone");
+    const dedupReadout = document.getElementById("mtk-dedup-readout");
+    let dedupOn = true;
+
+    if (dedupBtn && dedupRedstone && dedupReadout) {
+      dedupBtn.addEventListener(
+        "click",
+        () => {
+          dedupOn = !dedupOn;
+          dedupBtn.textContent = dedupOn ? "状态: 共面消重已启用" : "状态: 未消重 (Z-Fighting)";
+          dedupBtn.className = dedupOn
+            ? "mtk-font-mono text-[11px] px-3 py-1 border border-[#171614] bg-[#171614] text-[#f2ece1] hover:bg-[#d9680b] hover:border-[#d9680b] transition-colors cursor-pointer"
+            : "mtk-font-mono text-[11px] px-3 py-1 border border-red-700 bg-red-700 text-[#f2ece1] cursor-pointer";
+          dedupRedstone.style.opacity = dedupOn ? "1" : "0.55";
+          dedupRedstone.style.filter = dedupOn
+            ? "none"
+            : "contrast(1.6) drop-shadow(2px 0 0 rgba(220,38,38,0.8))";
+          dedupReadout.innerHTML = dedupOn
+            ? '<span>OVERLAPPING COPLANAR QUADS: <strong class="text-[#d9680b]">0</strong></span><span class="text-[#5c574f]">LOSSLESS REDSTONE BAKING · ZERO Z-FIGHTING</span>'
+            : '<span>OVERLAPPING COPLANAR QUADS: <strong class="text-red-700">14 DUPLICATES</strong></span><span class="text-red-700/80">PRE-BAKE COPLANAR FLICKER DETECTED</span>';
+        },
+        { signal: ac.signal },
+      );
+    }
+
+    // 2. 66-Biome Interactive Pixel Isometric Block
+    const biomeCanvas = document.getElementById("mtk-biome-canvas") as HTMLCanvasElement | null;
+    const biomeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".mtk-biome-btn"));
+    if (biomeCanvas && biomeBtns.length > 0) {
+      const ctx = biomeCanvas.getContext("2d");
+      const BIOMES: Record<string, { id: string; grass: string; water: string }> = {
+        plains: { id: "minecraft:plains", grass: "#79C05A", water: "#3F76E4" },
+        cherry: { id: "minecraft:cherry_grove", grass: "#B6DB61", water: "#5DB7EF" },
+        swamp: { id: "minecraft:swamp", grass: "#6A7039", water: "#617B64" },
+        badlands: { id: "minecraft:badlands", grass: "#90814D", water: "#3F76E4" },
+        taiga: { id: "minecraft:snowy_taiga", grass: "#80B497", water: "#3D57D6" },
+      };
+
+      const drawBiome = (b: { id: string; grass: string; water: string }) => {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, biomeCanvas.width, biomeCanvas.height);
+        const cx = 105;
+        const cy = 72;
+        const rx = 70;
+        const ry = 36;
+        const h = 70;
+
+        // Top grass face
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - ry);
+        ctx.lineTo(cx + rx, cy);
+        ctx.lineTo(cx, cy + ry);
+        ctx.lineTo(cx - rx, cy);
+        ctx.closePath();
+        ctx.fillStyle = b.grass;
+        ctx.fill();
+        ctx.strokeStyle = "#171614";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Pixelated grass flecks on top diamond
+        ctx.fillStyle = "rgba(255,255,255,0.18)";
+        ctx.fillRect(cx - 18, cy - 10, 8, 5);
+        ctx.fillRect(cx + 12, cy - 4, 9, 5);
+        ctx.fillStyle = "rgba(23,22,20,0.14)";
+        ctx.fillRect(cx - 6, cy + 8, 10, 5);
+
+        // Left dirt face + turf overhang
+        ctx.beginPath();
+        ctx.moveTo(cx - rx, cy);
+        ctx.lineTo(cx, cy + ry);
+        ctx.lineTo(cx, cy + ry + h);
+        ctx.lineTo(cx - rx, cy + h);
+        ctx.closePath();
+        ctx.fillStyle = "#7d5a3c";
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx - rx, cy);
+        ctx.lineTo(cx, cy + ry);
+        ctx.lineTo(cx, cy + ry + 19);
+        ctx.lineTo(cx - rx, cy + 19);
+        ctx.closePath();
+        ctx.fillStyle = b.grass;
+        ctx.fill();
+
+        // Right shaded dirt face + turf overhang
+        ctx.beginPath();
+        ctx.moveTo(cx + rx, cy);
+        ctx.lineTo(cx, cy + ry);
+        ctx.lineTo(cx, cy + ry + h);
+        ctx.lineTo(cx + rx, cy + h);
+        ctx.closePath();
+        ctx.fillStyle = "#5f432c";
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx + rx, cy);
+        ctx.lineTo(cx, cy + ry);
+        ctx.lineTo(cx, cy + ry + 19);
+        ctx.lineTo(cx + rx, cy + 19);
+        ctx.closePath();
+        ctx.fillStyle = b.grass;
+        ctx.globalAlpha = 0.84;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Water chroma bar beneath specimen
+        ctx.fillStyle = b.water;
+        ctx.fillRect(cx - 32, 188, 64, 10);
+        ctx.strokeStyle = "#171614";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(cx - 32, 188, 64, 10);
+      };
+
+      const idEl = document.getElementById("mtk-biome-id");
+      const gHex = document.getElementById("mtk-biome-grass-hex");
+      const wHex = document.getElementById("mtk-biome-water-hex");
+      const gChip = document.getElementById("mtk-biome-grass-chip");
+      const wChip = document.getElementById("mtk-biome-water-chip");
+
+      biomeBtns.forEach((btn) => {
+        btn.addEventListener(
+          "click",
+          () => {
+            const key = btn.dataset.biome || "plains";
+            const b = BIOMES[key] || BIOMES.plains;
+            if (idEl) idEl.textContent = b.id;
+            if (gHex) gHex.textContent = b.grass;
+            if (wHex) wHex.textContent = b.water;
+            if (gChip) gChip.style.backgroundColor = b.grass;
+            if (wChip) wChip.style.backgroundColor = b.water;
+
+            biomeBtns.forEach((el) => {
+              el.className =
+                el === btn
+                  ? "mtk-biome-btn px-2.5 py-1.5 mtk-font-mono text-[10.5px] border border-[#171614] bg-[#171614] text-[#f2ece1] cursor-pointer transition-colors"
+                  : "mtk-biome-btn px-2.5 py-1.5 mtk-font-mono text-[10.5px] border border-[#171614]/25 text-[#171614] hover:border-[#171614] cursor-pointer transition-colors";
+            });
+            drawBiome(b);
+          },
+          { signal: ac.signal },
+        );
+      });
+
+      drawBiome(BIOMES.plains);
+    }
+
+    // 3. .mtkscene Binary Segment Inspector
+    const segBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".mtk-seg-btn"));
+    const segDetail = document.getElementById("mtk-seg-detail");
+    const SEG_COPY: Record<string, string> = {
+      hdr: '<strong class="mtk-font-mono text-[#9bc4ff]">[MTKP 64B HEADER]</strong> 固定字节魔数、TOC 分块索引与 memmap2 零拷贝偏移指针；跨版本向下兼容读取，零解包即开即用。',
+      atls: '<strong class="mtk-font-mono text-[#ea7601]">[CROPPED MINI-ATLAS]</strong> 按需裁剪仅含选区使用到的贴图精灵，烘焙像素级 SpriteAlphaMode 与 2px Safe Padding，杜绝远景溢色。',
+      modl: '<strong class="mtk-font-mono text-[#00e5b8]">[TREE-SHAKEN MODELS]</strong> 递归剪枝 1,400+ 未命中方块模型与无效状态变体，仅保留当前场景拓扑依赖。',
+      voxl: '<strong class="mtk-font-mono text-[#f2ece1]">[ZSTD SPARSE VOXL]</strong> 兼容 MC 26.3/26.4 紧凑调色板与静态实体数据，Zstd 分块流式解压直通 Blender 与浏览器 WASM。',
+    };
+
+    if (segDetail && segBtns.length > 0) {
+      segBtns.forEach((btn) => {
+        btn.addEventListener(
+          "click",
+          () => {
+            const key = btn.dataset.seg || "hdr";
+            segDetail.innerHTML = SEG_COPY[key] || SEG_COPY.hdr;
+            segBtns.forEach((el) => {
+              el.className =
+                el === btn
+                  ? "mtk-seg-btn py-2.5 px-2 bg-[#3f89fc]/20 border border-[#3f89fc] text-[#9bc4ff] cursor-pointer transition-colors"
+                  : "mtk-seg-btn py-2.5 px-2 bg-white/[0.03] border border-[#eceae4]/15 text-[#eceae4]/65 hover:border-[#eceae4]/45 cursor-pointer transition-colors";
+            });
+          },
+          { signal: ac.signal },
+        );
+      });
+    }
+
+    document.addEventListener("astro:before-swap", () => ac.abort(), { once: true });
+  };
+
+  document.addEventListener("astro:page-load", setupFeatureSpreads);
+</script>

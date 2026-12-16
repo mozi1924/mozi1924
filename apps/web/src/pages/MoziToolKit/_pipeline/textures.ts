@@ -23,6 +23,17 @@ const TEXTURE_PATHS = {
   oak_planks: '/mtk-assets/textures/oak_planks.png',
   diamond_ore: '/mtk-assets/textures/diamond_ore.png',
   lava_still: '/mtk-assets/textures/lava_still.png',
+  // Extended textures for mtk-selector, 4-Layer OIT, and PBR/Redstone demos
+  ice: '/mtk-assets/textures/ice.png',
+  water_still: '/mtk-assets/textures/water_still.png',
+  orange_stained_glass: '/mtk-assets/textures/orange_stained_glass.png',
+  blue_stained_glass: '/mtk-assets/textures/blue_stained_glass.png',
+  deepslate: '/mtk-assets/textures/deepslate.png',
+  deepslate_diamond_ore: '/mtk-assets/textures/deepslate_diamond_ore.png',
+  copper_block: '/mtk-assets/textures/copper_block.png',
+  oxidized_copper: '/mtk-assets/textures/oxidized_copper.png',
+  bedrock: '/mtk-assets/textures/bedrock.png',
+  redstone_dust: '/mtk-assets/textures/redstone_dust.png',
 } as const;
 
 export type TextureKey = keyof typeof TEXTURE_PATHS;
