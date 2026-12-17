@@ -1,209 +1,456 @@
 ---
-// Chapter I: Warm Rough Archival Paper Editorial Manifesto × Classical Sculpture Cutout × CAD Voxel Specimen
+// Chapter I: Classical Architectural Blueprint × OpenCV-Measured Sculpture Silhouette × 3D Isometric Voxel Cube
+// Coordinate system: 880 x 960 unified viewBox
+// Sculpture image (622 x 920) placed at x=122, y=118, w=513.8, h=760 (scale=0.826087)
+// All CAD witness lines, calipers, angular arcs, and the 58-vertex silhouette knockout mask
+// are measured directly from antiochus-bust.webp via OpenCV contour & landmark analysis.
+
+const BUST_SILHOUETTE_PATH =
+  "M 474.7 129.6 L 423.5 119.7 L 382.2 118.0 L 333.5 122.1 L 297.1 132.9 L 245.9 161.8 L 206.3 203.9 L 178.2 249.3 L 177.3 260.1 L 149.3 338.6 L 148.4 366.7 L 151.7 382.3 L 148.4 385.7 L 131.9 387.3 L 122.8 403.8 L 122.8 417.9 L 136.0 463.3 L 156.7 492.2 L 169.1 520.3 L 187.3 544.3 L 202.1 541.0 L 208.7 544.3 L 214.5 573.2 L 217.0 615.3 L 208.7 645.9 L 207.1 671.5 L 194.7 692.1 L 182.3 722.7 L 186.4 773.9 L 203.8 822.7 L 206.3 877.2 L 479.7 877.2 L 479.7 859.0 L 501.2 821.8 L 504.5 804.5 L 503.7 788.0 L 491.3 747.5 L 490.4 729.3 L 504.5 684.7 L 506.1 670.7 L 521.0 643.4 L 534.2 601.3 L 546.6 578.1 L 558.2 542.6 L 562.3 539.3 L 570.6 541.0 L 579.7 536.0 L 589.6 522.8 L 625.9 459.2 L 635.0 419.5 L 630.0 403.8 L 610.2 390.6 L 618.5 367.5 L 622.6 312.1 L 606.1 246.9 L 580.5 212.2 L 536.7 176.7 L 511.9 150.2 Z";
 ---
 
 <section
   id="manifesto"
-  class="mtk-paper-surface border-b border-[#171614]/15 py-20 sm:py-28 lg:py-36 overflow-x-clip scroll-mt-16"
+  class="mtk-paper-surface border-b border-[#171614]/15 py-16 sm:py-24 lg:py-32 overflow-x-clip scroll-mt-16"
 >
-  <div class="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
-    <!-- Architectural Monograph Plate Header -->
-    <div
-      class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#171614]/15 mtk-font-mono text-[11px] tracking-[0.2em] text-[#5c574f] uppercase"
-    >
-      <span>SEC-01 // MONOGRAPH PROLOGUE</span>
-      <span>SCALE 1:16 PX · ARCHIVAL PLATE I</span>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center pt-14 lg:pt-20">
-      <!-- Left: Classical Marble Bust Cutout + Fine CAD Dimension Overlay + Isometric Pixel Block -->
-      <div class="lg:col-span-5 flex justify-center">
+  <div class="relative z-10 max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <!-- Left: Open Archival Drafting Stage (Zero Boxy Frame, Unified 880x960 Coordinate Space) -->
+      <div class="lg:col-span-6 flex justify-center">
         <div
-          class="mtk-scroll-reveal mtk-fiducial relative w-full max-w-[380px] aspect-[4/5] border border-[#171614]/16 bg-[#e7dfcf]/55 p-6 sm:p-8 flex items-end justify-center select-none"
+          class="mtk-scroll-reveal relative w-full max-w-[540px] lg:max-w-[600px] aspect-[880/960] select-none"
         >
-          <!-- Fine Architectural CAD Dimension Hairlines (SVG Layer) -->
+          <!-- Layer 1 (Back): OpenCV Silhouette-Masked CAD Drafting Lines (Tucked Behind Sculpture) -->
           <svg
-            viewBox="0 0 380 475"
-            class="pointer-events-none absolute inset-0 w-full h-full z-20"
+            viewBox="0 0 880 960"
+            class="pointer-events-none absolute inset-0 w-full h-full z-10"
             aria-hidden="true"
           >
-            <!-- Top & Bottom Reference Baselines -->
-            <line
-              x1="20"
-              y1="44"
-              x2="360"
-              y2="44"
-              stroke="#171614"
-              stroke-width="0.65"
-              stroke-dasharray="3 4"
-              opacity="0.34"
-            />
-            <line
-              x1="20"
-              y1="428"
-              x2="360"
-              y2="428"
-              stroke="#171614"
-              stroke-width="0.7"
-              opacity="0.38"
-            />
-            <!-- Vertical Symmetry Axis -->
-            <line
-              x1="184"
-              y1="26"
-              x2="184"
-              y2="448"
-              stroke="#171614"
-              stroke-width="0.6"
-              stroke-dasharray="6 5"
-              opacity="0.28"
-            />
-            <!-- Left Elevation Ruler -->
-            <line
-              x1="34"
-              y1="44"
-              x2="34"
-              y2="428"
-              stroke="#171614"
-              stroke-width="0.75"
-              opacity="0.45"
-            />
-            <path
-              d="M30 51 L34 44 L38 51 M30 421 L34 428 L38 421"
-              fill="none"
-              stroke="#171614"
-              stroke-width="0.8"
-              opacity="0.55"
-            />
-            <!-- Horizontal Proportion Callouts -->
-            <line
-              x1="34"
-              y1="192"
-              x2="132"
-              y2="192"
-              stroke="#171614"
-              stroke-width="0.6"
-              opacity="0.35"
-            />
-            <circle cx="132" cy="192" r="2.2" fill="#171614" opacity="0.55" />
+            <defs>
+              <mask id="mtk-bust-knockout" maskUnits="userSpaceOnUse">
+                <rect x="0" y="0" width="880" height="960" fill="#ffffff" />
+                <path d={BUST_SILHOUETTE_PATH} fill="#000000" />
+              </mask>
 
-            <!-- Terracotta CAD Leader Line to Floating Voxel Cube -->
-            <path
-              d="M238 164 L274 128 L314 128"
-              fill="none"
-              stroke="#d9680b"
-              stroke-width="1.15"
-            />
-            <circle cx="238" cy="164" r="3" fill="#d9680b" />
+              <marker
+                id="mtk-cad-arrow"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="6.5"
+                markerHeight="6.5"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 2.2 L 9.2 5 L 1 7.8 L 2.8 5 Z" fill="#171614" fill-opacity="0.68" />
+              </marker>
+            </defs>
 
-            <!-- Micro Typographic Captions -->
-            <text
-              x="22"
-              y="32"
-              font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-              font-size="9.5"
-              fill="#5c574f"
-              letter-spacing="1.6"
-            >
-              FIG.01 · MARBLE × VOXEL TOPOLOGY
-            </text>
-            <text
-              x="22"
-              y="452"
-              font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-              font-size="9"
-              fill="#5c574f"
-              letter-spacing="1.3"
-            >
-              LOUVRE ANTIOCHUS III (CC0) // 1PX = 1 FACE
-            </text>
+            <g mask="url(#mtk-bust-knockout)" stroke="#171614" fill="none">
+              <!-- Top Crown Horizontal Witness Extensions (crown_left=230.2, crown_right=541.7) -->
+              <line x1="230.2" y1="54" x2="230.2" y2="230" stroke-width="0.95" opacity="0.44" />
+              <line x1="541.7" y1="54" x2="541.7" y2="230" stroke-width="0.95" opacity="0.44" />
+              <line
+                x1="230.2"
+                y1="66"
+                x2="541.7"
+                y2="66"
+                stroke-width="1.05"
+                opacity="0.58"
+                marker-start="url(#mtk-cad-arrow)"
+                marker-end="url(#mtk-cad-arrow)"
+              />
+
+              <!-- Left Nested Elevation Calipers (Outer: Crown -> Base, Inner: Crown -> Eye/Ear Axis) -->
+              <!-- Top datum line from crown (382.2, 118.0) -->
+              <line x1="28" y1="118.0" x2="404" y2="118.0" stroke-width="0.95" opacity="0.48" />
+              <!-- Eye/Ear datum line (y=445.1) -->
+              <line x1="66" y1="445.1" x2="170" y2="445.1" stroke-width="0.95" opacity="0.48" />
+              <!-- Neck base datum line (y=838.0) -->
+              <line x1="28" y1="838.0" x2="250" y2="838.0" stroke-width="0.95" opacity="0.46" />
+
+              <!-- Outer full-height dimension arrow -->
+              <line
+                x1="40"
+                y1="118.0"
+                x2="40"
+                y2="838.0"
+                stroke-width="1.05"
+                opacity="0.58"
+                marker-start="url(#mtk-cad-arrow)"
+                marker-end="url(#mtk-cad-arrow)"
+              />
+              <!-- Inner cranial-to-eye dimension arrow -->
+              <line
+                x1="76"
+                y1="118.0"
+                x2="76"
+                y2="445.1"
+                stroke-width="1.05"
+                opacity="0.58"
+                marker-start="url(#mtk-cad-arrow)"
+                marker-end="url(#mtk-cad-arrow)"
+              />
+
+              <!-- Upper-Right Cranium Tangent + Protractor Angular Arc (echoing classical compass blueprint) -->
+              <line x1="538" y1="126" x2="650" y2="238" stroke-width="0.9" opacity="0.42" />
+              <line x1="560" y1="238" x2="664" y2="238" stroke-width="0.9" opacity="0.42" />
+              <path
+                d="M 606 142 A 118 118 0 0 1 644 238"
+                stroke-width="1.0"
+                opacity="0.54"
+                marker-start="url(#mtk-cad-arrow)"
+                marker-end="url(#mtk-cad-arrow)"
+              />
+
+              <!-- Isometric Projection Rays linking 3D Voxel Cube back to Bust Brow/Temple -->
+              <line
+                x1="665.1"
+                y1="278"
+                x2="588"
+                y2="233.5"
+                stroke-width="0.95"
+                stroke-dasharray="4 4"
+                opacity="0.46"
+              />
+              <line
+                x1="665.1"
+                y1="346"
+                x2="564"
+                y2="404.4"
+                stroke-width="0.95"
+                stroke-dasharray="4 4"
+                opacity="0.46"
+              />
+              <!-- Lower-Right Angular Protractor Arc between Eye Axis & Voxel Ray -->
+              <line x1="564" y1="445.1" x2="682" y2="445.1" stroke-width="0.9" opacity="0.44" />
+              <path
+                d="M 632 365.5 A 92 92 0 0 1 656 445.1"
+                stroke-width="1.0"
+                opacity="0.54"
+                marker-start="url(#mtk-cad-arrow)"
+                marker-end="url(#mtk-cad-arrow)"
+              />
+
+              <!-- Right Neck & Lower Bust Elevation Calipers -->
+              <line x1="486" y1="570.7" x2="646" y2="570.7" stroke-width="0.9" opacity="0.44" />
+              <line x1="491" y1="745.8" x2="612" y2="745.8" stroke-width="0.9" opacity="0.44" />
+              <line x1="468" y1="865.6" x2="684" y2="865.6" stroke-width="0.9" opacity="0.44" />
+
+              <!-- Inner Jaw-to-Neck Caliper -->
+              <line
+                x1="598"
+                y1="570.7"
+                x2="598"
+                y2="745.8"
+                stroke-width="1.0"
+                opacity="0.55"
+                marker-start="url(#mtk-cad-arrow)"
+                marker-end="url(#mtk-cad-arrow)"
+              />
+              <!-- Outer Jaw-to-Base Caliper -->
+              <line
+                x1="666"
+                y1="570.7"
+                x2="666"
+                y2="865.6"
+                stroke-width="1.0"
+                opacity="0.55"
+                marker-start="url(#mtk-cad-arrow)"
+                marker-end="url(#mtk-cad-arrow)"
+              />
+
+              <!-- Bottom Base Width Caliper (base_left=206.3, base_right=478.0) -->
+              <line x1="206.3" y1="818" x2="206.3" y2="914" stroke-width="0.9" opacity="0.46" />
+              <line x1="478.0" y1="818" x2="478.0" y2="914" stroke-width="0.9" opacity="0.46" />
+              <line
+                x1="206.3"
+                y1="902"
+                x2="478.0"
+                y2="902"
+                stroke-width="1.05"
+                opacity="0.58"
+                marker-start="url(#mtk-cad-arrow)"
+                marker-end="url(#mtk-cad-arrow)"
+              />
+            </g>
           </svg>
 
-          <!-- Genuine Museum CC0 Classical Marble Bust Cutout -->
+          <!-- Layer 2 (Mid): Genuine Museum CC0 Marble Bust (Exact 880x960 Lock + Seamless Paper Feather) -->
           <img
             src="/mtk-assets/sculptures/antiochus-bust.webp"
             alt="古典希腊化大理石雕像与像素体素建筑测绘对比"
             width="622"
             height="920"
-            loading="lazy"
+            loading="eager"
             decoding="async"
-            class="relative z-10 w-[72%] max-h-[84%] object-contain object-bottom mix-blend-multiply opacity-[0.94] drop-shadow-[0_18px_22px_rgba(23,22,20,0.16)]"
+            class="mtk-bust-plate pointer-events-none absolute z-20 object-fill"
+            style="left: 13.8636%; top: 12.2917%; width: 58.3864%; height: 79.1667%;"
           />
 
-          <!-- Floating Crisp 16x16 Minecraft Voxel Specimen Card (Top-Right) -->
-          <div
-            class="absolute top-10 -right-2 sm:-right-5 z-30 border border-[#171614]/25 bg-[#f2ece1]/95 p-2.5 shadow-[4px_4px_0_rgba(23,22,20,0.12)]"
+          <!-- Layer 3 (Front): Delicate Foreground Center Axes, Fiducials & 3D Isometric Voxel Cube -->
+          <svg
+            viewBox="0 0 880 960"
+            class="pointer-events-none absolute inset-0 w-full h-full z-30"
+            aria-hidden="true"
           >
-            <div class="flex items-center gap-2">
-              <img
-                src="/mtk-assets/textures/deepslate_diamond_ore.png"
-                alt="深板岩钻石矿 16x16 原版体素标本"
-                width="48"
-                height="48"
-                loading="lazy"
-                class="w-11 h-11 mtk-pixelated border border-[#171614]/20"
+            <defs>
+              <marker
+                id="mtk-cad-arrow-front"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 2.2 L 9.2 5 L 1 7.8 L 2.8 5 Z" fill="#171614" fill-opacity="0.72" />
+              </marker>
+            </defs>
+
+            <!-- Delicate Dashed Facial Symmetry Centerline (OpenCV center_x = 379.7) -->
+            <line
+              x1="379.7"
+              y1="52"
+              x2="379.7"
+              y2="920"
+              stroke="#171614"
+              stroke-width="0.95"
+              stroke-dasharray="5 4"
+              opacity="0.34"
+            />
+
+            <!-- Subtle Horizontal Eye-Bridge & Nose-Base Datum Overlays -->
+            <line
+              x1="312"
+              y1="445.1"
+              x2="452"
+              y2="445.1"
+              stroke="#171614"
+              stroke-width="0.85"
+              stroke-dasharray="3 4"
+              opacity="0.28"
+            />
+            <line
+              x1="326"
+              y1="570.7"
+              x2="444"
+              y2="570.7"
+              stroke="#171614"
+              stroke-width="0.85"
+              stroke-dasharray="3 4"
+              opacity="0.3"
+            />
+
+            <!-- Precision Architectural Crosshair Fiducials (+) -->
+            <!-- Left ear outer datum -->
+            <g stroke="#171614" stroke-width="0.95" opacity="0.58">
+              <line x1="88" y1="496" x2="132" y2="496" stroke-dasharray="4 3" />
+              <line x1="110" y1="474" x2="110" y2="518" stroke-dasharray="4 3" />
+              <circle cx="110" cy="496" r="2.2" fill="#171614" />
+            </g>
+            <!-- Right neck/jaw inflection fiducial -->
+            <g stroke="#171614" stroke-width="0.95" opacity="0.55">
+              <line x1="538" y1="745.8" x2="572" y2="745.8" stroke-dasharray="3 3" />
+              <line x1="555" y1="728.8" x2="555" y2="762.8" stroke-dasharray="3 3" />
+              <circle cx="555" cy="745.8" r="2" fill="#171614" />
+            </g>
+
+            <!-- =============================================================== -->
+            <!-- TRUE 3D ISOMETRIC VOXEL CUBE (Real MC 26.4 Deepslate Diamond)   -->
+            <!-- Center (724, 312), Edge S=68 (dx=58.89, dy=34.0)                -->
+            <!-- =============================================================== -->
+            <g>
+              <!-- Soft Paper Grounding Cast Shadow -->
+              <polygon
+                points="724,394 786,358 724,326 662,358"
+                fill="#171614"
+                opacity="0.065"
               />
-              <div class="mtk-font-mono text-[9px] leading-tight text-[#171614]">
-                <div class="text-[#d9680b] font-bold tracking-[0.12em]">VOXEL.SPEC</div>
-                <div class="mt-0.5 text-[#5c574f]">16×16 UV</div>
-                <div class="text-[#5c574f]">SUBDIV 1:1</div>
-              </div>
-            </div>
-          </div>
+
+              <!-- Top Face (+Y): p0=(724,244), pU=(782.89,278), pV=(665.11,278) -->
+              <g transform="matrix(3.6806 2.125 -3.6806 2.125 724 244)">
+                <image
+                  href="/mtk-assets/textures/deepslate_diamond_ore.png"
+                  width="16"
+                  height="16"
+                  preserveAspectRatio="none"
+                  style="image-rendering: pixelated;"
+                />
+              </g>
+
+              <!-- Left Face (+Z): p0=(665.11,278), pU=(724,312), pV=(665.11,346) -->
+              <g transform="matrix(3.6806 2.125 0 4.25 665.11 278)">
+                <image
+                  href="/mtk-assets/textures/deepslate_diamond_ore.png"
+                  width="16"
+                  height="16"
+                  preserveAspectRatio="none"
+                  style="image-rendering: pixelated;"
+                />
+              </g>
+              <polygon
+                points="665.11,278 724,312 724,380 665.11,346"
+                fill="#171614"
+                opacity="0.22"
+              />
+
+              <!-- Right Face (+X): p0=(724,312), pU=(782.89,278), pV=(724,380) -->
+              <g transform="matrix(3.6806 -2.125 0 4.25 724 312)">
+                <image
+                  href="/mtk-assets/textures/deepslate_diamond_ore.png"
+                  width="16"
+                  height="16"
+                  preserveAspectRatio="none"
+                  style="image-rendering: pixelated;"
+                />
+              </g>
+              <polygon
+                points="724,312 782.89,278 782.89,346 724,380"
+                fill="#171614"
+                opacity="0.42"
+              />
+
+              <!-- Crisp Architectural Ink Wireframe Outline -->
+              <polygon
+                points="724,244 782.89,278 782.89,346 724,380 665.11,346 665.11,278"
+                fill="none"
+                stroke="#171614"
+                stroke-width="1.25"
+                stroke-linejoin="miter"
+              />
+              <path
+                d="M 665.11 278 L 724 312 L 782.89 278 M 724 312 L 724 380"
+                fill="none"
+                stroke="#171614"
+                stroke-width="0.9"
+                opacity="0.58"
+              />
+
+              <!-- Isometric CAD Dimension Callouts Around the Voxel Cube -->
+              <!-- Top-Right Edge Width Caliper (parallel to T -> R) -->
+              <g stroke="#171614" fill="none">
+                <line x1="724" y1="244" x2="724" y2="210" stroke-width="0.9" opacity="0.48" />
+                <line x1="782.89" y1="278" x2="782.89" y2="244" stroke-width="0.9" opacity="0.48" />
+                <line
+                  x1="724"
+                  y1="220"
+                  x2="782.89"
+                  y2="254"
+                  stroke-width="1.05"
+                  opacity="0.65"
+                  marker-start="url(#mtk-cad-arrow-front)"
+                  marker-end="url(#mtk-cad-arrow-front)"
+                />
+
+                <!-- Right Vertical Edge Witness + Bottom-Right Depth Caliper (parallel to B -> RB) -->
+                <line x1="782.89" y1="278" x2="812" y2="261.2" stroke-width="0.9" opacity="0.45" />
+                <line x1="782.89" y1="346" x2="812" y2="362.8" stroke-width="0.9" opacity="0.48" />
+                <line x1="724" y1="380" x2="753.1" y2="396.8" stroke-width="0.9" opacity="0.48" />
+                <line
+                  x1="744.5"
+                  y1="391.8"
+                  x2="803.4"
+                  y2="357.8"
+                  stroke-width="1.05"
+                  opacity="0.65"
+                  marker-start="url(#mtk-cad-arrow-front)"
+                  marker-end="url(#mtk-cad-arrow-front)"
+                />
+              </g>
+            </g>
+          </svg>
         </div>
       </div>
 
-      <!-- Right: Vast Whitespace + Anthropic-Calibrated Editorial Serif Manifesto -->
-      <div class="lg:col-span-7 lg:pl-8 space-y-8">
-        <div class="space-y-3">
-          <p class="mtk-font-mono text-[11px] tracking-[0.22em] text-[#d9680b] uppercase">
-            ARCHITECTURAL CRAFT · 体素空间雕琢哲学
-          </p>
+      <!-- Right: Calm Archival Editorial Monograph Typography -->
+      <div class="lg:col-span-6 lg:pl-6 xl:pl-10 space-y-7 max-w-xl">
+        <!-- Fiducial-Bracketed Section Stamp -->
+        <div class="inline-flex items-center gap-3 mtk-font-mono text-[11px] tracking-[0.22em] text-[#5c574f] uppercase">
+          <span class="text-[#171614]/45" aria-hidden="true">+</span>
+          <span>SEC-01 // 384Y · LIBMTK</span>
+          <span class="text-[#171614]/45" aria-hidden="true">+</span>
+        </div>
+
+        <!-- Monumental Editorial Serif Title & Subtitle -->
+        <div class="space-y-3.5">
           <h2
-            class="mtk-font-serif text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.14] text-[#171614] font-normal"
+            class="mtk-font-serif text-4xl sm:text-5xl lg:text-[3.55rem] leading-[1.12] text-[#171614] font-normal tracking-[-0.015em]"
           >
             将体素从积木，<br />
             雕琢为精确的建筑。
           </h2>
-          <p class="mtk-font-serif italic text-xl sm:text-2xl text-[#5c574f] pt-1">
-            From raw voxel blocks to architectural form.
+          <p class="mtk-font-serif text-xl sm:text-[1.5rem] leading-[1.35] text-[#2e2b27]">
+            The Synthesis of Classical Proportion<br class="hidden sm:inline" />
+            and Voxelized Spatial Systems.
           </p>
         </div>
 
-        <div class="w-20 h-[1.5px] bg-[#d9680b]" aria-hidden="true"></div>
+        <!-- Full-Width Terracotta Architectural Drafting Rule -->
+        <div class="w-full h-[1.5px] bg-[#d9680b]/80" aria-hidden="true"></div>
 
-        <p
-          class="mtk-prose text-base sm:text-[1.0625rem] leading-[1.9] text-[#3d3933] max-w-xl"
-        >
-          传统导出器只是把 Minecraft 区块拍扁成充满重叠面与溢色接缝的粗糙三角网。MoziToolKit 将解析、遮挡剔除与光学分层全部下沉至纯 Rust 内核，把每一次像素切分、侧面 UV 修复与地质剖切，都视作建筑测绘般克制而严谨的工艺。
+        <!-- Editorial Monograph Body -->
+        <p class="mtk-prose text-[15.5px] sm:text-[1.05rem] leading-[1.9] text-[#3d3933]">
+          传统导出器只是把 Minecraft 区块拍扁成充满重叠面与溢色接缝的粗糙三角网。MoziToolKit 将区块解析、遮挡剔除、Blender DNA 零拷贝直写与 4-Layer OIT 光学分层全部下沉至纯 Rust 内核，把每一次 16×16 像素切分、侧面 UV 修复与 64 区块地质剖切，都视作建筑测绘般克制而严谨的工艺。
         </p>
 
-        <!-- Quiet Two-Column Hairline Footnote (Zero Boxy SaaS Cards) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-7 border-t border-[#171614]/15 max-w-xl">
-          <div>
-            <div class="mtk-font-mono text-[10px] tracking-[0.18em] text-[#5c574f] uppercase">
+        <!-- Quiet Two-Column Engineering Notes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 text-[#3d3933]">
+          <div class="border-l border-[#171614]/20 pl-4">
+            <div class="mtk-font-mono text-[10px] tracking-[0.18em] text-[#d9680b] uppercase">
               ZERO-COPY BRIDGE
             </div>
-            <div class="mt-2 mtk-font-serif text-2xl text-[#171614]">
+            <div class="mt-1 mtk-font-serif text-[1.3rem] text-[#171614]">
               Blender DNA 裸指针直写
             </div>
-            <p class="mt-1.5 text-xs text-[#5c574f] leading-relaxed">
+            <p class="mt-1 text-xs text-[#5c574f] leading-relaxed">
               绕过 Python 对象逐顶点拷贝开销，几何与属性直通宿主内存。
             </p>
           </div>
-          <div>
-            <div class="mtk-font-mono text-[10px] tracking-[0.18em] text-[#5c574f] uppercase">
+          <div class="border-l border-[#171614]/20 pl-4">
+            <div class="mtk-font-mono text-[10px] tracking-[0.18em] text-[#d9680b] uppercase">
               DUAL-RENDER PARITY
             </div>
-            <div class="mtk-font-serif text-2xl text-[#171614]">
+            <div class="mt-1 mtk-font-serif text-[1.3rem] text-[#171614]">
               离线 wgpu 与游戏实时同源
             </div>
-            <p class="mtk-prose mt-1.5 text-xs text-[#5c574f] leading-relaxed">
+            <p class="mt-1 text-xs text-[#5c574f] leading-relaxed">
               独立 3D 选区器与 Yefira 模组共享同一套材质、选区与四层透明管线。
             </p>
           </div>
+        </div>
+
+        <!-- Archival Monograph Colophon Block -->
+        <div
+          class="pt-6 border-t border-[#171614]/14 mtk-font-mono text-[10.5px] leading-[1.85] tracking-[0.16em] text-[#5c574f] uppercase"
+        >
+          <div>MONOGRAPH SERIES // VOL. IV — CAD.GEO.01</div>
+          <div>COORD. SYS // 16-PX UV · 384Y ANVIL · API v13</div>
+          <div>ARCHIVAL PLATE I · LOUVRE ANTIOCHUS III (CC0)</div>
         </div>
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  /* Warm archival paper integration + seamless bottom feather (zero hard guillotine cutoff) */
+  .mtk-bust-plate {
+    mix-blend-mode: multiply;
+    filter: sepia(0.16) contrast(1.04) brightness(1.03);
+    opacity: 0.94;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000000 0%,
+      #000000 84%,
+      rgba(0, 0, 0, 0.45) 93%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000000 0%,
+      #000000 84%,
+      rgba(0, 0, 0, 0.45) 93%,
+      transparent 100%
+    );
+  }
+</style>
