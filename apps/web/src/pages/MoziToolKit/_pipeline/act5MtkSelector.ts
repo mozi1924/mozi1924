@@ -1,29 +1,97 @@
 import type { PixelTexture, TextureBank } from './textures';
 import { lerp, smoothstep } from './isoDraw';
 
-let tintedGrassTopCache: HTMLCanvasElement | null = null;
+const GRASS_TINT: [number, number, number] = [0x79, 0xc0, 0x5a];
+const WATER_TINT: [number, number, number] = [0x3f, 0x76, 0xe4];
+const spriteCache = new Map<string, HTMLCanvasElement>();
 
-function getTintedGrassTop(tex: PixelTexture): HTMLCanvasElement | HTMLImageElement {
-  if (tintedGrassTopCache) return tintedGrassTopCache;
-  if (typeof document === 'undefined') return tex.image;
+function getShadedSprite(
+  tex: PixelTexture,
+  shade: number,
+  tint?: [number, number, number],
+): HTMLCanvasElement | HTMLImageElement {
+  if (!tex.loaded || typeof document === 'undefined') return tex.image;
+  const key = `s|${tex.name}|${shade}|${tint ? tint.join(',') : 'none'}`;
+  const hit = spriteCache.get(key);
+  if (hit) return hit;
+
+  const size = tex.width || 16;
   const off = document.createElement('canvas');
-  off.width = tex.width;
-  off.height = tex.height;
+  off.width = size;
+  off.height = size;
   const octx = off.getContext('2d');
   if (!octx) return tex.image;
-  const imgData = octx.createImageData(tex.width, tex.height);
+
+  const imgData = octx.createImageData(size, size);
   const dst = imgData.data;
   const src = tex.pixels;
-  // Vanilla Minecraft plains grass tint (#79C05A)
-  for (let i = 0; i < src.length; i += 4) {
-    dst[i] = Math.round((src[i] * 0x79) / 255);
-    dst[i + 1] = Math.round((src[i + 1] * 0xc0) / 255);
-    dst[i + 2] = Math.round((src[i + 2] * 0x5a) / 255);
+  const tr = tint ? tint[0] / 255 : 1;
+  const tg = tint ? tint[1] / 255 : 1;
+  const tb = tint ? tint[2] / 255 : 1;
+  const count = size * size * 4;
+  for (let i = 0; i < count; i += 4) {
+    dst[i] = Math.round(src[i] * tr * shade);
+    dst[i + 1] = Math.round(src[i + 1] * tg * shade);
+    dst[i + 2] = Math.round(src[i + 2] * tb * shade);
     dst[i + 3] = src[i + 3];
   }
   octx.putImageData(imgData, 0, 0);
-  tintedGrassTopCache = off;
+  spriteCache.set(key, off);
   return off;
+}
+
+function getGrassSideSprite(
+  sideTex: PixelTexture,
+  overlayTex: PixelTexture,
+  shade: number,
+): HTMLCanvasElement | HTMLImageElement {
+  if (!sideTex.loaded || !overlayTex.loaded || typeof document === 'undefined') return sideTex.image;
+  const key = `gs|${shade}`;
+  const hit = spriteCache.get(key);
+  if (hit) return hit;
+
+  const size = sideTex.width || 16;
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d');
+  if (!octx) return sideTex.image;
+
+  octx.imageSmoothingEnabled = false;
+  octx.drawImage(sideTex.image, 0, 0, size, size, 0, 0, size, size);
+  octx.drawImage(getShadedSprite(overlayTex, 1, GRASS_TINT), 0, 0);
+
+  if (shade < 0.999) {
+    const imgData = octx.getImageData(0, 0, size, size);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = Math.round(d[i] * shade);
+      d[i + 1] = Math.round(d[i + 1] * shade);
+      d[i + 2] = Math.round(d[i + 2] * shade);
+    }
+    octx.putImageData(imgData, 0, 0);
+  }
+  spriteCache.set(key, off);
+  return off;
+}
+
+function drawIsoFace(
+  ctx: CanvasRenderingContext2D,
+  src: CanvasImageSource,
+  p0: [number, number],
+  pU: [number, number],
+  pV: [number, number],
+): void {
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  const size = 16;
+  const a = (pU[0] - p0[0]) / size;
+  const b = (pU[1] - p0[1]) / size;
+  const e = (pV[0] - p0[0]) / size;
+  const f = (pV[1] - p0[1]) / size;
+  ctx.transform(a, b, e, f, p0[0], p0[1]);
+  ctx.drawImage(src, 0, 0, size, size, 0, 0, size, size);
+  ctx.restore();
 }
 
 /**
@@ -97,6 +165,32 @@ export function renderAct5MtkSelector(
   // Draw isometric terrain slice back-to-front
   const nearRadius = lerp(1.5, 6.2, lodUpgrade);
   const centerIdx = (gridN - 1) * 0.5;
+  const hasBlockTextures =
+    textures.grass_block_top.loaded &&
+    textures.grass_block_side.loaded &&
+    textures.grass_block_side_overlay.loaded &&
+    textures.dirt.loaded &&
+    textures.stone.loaded &&
+    textures.deepslate.loaded &&
+    textures.deepslate_top.loaded &&
+    textures.deepslate_diamond_ore.loaded &&
+    textures.bedrock.loaded &&
+    textures.water_still.loaded &&
+    textures.ice.loaded;
+
+  const isSolidBlock = (gx: number, gz: number, ly: number): boolean => {
+    if (gx < 0 || gz < 0 || gx >= gridN || gz >= gridN || ly < 0 || ly >= visibleLayers) {
+      return false;
+    }
+    const cave = gx >= 2 && gx <= 5 && gz >= 2 && gz <= 5;
+    if (clipSweep > 0.15 && cave && ly === 1 && !(gx === 2 || gz === 2)) {
+      return false;
+    }
+    if (ly === maxLayer - 1 && gx > 3 && gz > 3 && clipSweep < 0.08) {
+      return false;
+    }
+    return true;
+  };
 
   for (let gx = 0; gx < gridN; gx++) {
     for (let gz = 0; gz < gridN; gz++) {
@@ -110,95 +204,177 @@ export function renderAct5MtkSelector(
       const sy = baseY + (gx + gz) * tileH - gridN * tileH * 0.52;
 
       for (let ly = 0; ly < visibleLayers; ly++) {
-        // Carve hollow cave pocket when Y-Clip exposes subterranean chamber
-        if (clipSweep > 0.15 && isCave && ly === 1 && !(gx === 2 || gz === 2)) {
-          continue;
-        }
-        // Slight mountain bump on back corner when not clipped
-        if (ly === maxLayer - 1 && gx > 3 && gz > 3 && clipSweep < 0.08) {
-          continue;
-        }
+        if (!isSolidBlock(gx, gz, ly)) continue;
+
+        const showTop = !isSolidBlock(gx, gz, ly + 1);
+        const showLeft = !isSolidBlock(gx, gz + 1, ly);
+        const showRight = !isSolidBlock(gx + 1, gz, ly);
+        if (!showTop && !showLeft && !showRight) continue;
 
         const px = sx;
         const py = sy - ly * blockH;
         const isCapTop = ly === visibleLayers - 1 && clipSweep > 0.12;
 
-        // Choose face tones calibrated for LOD-2 flat average vs Near rich textures
-        let topCol = isNear ? '#67a94d' : '#4f7a44';
-        let leftCol = isNear ? '#6d543e' : '#534438';
-        let rightCol = isNear ? '#4f3c2c' : '#3d332a';
+        const pTop: [number, number] = [px, py - tileH];
+        const pRight: [number, number] = [px + tileW, py];
+        const pBottom: [number, number] = [px, py + tileH];
+        const pLeft: [number, number] = [px - tileW, py];
+        const pLeftBot: [number, number] = [px - tileW, py + blockH];
+        const pMidBot: [number, number] = [px, py + tileH + blockH];
+        const pRightBot: [number, number] = [px + tileW, py + blockH];
 
-        if (ly === 0) {
-          topCol = '#2a2d36';
-          leftCol = '#1e2028';
-          rightCol = '#15171d';
-        } else if (ly === 1) {
-          topCol = isOre ? '#2fdcc8' : '#4a4e58';
-          leftCol = isOre ? '#3b7376' : '#3a3e47';
-          rightCol = isOre ? '#275257' : '#2c2f37';
-        } else if (ly === 2) {
-          topCol = '#6c717a';
-          leftCol = '#535861';
-          rightCol = '#3f434b';
-        } else if (isRiver) {
-          topCol = isNear ? 'rgba(154, 214, 255, 0.86)' : '#467ab0';
-          leftCol = 'rgba(46, 110, 194, 0.82)';
-          rightCol = 'rgba(32, 82, 152, 0.82)';
-        }
+        if (isNear && hasBlockTextures) {
+          let topSrc: CanvasImageSource;
+          let leftSrc: CanvasImageSource;
+          let rightSrc: CanvasImageSource;
 
-        // GPU Y-Clip Single-Slice Cap Layer highlight!
-        if (isCapTop) {
-          topCol = isOre ? '#00e5b8' : isCave ? '#ea7601' : '#c86416';
-        }
+          if (ly === 0) {
+            topSrc = getShadedSprite(textures.bedrock, 1.0);
+            leftSrc = getShadedSprite(textures.bedrock, 0.8);
+            rightSrc = getShadedSprite(textures.bedrock, 0.62);
+          } else if (ly === 1) {
+            const topTex = isOre ? textures.deepslate_diamond_ore : textures.deepslate_top;
+            const sideTex = isOre ? textures.deepslate_diamond_ore : textures.deepslate;
+            topSrc = getShadedSprite(topTex, 1.0);
+            leftSrc = getShadedSprite(sideTex, 0.82);
+            rightSrc = getShadedSprite(sideTex, 0.64);
+          } else if (ly === 2) {
+            topSrc = getShadedSprite(textures.stone, 1.0);
+            leftSrc = getShadedSprite(textures.stone, 0.82);
+            rightSrc = getShadedSprite(textures.stone, 0.65);
+          } else if (isRiver) {
+            const isIcyBank = ly === visibleLayers - 1 && gx === gz;
+            if (isIcyBank) {
+              topSrc = getShadedSprite(textures.ice, 1.0);
+              leftSrc = getShadedSprite(textures.ice, 0.84);
+              rightSrc = getShadedSprite(textures.ice, 0.68);
+            } else {
+              topSrc = getShadedSprite(textures.water_still, 1.0, WATER_TINT);
+              leftSrc = getShadedSprite(textures.water_still, 0.82, WATER_TINT);
+              rightSrc = getShadedSprite(textures.water_still, 0.68, WATER_TINT);
+            }
+          } else if (ly === visibleLayers - 1 && !isCapTop) {
+            topSrc = getShadedSprite(textures.grass_block_top, 1.0, GRASS_TINT);
+            leftSrc = getGrassSideSprite(
+              textures.grass_block_side,
+              textures.grass_block_side_overlay,
+              0.82,
+            );
+            rightSrc = getGrassSideSprite(
+              textures.grass_block_side,
+              textures.grass_block_side_overlay,
+              0.65,
+            );
+          } else if (ly === 3) {
+            topSrc = getShadedSprite(textures.dirt, 1.0);
+            leftSrc = getShadedSprite(textures.dirt, 0.82);
+            rightSrc = getShadedSprite(textures.dirt, 0.65);
+          } else {
+            topSrc = getShadedSprite(textures.grass_block_top, 1.0, GRASS_TINT);
+            leftSrc = getGrassSideSprite(
+              textures.grass_block_side,
+              textures.grass_block_side_overlay,
+              0.82,
+            );
+            rightSrc = getGrassSideSprite(
+              textures.grass_block_side,
+              textures.grass_block_side_overlay,
+              0.65,
+            );
+          }
 
-        // Top Diamond
-        ctx.beginPath();
-        ctx.moveTo(px, py - tileH);
-        ctx.lineTo(px + tileW, py);
-        ctx.lineTo(px, py + tileH);
-        ctx.lineTo(px - tileW, py);
-        ctx.closePath();
-        ctx.fillStyle = topCol;
-        ctx.fill();
-        ctx.strokeStyle = isNear ? 'rgba(13,14,18,0.42)' : 'rgba(236,234,228,0.08)';
-        ctx.lineWidth = 0.85;
-        ctx.stroke();
+          if (showTop) {
+            drawIsoFace(ctx, topSrc, pTop, pRight, pLeft);
+            ctx.beginPath();
+            ctx.moveTo(pTop[0], pTop[1]);
+            ctx.lineTo(pRight[0], pRight[1]);
+            ctx.lineTo(pBottom[0], pBottom[1]);
+            ctx.lineTo(pLeft[0], pLeft[1]);
+            ctx.closePath();
+            if (isCapTop) {
+              // GPU Y-Clip Single-Slice Cap Layer highlight over real geological texture
+              ctx.fillStyle = isOre
+                ? 'rgba(0, 229, 184, 0.36)'
+                : isCave
+                  ? 'rgba(234, 118, 1, 0.36)'
+                  : 'rgba(200, 100, 22, 0.32)';
+              ctx.fill();
+              ctx.strokeStyle = isOre ? 'rgba(0, 229, 184, 0.85)' : 'rgba(234, 118, 1, 0.72)';
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+            } else {
+              ctx.strokeStyle = 'rgba(13,14,18,0.28)';
+              ctx.lineWidth = 0.65;
+              ctx.stroke();
+            }
+          }
+          if (showLeft) {
+            drawIsoFace(ctx, leftSrc, pLeft, pBottom, pLeftBot);
+          }
+          if (showRight) {
+            drawIsoFace(ctx, rightSrc, pBottom, pRight, pMidBot);
+          }
+        } else {
+          // Distant LOD-2 (2x2x2 Avg-Color chunks) prior to Near texture streaming upgrade
+          let topCol = '#537f45';
+          let leftCol = '#5a4434';
+          let rightCol = '#423226';
 
-        // Pixelated micro-texture inlay on Near focus tiles
-        if (isNear && !isCapTop && ly >= 2 && textures.grass_block_top.loaded) {
-          ctx.save();
-          ctx.globalAlpha = isRiver ? 0.28 : 0.22;
-          ctx.fillStyle = isRiver ? '#d9f2ff' : '#9fe07d';
-          ctx.fillRect(px - tileW * 0.28, py - tileH * 0.2, tileW * 0.18, tileH * 0.18);
-          ctx.fillRect(px + tileW * 0.12, py + tileH * 0.05, tileW * 0.16, tileH * 0.16);
-          ctx.restore();
-        }
+          if (ly === 0) {
+            topCol = '#2a2d36';
+            leftCol = '#1e2028';
+            rightCol = '#15171d';
+          } else if (ly === 1) {
+            topCol = isOre ? '#2fdcc8' : '#4a4e58';
+            leftCol = isOre ? '#3b7376' : '#3a3e47';
+            rightCol = isOre ? '#275257' : '#2c2f37';
+          } else if (ly === 2) {
+            topCol = '#6c717a';
+            leftCol = '#535861';
+            rightCol = '#3f434b';
+          } else if (isRiver) {
+            topCol = '#467ab0';
+            leftCol = '#2e5c94';
+            rightCol = '#214570';
+          }
 
-        // Left Face
-        ctx.beginPath();
-        ctx.moveTo(px - tileW, py);
-        ctx.lineTo(px, py + tileH);
-        ctx.lineTo(px, py + tileH + blockH);
-        ctx.lineTo(px - tileW, py + blockH);
-        ctx.closePath();
-        ctx.fillStyle = leftCol;
-        ctx.fill();
+          if (isCapTop) {
+            topCol = isOre ? '#00e5b8' : isCave ? '#ea7601' : '#c86416';
+          }
 
-        // Right Face
-        ctx.beginPath();
-        ctx.moveTo(px + tileW, py);
-        ctx.lineTo(px, py + tileH);
-        ctx.lineTo(px, py + tileH + blockH);
-        ctx.lineTo(px + tileW, py + blockH);
-        ctx.closePath();
-        ctx.fillStyle = rightCol;
-        ctx.fill();
-
-        // Diamond ore glints on exposed cavern walls
-        if (isOre && ly === 1) {
-          ctx.fillStyle = '#00e5b8';
-          ctx.fillRect(px - tileW * 0.55, py + tileH * 0.55, 3.5, 3.5);
-          ctx.fillRect(px + tileW * 0.35, py + tileH * 0.72, 3.5, 3.5);
+          if (showTop) {
+            ctx.beginPath();
+            ctx.moveTo(pTop[0], pTop[1]);
+            ctx.lineTo(pRight[0], pRight[1]);
+            ctx.lineTo(pBottom[0], pBottom[1]);
+            ctx.lineTo(pLeft[0], pLeft[1]);
+            ctx.closePath();
+            ctx.fillStyle = topCol;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(236,234,228,0.08)';
+            ctx.lineWidth = 0.75;
+            ctx.stroke();
+          }
+          if (showLeft) {
+            ctx.beginPath();
+            ctx.moveTo(pLeft[0], pLeft[1]);
+            ctx.lineTo(pBottom[0], pBottom[1]);
+            ctx.lineTo(pMidBot[0], pMidBot[1]);
+            ctx.lineTo(pLeftBot[0], pLeftBot[1]);
+            ctx.closePath();
+            ctx.fillStyle = leftCol;
+            ctx.fill();
+          }
+          if (showRight) {
+            ctx.beginPath();
+            ctx.moveTo(pRight[0], pRight[1]);
+            ctx.lineTo(pBottom[0], pBottom[1]);
+            ctx.lineTo(pMidBot[0], pMidBot[1]);
+            ctx.lineTo(pRightBot[0], pRightBot[1]);
+            ctx.closePath();
+            ctx.fillStyle = rightCol;
+            ctx.fill();
+          }
         }
       }
     }
@@ -354,7 +530,8 @@ export function renderAct5MtkSelector(
     keys.forEach((k, idx) => {
       const tex = textures[k];
       if (tex?.loaded) {
-        const src = k === 'grass_block_top' ? getTintedGrassTop(tex) : tex.image;
+        const src =
+          k === 'grass_block_top' ? getShadedSprite(tex, 1.0, GRASS_TINT) : tex.image;
         ctx.drawImage(src, 0, 0, tex.width, tex.width, sx + 10 + idx * 33, sy + 7, 24, 24);
       }
     });

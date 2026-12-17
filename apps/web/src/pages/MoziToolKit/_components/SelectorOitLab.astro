@@ -187,17 +187,117 @@
       "LOD-2 · 2×2×2 AVG-COLOR (64 CHUNKS)",
     ];
 
-    // Preload real 16x16 pixel textures for OIT layer demonstration
+    // Preload real 16x16 Minecraft 26.4 textures for Selector terrain & OIT demonstration
     const texUrls = {
       stone: "/mtk-assets/textures/stone_bricks.png",
       ice: "/mtk-assets/textures/ice.png",
       water: "/mtk-assets/textures/water_still.png",
       amberGlass: "/mtk-assets/textures/orange_stained_glass.png",
       blueGlass: "/mtk-assets/textures/blue_stained_glass.png",
+      grassTop: "/mtk-assets/textures/grass_block_top.png",
+      grassSide: "/mtk-assets/textures/grass_block_side.png",
+      grassOverlay: "/mtk-assets/textures/grass_block_side_overlay.png",
+      dirt: "/mtk-assets/textures/dirt.png",
+      stoneRaw: "/mtk-assets/textures/stone.png",
+      deepslate: "/mtk-assets/textures/deepslate.png",
+      deepslateTop: "/mtk-assets/textures/deepslate_top.png",
+      deepslateDiamond: "/mtk-assets/textures/deepslate_diamond_ore.png",
+      bedrock: "/mtk-assets/textures/bedrock.png",
     };
     const imgs: Partial<Record<keyof typeof texUrls, HTMLImageElement>> = {};
     let loadedCount = 0;
     const totalTex = Object.keys(texUrls).length;
+    const tileCache = new Map<string, HTMLCanvasElement>();
+
+    const GRASS_TINT: [number, number, number] = [0x79, 0xc0, 0x5a];
+    const WATER_TINT: [number, number, number] = [0x3f, 0x76, 0xe4];
+
+    const getProcessedTile = (
+      img: HTMLImageElement,
+      tint?: [number, number, number],
+      shade = 1,
+    ): HTMLCanvasElement => {
+      const key = `p|${img.src}|${tint ? tint.join(",") : "none"}|${shade}`;
+      const cached = tileCache.get(key);
+      if (cached) return cached;
+
+      const size = img.naturalWidth || 16;
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext("2d");
+      if (octx) {
+        octx.imageSmoothingEnabled = false;
+        // Slice frame 0 for vertical animated strips (e.g. 16x512 water_still.png)
+        octx.drawImage(img, 0, 0, size, size, 0, 0, size, size);
+        if (tint || shade < 0.999) {
+          const imgData = octx.getImageData(0, 0, size, size);
+          const d = imgData.data;
+          const tr = tint ? tint[0] / 255 : 1;
+          const tg = tint ? tint[1] / 255 : 1;
+          const tb = tint ? tint[2] / 255 : 1;
+          for (let i = 0; i < d.length; i += 4) {
+            d[i] = Math.round(d[i] * tr * shade);
+            d[i + 1] = Math.round(d[i + 1] * tg * shade);
+            d[i + 2] = Math.round(d[i + 2] * tb * shade);
+          }
+          octx.putImageData(imgData, 0, 0);
+        }
+      }
+      tileCache.set(key, off);
+      return off;
+    };
+
+    const getGrassSideTile = (shade: number): HTMLCanvasElement | undefined => {
+      const side = imgs.grassSide;
+      const ov = imgs.grassOverlay;
+      if (!side?.complete || !ov?.complete || side.naturalWidth === 0) return undefined;
+      const key = `gs|${shade}`;
+      const cached = tileCache.get(key);
+      if (cached) return cached;
+
+      const size = side.naturalWidth || 16;
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext("2d");
+      if (octx) {
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(side, 0, 0, size, size, 0, 0, size, size);
+        octx.drawImage(getProcessedTile(ov, GRASS_TINT, 1), 0, 0);
+        if (shade < 0.999) {
+          const imgData = octx.getImageData(0, 0, size, size);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            d[i] = Math.round(d[i] * shade);
+            d[i + 1] = Math.round(d[i + 1] * shade);
+            d[i + 2] = Math.round(d[i + 2] * shade);
+          }
+          octx.putImageData(imgData, 0, 0);
+        }
+      }
+      tileCache.set(key, off);
+      return off;
+    };
+
+    const drawIsoFace = (
+      ctx: CanvasRenderingContext2D,
+      src: CanvasImageSource,
+      p0: [number, number],
+      pU: [number, number],
+      pV: [number, number],
+    ) => {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      const size = 16;
+      const a = (pU[0] - p0[0]) / size;
+      const b = (pU[1] - p0[1]) / size;
+      const e = (pV[0] - p0[0]) / size;
+      const f = (pV[1] - p0[1]) / size;
+      ctx.transform(a, b, e, f, p0[0], p0[1]);
+      ctx.drawImage(src, 0, 0, size, size, 0, 0, size, size);
+      ctx.restore();
+    };
 
     const drawSelector = () => {
       const w = selCanvas.width;
@@ -228,6 +328,19 @@
       const cx = w * 0.52;
       const baseY = h * 0.69;
       const maxLayers = Math.max(1, Math.round(((yClip - 18) / (64 - 18)) * 4) + 1);
+      const texReady = loadedCount === totalTex;
+      const useTextures = texReady && lod < 2;
+
+      const isSolid = (gx: number, gz: number, ly: number): boolean => {
+        if (gx < 0 || gz < 0 || gx >= gridN || gz >= gridN || ly < 0 || ly >= maxLayers) return false;
+        const cave =
+          gx > gridN * 0.28 &&
+          gx < gridN * 0.72 &&
+          gz > gridN * 0.24 &&
+          gz < gridN * 0.68;
+        if (ly >= 1 && ly <= 2 && cave && yClip < 50) return false;
+        return true;
+      };
 
       for (let gx = 0; gx < gridN; gx++) {
         for (let gz = 0; gz < gridN; gz++) {
@@ -242,62 +355,172 @@
           const isOre = (gx + gz * 3) % 7 === 0 && isCave;
 
           for (let ly = 0; ly < maxLayers; ly++) {
-            if (ly >= 1 && ly <= 2 && isCave && yClip < 50) continue;
+            if (!isSolid(gx, gz, ly)) continue;
+
+            // Face visibility culling for performance & clean depth
+            const showTop = !isSolid(gx, gz, ly + 1);
+            const showLeft = !isSolid(gx, gz + 1, ly);
+            const showRight = !isSolid(gx + 1, gz, ly);
+            if (!showTop && !showLeft && !showRight) continue;
+
             const px = sx;
             const py = sy - ly * blockH;
+            const isCapTop = ly === maxLayers - 1 && yClip < 58;
 
-            let topCol = "#62a34a";
-            let leftCol = "#68523e";
-            let rightCol = "#4c3c2d";
-            if (ly === 0) {
-              topCol = isOre ? "#29dac5" : "#2d3039";
-              leftCol = "#1f222a";
-              rightCol = "#16181f";
-            } else if (ly < 3) {
-              topCol = "#676c75";
-              leftCol = "#50555e";
-              rightCol = "#3d4149";
-            } else if (isRiver) {
-              topCol = "#5098db";
-              leftCol = "#2f68a6";
-              rightCol = "#214e80";
+            const pTop: [number, number] = [px, py - tileH];
+            const pRight: [number, number] = [px + tileW, py];
+            const pBottom: [number, number] = [px, py + tileH];
+            const pLeft: [number, number] = [px - tileW, py];
+            const pLeftBot: [number, number] = [px - tileW, py + blockH];
+            const pMidBot: [number, number] = [px, py + tileH + blockH];
+            const pRightBot: [number, number] = [px + tileW, py + blockH];
+
+            if (useTextures) {
+              let topSrc: CanvasImageSource | undefined;
+              let leftSrc: CanvasImageSource | undefined;
+              let rightSrc: CanvasImageSource | undefined;
+
+              if (ly === 0) {
+                const tex = isOre ? imgs.deepslateDiamond! : imgs.bedrock!;
+                topSrc = getProcessedTile(tex, undefined, 1.0);
+                leftSrc = getProcessedTile(tex, undefined, 0.8);
+                rightSrc = getProcessedTile(tex, undefined, 0.62);
+              } else if (ly === 1) {
+                const topImg = isOre ? imgs.deepslateDiamond! : imgs.deepslateTop!;
+                const sideImg = isOre ? imgs.deepslateDiamond! : imgs.deepslate!;
+                topSrc = getProcessedTile(topImg, undefined, 1.0);
+                leftSrc = getProcessedTile(sideImg, undefined, 0.82);
+                rightSrc = getProcessedTile(sideImg, undefined, 0.64);
+              } else if (ly === 2) {
+                const tex = imgs.stoneRaw!;
+                topSrc = getProcessedTile(tex, undefined, 1.0);
+                leftSrc = getProcessedTile(tex, undefined, 0.82);
+                rightSrc = getProcessedTile(tex, undefined, 0.65);
+              } else if (ly === 3) {
+                if (isRiver) {
+                  topSrc = getProcessedTile(imgs.water!, WATER_TINT, 1.0);
+                  leftSrc = getProcessedTile(imgs.water!, WATER_TINT, 0.82);
+                  rightSrc = getProcessedTile(imgs.water!, WATER_TINT, 0.68);
+                } else {
+                  const tex = imgs.dirt!;
+                  topSrc = getProcessedTile(tex, undefined, 1.0);
+                  leftSrc = getProcessedTile(tex, undefined, 0.82);
+                  rightSrc = getProcessedTile(tex, undefined, 0.65);
+                }
+              } else {
+                if (isRiver) {
+                  topSrc = getProcessedTile(imgs.water!, WATER_TINT, 1.0);
+                  leftSrc = getProcessedTile(imgs.water!, WATER_TINT, 0.82);
+                  rightSrc = getProcessedTile(imgs.water!, WATER_TINT, 0.68);
+                } else {
+                  topSrc = getProcessedTile(imgs.grassTop!, GRASS_TINT, 1.0);
+                  leftSrc = getGrassSideTile(0.82);
+                  rightSrc = getGrassSideTile(0.65);
+                }
+              }
+
+              if (showTop && topSrc) {
+                drawIsoFace(selCtx, topSrc, pTop, pRight, pLeft);
+                if (isCapTop) {
+                  // GPU Y-Clip single-slice translucent highlight over real geological texture
+                  selCtx.beginPath();
+                  selCtx.moveTo(pTop[0], pTop[1]);
+                  selCtx.lineTo(pRight[0], pRight[1]);
+                  selCtx.lineTo(pBottom[0], pBottom[1]);
+                  selCtx.lineTo(pLeft[0], pLeft[1]);
+                  selCtx.closePath();
+                  selCtx.fillStyle = isOre
+                    ? "rgba(0, 229, 184, 0.34)"
+                    : "rgba(217, 104, 11, 0.34)";
+                  selCtx.fill();
+                  selCtx.strokeStyle = isOre
+                    ? "rgba(0, 229, 184, 0.85)"
+                    : "rgba(234, 118, 1, 0.72)";
+                  selCtx.lineWidth = 0.9;
+                  selCtx.stroke();
+                } else {
+                  selCtx.beginPath();
+                  selCtx.moveTo(pTop[0], pTop[1]);
+                  selCtx.lineTo(pRight[0], pRight[1]);
+                  selCtx.lineTo(pBottom[0], pBottom[1]);
+                  selCtx.lineTo(pLeft[0], pLeft[1]);
+                  selCtx.closePath();
+                  selCtx.strokeStyle = "rgba(9,10,14,0.28)";
+                  selCtx.lineWidth = 0.65;
+                  selCtx.stroke();
+                }
+              }
+              if (showLeft && leftSrc) {
+                drawIsoFace(selCtx, leftSrc, pLeft, pBottom, pLeftBot);
+              }
+              if (showRight && rightSrc) {
+                drawIsoFace(selCtx, rightSrc, pBottom, pRight, pMidBot);
+              }
+            } else {
+              // LOD-2 (2x2x2 Avg-Color distant chunks) or pre-load fallback
+              let topCol = "#629b4a";
+              let leftCol = "#6e5139";
+              let rightCol = "#523c2a";
+              if (ly === 0) {
+                topCol = isOre ? "#29dac5" : "#3a3a3d";
+                leftCol = "#2b2b2e";
+                rightCol = "#1f1f22";
+              } else if (ly === 1) {
+                topCol = isOre ? "#29dac5" : "#4b4c52";
+                leftCol = "#3b3c42";
+                rightCol = "#2e2f34";
+              } else if (ly === 2) {
+                topCol = "#7d7d7d";
+                leftCol = "#656565";
+                rightCol = "#505050";
+              } else if (isRiver) {
+                topCol = "#3c6ec4";
+                leftCol = "#2e5599";
+                rightCol = "#224075";
+              } else if (ly === 3) {
+                topCol = "#866043";
+                leftCol = "#6b4d35";
+                rightCol = "#523b28";
+              }
+
+              if (isCapTop) {
+                topCol = isOre ? "#00e5b8" : "#d9680b";
+              }
+
+              if (showTop) {
+                selCtx.beginPath();
+                selCtx.moveTo(pTop[0], pTop[1]);
+                selCtx.lineTo(pRight[0], pRight[1]);
+                selCtx.lineTo(pBottom[0], pBottom[1]);
+                selCtx.lineTo(pLeft[0], pLeft[1]);
+                selCtx.closePath();
+                selCtx.fillStyle = topCol;
+                selCtx.fill();
+                selCtx.strokeStyle = "rgba(9,10,14,0.34)";
+                selCtx.lineWidth = 0.7;
+                selCtx.stroke();
+              }
+              if (showLeft) {
+                selCtx.beginPath();
+                selCtx.moveTo(pLeft[0], pLeft[1]);
+                selCtx.lineTo(pBottom[0], pBottom[1]);
+                selCtx.lineTo(pMidBot[0], pMidBot[1]);
+                selCtx.lineTo(pLeftBot[0], pLeftBot[1]);
+                selCtx.closePath();
+                selCtx.fillStyle = leftCol;
+                selCtx.fill();
+              }
+              if (showRight) {
+                selCtx.beginPath();
+                selCtx.moveTo(pRight[0], pRight[1]);
+                selCtx.lineTo(pBottom[0], pBottom[1]);
+                selCtx.lineTo(pMidBot[0], pMidBot[1]);
+                selCtx.lineTo(pRightBot[0], pRightBot[1]);
+                selCtx.closePath();
+                selCtx.fillStyle = rightCol;
+                selCtx.fill();
+              }
             }
-
-            if (ly === maxLayers - 1 && yClip < 58) {
-              topCol = isOre ? "#00e5b8" : "#d9680b";
-            } else if (lod === 2 && ly > 0) {
-              topCol = isRiver ? "#3e70a8" : "#4d7a42";
-            }
-
-            selCtx.beginPath();
-            selCtx.moveTo(px, py - tileH);
-            selCtx.lineTo(px + tileW, py);
-            selCtx.lineTo(px, py + tileH);
-            selCtx.lineTo(px - tileW, py);
-            selCtx.closePath();
-            selCtx.fillStyle = topCol;
-            selCtx.fill();
-            selCtx.strokeStyle = "rgba(9,10,14,0.38)";
-            selCtx.lineWidth = 0.8;
-            selCtx.stroke();
-
-            selCtx.beginPath();
-            selCtx.moveTo(px - tileW, py);
-            selCtx.lineTo(px, py + tileH);
-            selCtx.lineTo(px, py + tileH + blockH);
-            selCtx.lineTo(px - tileW, py + blockH);
-            selCtx.closePath();
-            selCtx.fillStyle = leftCol;
-            selCtx.fill();
-
-            selCtx.beginPath();
-            selCtx.moveTo(px + tileW, py);
-            selCtx.lineTo(px, py + tileH);
-            selCtx.lineTo(px, py + tileH + blockH);
-            selCtx.lineTo(px + tileW, py + blockH);
-            selCtx.closePath();
-            selCtx.fillStyle = rightCol;
-            selCtx.fill();
           }
         }
       }
@@ -328,38 +551,6 @@
       selCtx.stroke();
     };
 
-    const tintedCache = new Map<string, HTMLCanvasElement>();
-
-    const getTintedTile = (
-      img: HTMLImageElement,
-      tint: [number, number, number],
-    ): HTMLCanvasElement => {
-      const key = `${img.src}|${tint.join(",")}`;
-      const cached = tintedCache.get(key);
-      if (cached) return cached;
-
-      const size = img.naturalWidth || 16;
-      const off = document.createElement("canvas");
-      off.width = size;
-      off.height = size;
-      const octx = off.getContext("2d");
-      if (octx) {
-        octx.imageSmoothingEnabled = false;
-        // Slice frame 0 for vertical animated strips (e.g. 16x512 water_still.png)
-        octx.drawImage(img, 0, 0, size, size, 0, 0, size, size);
-        const imgData = octx.getImageData(0, 0, size, size);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          d[i] = Math.round((d[i] * tint[0]) / 255);
-          d[i + 1] = Math.round((d[i + 1] * tint[1]) / 255);
-          d[i + 2] = Math.round((d[i + 2] * tint[2]) / 255);
-        }
-        octx.putImageData(imgData, 0, 0);
-      }
-      tintedCache.set(key, off);
-      return off;
-    };
-
     const tileFill = (
       ctx: CanvasRenderingContext2D,
       img: HTMLImageElement | undefined,
@@ -373,7 +564,7 @@
     ) => {
       if (!img || !img.complete || img.naturalWidth === 0) return;
       const srcSize = img.naturalWidth;
-      const source: CanvasImageSource = tint ? getTintedTile(img, tint) : img;
+      const source: CanvasImageSource = tint ? getProcessedTile(img, tint, 1) : img;
       ctx.save();
       ctx.beginPath();
       ctx.rect(x, y, w, h);
@@ -394,10 +585,11 @@
       oitCtx.fillStyle = "#090a0e";
       oitCtx.fillRect(0, 0, w, h);
 
-      // Opaque riverbed stone bricks
+      // Opaque riverbed stone bricks + bedrock substrate
       oitCtx.fillStyle = "#262b35";
       oitCtx.fillRect(36, 146, 388, 68);
-      tileFill(oitCtx, imgs.stone, 36, 146, 388, 68, 34, 0.88);
+      tileFill(oitCtx, imgs.stone, 36, 146, 388, 36, 34, 0.9);
+      tileFill(oitCtx, imgs.bedrock, 36, 182, 388, 32, 32, 0.95);
 
       if (oitEnabled) {
         // Exact 4-Pass Depth Peeling Front-to-Back composition:
@@ -455,7 +647,10 @@
       const img = new Image();
       img.onload = () => {
         loadedCount += 1;
-        if (loadedCount === totalTex) drawOit();
+        if (loadedCount === totalTex) {
+          drawSelector();
+          drawOit();
+        }
       };
       img.src = texUrls[k];
       imgs[k] = img;

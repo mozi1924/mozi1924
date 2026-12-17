@@ -34,6 +34,9 @@ const TEXTURE_PATHS = {
   oxidized_copper: '/mtk-assets/textures/oxidized_copper.png',
   bedrock: '/mtk-assets/textures/bedrock.png',
   redstone_dust: '/mtk-assets/textures/redstone_dust.png',
+  dirt: '/mtk-assets/textures/dirt.png',
+  stone: '/mtk-assets/textures/stone.png',
+  deepslate_top: '/mtk-assets/textures/deepslate_top.png',
 } as const;
 
 export type TextureKey = keyof typeof TEXTURE_PATHS;

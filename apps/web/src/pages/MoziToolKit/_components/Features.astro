@@ -314,7 +314,7 @@
       );
     }
 
-    // 2. 66-Biome Interactive Pixel Isometric Block
+    // 2. 66-Biome Interactive Pixel Isometric Block (Real MC 26.4 Textures)
     const biomeCanvas = document.getElementById("mtk-biome-canvas") as HTMLCanvasElement | null;
     const biomeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".mtk-biome-btn"));
     if (biomeCanvas && biomeBtns.length > 0) {
@@ -327,84 +327,208 @@
         taiga: { id: "minecraft:snowy_taiga", grass: "#80B497", water: "#3D57D6" },
       };
 
+      let activeBiome = BIOMES.plains;
+
+      const parseHexRgb = (hex: string): [number, number, number] => {
+        const clean = hex.replace("#", "");
+        return [
+          parseInt(clean.slice(0, 2), 16) || 255,
+          parseInt(clean.slice(2, 4), 16) || 255,
+          parseInt(clean.slice(4, 6), 16) || 255,
+        ];
+      };
+
+      const biomeTexUrls = {
+        grassTop: "/mtk-assets/textures/grass_block_top.png",
+        grassSide: "/mtk-assets/textures/grass_block_side.png",
+        grassOverlay: "/mtk-assets/textures/grass_block_side_overlay.png",
+        water: "/mtk-assets/textures/water_still.png",
+      };
+      const biomeImgs: Partial<Record<keyof typeof biomeTexUrls, HTMLImageElement>> = {};
+      const tileCache = new Map<string, HTMLCanvasElement>();
+
+      const makeTintedFrame = (
+        img: HTMLImageElement,
+        rgb: [number, number, number],
+        shade = 1,
+      ): HTMLCanvasElement => {
+        const key = `t|${img.src}|${rgb.join(",")}|${shade}`;
+        const hit = tileCache.get(key);
+        if (hit) return hit;
+        const size = img.naturalWidth || 16;
+        const off = document.createElement("canvas");
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext("2d");
+        if (octx) {
+          octx.imageSmoothingEnabled = false;
+          octx.drawImage(img, 0, 0, size, size, 0, 0, size, size);
+          const data = octx.getImageData(0, 0, size, size);
+          const d = data.data;
+          for (let i = 0; i < d.length; i += 4) {
+            d[i] = Math.round(((d[i] * rgb[0]) / 255) * shade);
+            d[i + 1] = Math.round(((d[i + 1] * rgb[1]) / 255) * shade);
+            d[i + 2] = Math.round(((d[i + 2] * rgb[2]) / 255) * shade);
+          }
+          octx.putImageData(data, 0, 0);
+        }
+        tileCache.set(key, off);
+        return off;
+      };
+
+      const makeGrassSide = (
+        sideImg: HTMLImageElement,
+        overlayImg: HTMLImageElement,
+        rgb: [number, number, number],
+        shade: number,
+      ): HTMLCanvasElement => {
+        const key = `gs|${rgb.join(",")}|${shade}`;
+        const hit = tileCache.get(key);
+        if (hit) return hit;
+        const size = sideImg.naturalWidth || 16;
+        const off = document.createElement("canvas");
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext("2d");
+        if (octx) {
+          octx.imageSmoothingEnabled = false;
+          octx.drawImage(sideImg, 0, 0, size, size, 0, 0, size, size);
+          const tintedOverlay = makeTintedFrame(overlayImg, rgb, 1);
+          octx.drawImage(tintedOverlay, 0, 0);
+          if (shade < 0.999) {
+            const data = octx.getImageData(0, 0, size, size);
+            const d = data.data;
+            for (let i = 0; i < d.length; i += 4) {
+              d[i] = Math.round(d[i] * shade);
+              d[i + 1] = Math.round(d[i + 1] * shade);
+              d[i + 2] = Math.round(d[i + 2] * shade);
+            }
+            octx.putImageData(data, 0, 0);
+          }
+        }
+        tileCache.set(key, off);
+        return off;
+      };
+
+      const drawIsoFace = (
+        c: CanvasRenderingContext2D,
+        src: CanvasImageSource,
+        size: number,
+        p0: [number, number],
+        pU: [number, number],
+        pV: [number, number],
+      ) => {
+        c.save();
+        c.imageSmoothingEnabled = false;
+        const a = (pU[0] - p0[0]) / size;
+        const b = (pU[1] - p0[1]) / size;
+        const e = (pV[0] - p0[0]) / size;
+        const f = (pV[1] - p0[1]) / size;
+        c.transform(a, b, e, f, p0[0], p0[1]);
+        c.drawImage(src, 0, 0, size, size, 0, 0, size, size);
+        c.restore();
+      };
+
       const drawBiome = (b: { id: string; grass: string; water: string }) => {
         if (!ctx) return;
+        activeBiome = b;
         ctx.clearRect(0, 0, biomeCanvas.width, biomeCanvas.height);
+
         const cx = 105;
-        const cy = 72;
-        const rx = 70;
-        const ry = 36;
-        const h = 70;
+        const cy = 68;
+        const rx = 68;
+        const ry = 34;
+        const h = 68;
 
-        // Top grass face
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - ry);
-        ctx.lineTo(cx + rx, cy);
-        ctx.lineTo(cx, cy + ry);
-        ctx.lineTo(cx - rx, cy);
-        ctx.closePath();
-        ctx.fillStyle = b.grass;
-        ctx.fill();
-        ctx.strokeStyle = "#171614";
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
+        const pTop: [number, number] = [cx, cy - ry];
+        const pRight: [number, number] = [cx + rx, cy];
+        const pBottom: [number, number] = [cx, cy + ry];
+        const pLeft: [number, number] = [cx - rx, cy];
+        const pLeftBot: [number, number] = [cx - rx, cy + h];
+        const pMidBot: [number, number] = [cx, cy + ry + h];
+        const pRightBot: [number, number] = [cx + rx, cy + h];
 
-        // Pixelated grass flecks on top diamond
-        ctx.fillStyle = "rgba(255,255,255,0.18)";
-        ctx.fillRect(cx - 18, cy - 10, 8, 5);
-        ctx.fillRect(cx + 12, cy - 4, 9, 5);
-        ctx.fillStyle = "rgba(23,22,20,0.14)";
-        ctx.fillRect(cx - 6, cy + 8, 10, 5);
+        const grassRgb = parseHexRgb(b.grass);
+        const waterRgb = parseHexRgb(b.water);
 
-        // Left dirt face + turf overhang
-        ctx.beginPath();
-        ctx.moveTo(cx - rx, cy);
-        ctx.lineTo(cx, cy + ry);
-        ctx.lineTo(cx, cy + ry + h);
-        ctx.lineTo(cx - rx, cy + h);
-        ctx.closePath();
-        ctx.fillStyle = "#7d5a3c";
-        ctx.fill();
-        ctx.stroke();
+        const ready =
+          biomeImgs.grassTop?.complete &&
+          biomeImgs.grassSide?.complete &&
+          biomeImgs.grassOverlay?.complete &&
+          biomeImgs.water?.complete &&
+          (biomeImgs.grassTop?.naturalWidth || 0) > 0;
 
-        ctx.beginPath();
-        ctx.moveTo(cx - rx, cy);
-        ctx.lineTo(cx, cy + ry);
-        ctx.lineTo(cx, cy + ry + 19);
-        ctx.lineTo(cx - rx, cy + 19);
-        ctx.closePath();
-        ctx.fillStyle = b.grass;
-        ctx.fill();
+        if (ready && biomeImgs.grassTop && biomeImgs.grassSide && biomeImgs.grassOverlay && biomeImgs.water) {
+          const topTile = makeTintedFrame(biomeImgs.grassTop, grassRgb, 1.0);
+          const leftTile = makeGrassSide(biomeImgs.grassSide, biomeImgs.grassOverlay, grassRgb, 0.84);
+          const rightTile = makeGrassSide(biomeImgs.grassSide, biomeImgs.grassOverlay, grassRgb, 0.66);
 
-        // Right shaded dirt face + turf overhang
-        ctx.beginPath();
-        ctx.moveTo(cx + rx, cy);
-        ctx.lineTo(cx, cy + ry);
-        ctx.lineTo(cx, cy + ry + h);
-        ctx.lineTo(cx + rx, cy + h);
-        ctx.closePath();
-        ctx.fillStyle = "#5f432c";
-        ctx.fill();
-        ctx.stroke();
+          drawIsoFace(ctx, topTile, 16, pTop, pRight, pLeft);
+          drawIsoFace(ctx, leftTile, 16, pLeft, pBottom, pLeftBot);
+          drawIsoFace(ctx, rightTile, 16, pBottom, pRight, pMidBot);
 
-        ctx.beginPath();
-        ctx.moveTo(cx + rx, cy);
-        ctx.lineTo(cx, cy + ry);
-        ctx.lineTo(cx, cy + ry + 19);
-        ctx.lineTo(cx + rx, cy + 19);
-        ctx.closePath();
-        ctx.fillStyle = b.grass;
-        ctx.globalAlpha = 0.84;
-        ctx.fill();
-        ctx.globalAlpha = 1;
+          // Crisp Minecraft silhouette + interior seam hairlines
+          ctx.strokeStyle = "rgba(23, 22, 20, 0.72)";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(pTop[0], pTop[1]);
+          ctx.lineTo(pRight[0], pRight[1]);
+          ctx.lineTo(pRightBot[0], pRightBot[1]);
+          ctx.lineTo(pMidBot[0], pMidBot[1]);
+          ctx.lineTo(pLeftBot[0], pLeftBot[1]);
+          ctx.lineTo(pLeft[0], pLeft[1]);
+          ctx.closePath();
+          ctx.stroke();
 
-        // Water chroma bar beneath specimen
-        ctx.fillStyle = b.water;
-        ctx.fillRect(cx - 32, 188, 64, 10);
-        ctx.strokeStyle = "#171614";
-        ctx.lineWidth = 1.2;
-        ctx.strokeRect(cx - 32, 188, 64, 10);
+          ctx.strokeStyle = "rgba(23, 22, 20, 0.25)";
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(pLeft[0], pLeft[1]);
+          ctx.lineTo(pBottom[0], pBottom[1]);
+          ctx.lineTo(pRight[0], pRight[1]);
+          ctx.moveTo(pBottom[0], pBottom[1]);
+          ctx.lineTo(pMidBot[0], pMidBot[1]);
+          ctx.stroke();
+
+          // Real MC water_still.png (frame 0) biome-tinted specimen bar
+          const waterTile = makeTintedFrame(biomeImgs.water, waterRgb, 1.0);
+          const wx = cx - 48;
+          const wy = 186;
+          const ww = 96;
+          const wh = 16;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(wx, wy, ww, wh);
+          ctx.clip();
+          ctx.imageSmoothingEnabled = false;
+          for (let tx = wx; tx < wx + ww; tx += 32) {
+            ctx.drawImage(waterTile, 0, 0, 16, 16, tx, wy, 32, 32);
+          }
+          ctx.restore();
+          ctx.strokeStyle = "#171614";
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(wx, wy, ww, wh);
+        } else {
+          // Fallback while textures finish loading
+          ctx.fillStyle = b.grass;
+          ctx.beginPath();
+          ctx.moveTo(pTop[0], pTop[1]);
+          ctx.lineTo(pRight[0], pRight[1]);
+          ctx.lineTo(pBottom[0], pBottom[1]);
+          ctx.lineTo(pLeft[0], pLeft[1]);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = b.water;
+          ctx.fillRect(cx - 48, 186, 96, 16);
+        }
       };
+
+      (Object.keys(biomeTexUrls) as Array<keyof typeof biomeTexUrls>).forEach((k) => {
+        const img = new Image();
+        img.onload = () => drawBiome(activeBiome);
+        img.src = biomeTexUrls[k];
+        biomeImgs[k] = img;
+      });
 
       const idEl = document.getElementById("mtk-biome-id");
       const gHex = document.getElementById("mtk-biome-grass-hex");
