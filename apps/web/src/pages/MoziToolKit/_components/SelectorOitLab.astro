@@ -328,6 +328,38 @@
       selCtx.stroke();
     };
 
+    const tintedCache = new Map<string, HTMLCanvasElement>();
+
+    const getTintedTile = (
+      img: HTMLImageElement,
+      tint: [number, number, number],
+    ): HTMLCanvasElement => {
+      const key = `${img.src}|${tint.join(",")}`;
+      const cached = tintedCache.get(key);
+      if (cached) return cached;
+
+      const size = img.naturalWidth || 16;
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext("2d");
+      if (octx) {
+        octx.imageSmoothingEnabled = false;
+        // Slice frame 0 for vertical animated strips (e.g. 16x512 water_still.png)
+        octx.drawImage(img, 0, 0, size, size, 0, 0, size, size);
+        const imgData = octx.getImageData(0, 0, size, size);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = Math.round((d[i] * tint[0]) / 255);
+          d[i + 1] = Math.round((d[i + 1] * tint[1]) / 255);
+          d[i + 2] = Math.round((d[i + 2] * tint[2]) / 255);
+        }
+        octx.putImageData(imgData, 0, 0);
+      }
+      tintedCache.set(key, off);
+      return off;
+    };
+
     const tileFill = (
       ctx: CanvasRenderingContext2D,
       img: HTMLImageElement | undefined,
@@ -337,8 +369,11 @@
       h: number,
       tileSize: number,
       alpha = 1,
+      tint?: [number, number, number],
     ) => {
       if (!img || !img.complete || img.naturalWidth === 0) return;
+      const srcSize = img.naturalWidth;
+      const source: CanvasImageSource = tint ? getTintedTile(img, tint) : img;
       ctx.save();
       ctx.beginPath();
       ctx.rect(x, y, w, h);
@@ -347,7 +382,7 @@
       ctx.globalAlpha = alpha;
       for (let ty = y; ty < y + h; ty += tileSize) {
         for (let tx = x; tx < x + w; tx += tileSize) {
-          ctx.drawImage(img, tx, ty, tileSize, tileSize);
+          ctx.drawImage(source, 0, 0, srcSize, srcSize, tx, ty, tileSize, tileSize);
         }
       }
       ctx.restore();
@@ -366,10 +401,10 @@
 
       if (oitEnabled) {
         // Exact 4-Pass Depth Peeling Front-to-Back composition:
-        // Pass 3: Deep water volume
+        // Pass 3: Deep water volume (vanilla MC plains water biome tint #3F76E4)
         oitCtx.fillStyle = "rgba(32, 102, 198, 0.45)";
         oitCtx.fillRect(36, 98, 388, 90);
-        tileFill(oitCtx, imgs.water, 36, 98, 388, 90, 32, 0.7);
+        tileFill(oitCtx, imgs.water, 36, 98, 388, 90, 32, 0.78, [0x3f, 0x76, 0xe4]);
 
         // Pass 2: Submerged Stained Glass Columns (Amber + Cobalt)
         tileFill(oitCtx, imgs.amberGlass, 132, 58, 64, 128, 32, 0.9);
@@ -400,7 +435,7 @@
         // Unsorted water overwrites ice surface
         oitCtx.fillStyle = "rgba(38, 116, 214, 0.84)";
         oitCtx.fillRect(72, 80, 316, 108);
-        tileFill(oitCtx, imgs.water, 72, 80, 316, 108, 32, 0.75);
+        tileFill(oitCtx, imgs.water, 72, 80, 316, 108, 32, 0.82, [0x3f, 0x76, 0xe4]);
         // Cutout depth-write punch-through holes in stained glass
         oitCtx.fillStyle = "#090a0e";
         oitCtx.fillRect(142, 70, 44, 96);

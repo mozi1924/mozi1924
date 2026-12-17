@@ -1,5 +1,30 @@
-import type { TextureBank } from './textures';
+import type { PixelTexture, TextureBank } from './textures';
 import { lerp, smoothstep } from './isoDraw';
+
+let tintedGrassTopCache: HTMLCanvasElement | null = null;
+
+function getTintedGrassTop(tex: PixelTexture): HTMLCanvasElement | HTMLImageElement {
+  if (tintedGrassTopCache) return tintedGrassTopCache;
+  if (typeof document === 'undefined') return tex.image;
+  const off = document.createElement('canvas');
+  off.width = tex.width;
+  off.height = tex.height;
+  const octx = off.getContext('2d');
+  if (!octx) return tex.image;
+  const imgData = octx.createImageData(tex.width, tex.height);
+  const dst = imgData.data;
+  const src = tex.pixels;
+  // Vanilla Minecraft plains grass tint (#79C05A)
+  for (let i = 0; i < src.length; i += 4) {
+    dst[i] = Math.round((src[i] * 0x79) / 255);
+    dst[i + 1] = Math.round((src[i + 1] * 0xc0) / 255);
+    dst[i + 2] = Math.round((src[i + 2] * 0x5a) / 255);
+    dst[i + 3] = src[i + 3];
+  }
+  octx.putImageData(imgData, 0, 0);
+  tintedGrassTopCache = off;
+  return off;
+}
 
 /**
  * Renders Act 5: mtk-selector — Standalone Native 3D Minecraft Save Selector.
@@ -329,7 +354,8 @@ export function renderAct5MtkSelector(
     keys.forEach((k, idx) => {
       const tex = textures[k];
       if (tex?.loaded) {
-        ctx.drawImage(tex.image, sx + 10 + idx * 33, sy + 7, 24, 24);
+        const src = k === 'grass_block_top' ? getTintedGrassTop(tex) : tex.image;
+        ctx.drawImage(src, 0, 0, tex.width, tex.width, sx + 10 + idx * 33, sy + 7, 24, 24);
       }
     });
     ctx.restore();
