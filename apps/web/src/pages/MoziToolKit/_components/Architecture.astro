@@ -1,71 +1,210 @@
-<section class="py-20 px-6 bg-[#111]">
-  <div class="max-w-6xl mx-auto space-y-12">
-    <div class="text-center space-y-3">
-      <p class="text-xs font-mono uppercase tracking-[0.2em] text-[#3f89fc]">
-        Three-Pillar Architecture
-      </p>
-      <h2 class="text-3xl sm:text-4xl font-bold text-white">
-        三位一体协同生态体系
-      </h2>
-      <p class="text-sm sm:text-base text-gray-400 max-w-2xl mx-auto">
-        将计算密集型解析、遮挡剔除与图集装箱完全下沉至 Rust 内核，让 Blender 与浏览器都能获得同源一致的体素管线。
+---
+// Chapter V: Arknights: Endfield-Inspired Three-Pillar Infrastructure Topology (Matte Obsidian)
+// Replaces 3 dense SaaS cards with an interactive schematic + single quiet telemetry drawer
+---
+
+<section
+  id="architecture"
+  class="mtk-obsidian-surface border-b border-[#eceae4]/12 py-20 sm:py-28 lg:py-32 scroll-mt-20"
+>
+  <div class="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+    <!-- Section Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#eceae4]/12">
+      <div class="space-y-2.5">
+        <div class="flex items-center gap-3 mtk-font-mono text-[11px] uppercase tracking-[0.2em] text-[#3f89fc]">
+          <span class="inline-block w-7 h-1.5 mtk-hazard-micro" aria-hidden="true"></span>
+          <span>SEC-05 // THREE-PILLAR INFRASTRUCTURE TOPOLOGY</span>
+        </div>
+        <h2 class="mtk-font-serif text-3xl sm:text-5xl text-[#f2ece1] font-normal">
+          三位一体协同生态架构
+        </h2>
+      </div>
+      <p class="mtk-font-mono text-[11px] tracking-[0.12em] text-[#eceae4]/48">
+        点击任意节点查看协议栈与最新特性 · 保持视口整洁
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <article
-        class="mtk-scroll-reveal rounded-2xl border border-[#ea7601]/30 bg-[#151722] p-6 space-y-4"
-      >
-        <div class="flex items-center justify-between">
-          <span class="px-2.5 py-1 rounded-md bg-[#ea7601]/15 text-[#ffb347] text-xs font-mono">
-            MOD · JAVA
-          </span>
-          <span class="text-xs text-gray-500 font-mono">Fabric / Forge / NeoForge</span>
-        </div>
-        <h3 class="text-xl font-bold text-white">Yefira 伴生模组</h3>
-        <p class="text-sm text-gray-400 leading-relaxed">
-          服务端权威体素扫描与实时选区协同，通过全双工 WebSocket 二进制流推送增量体素，支持 xxHash64 校验自愈与幽灵漫游模式。
-        </p>
-        <div class="pt-2 text-xs text-gray-500 font-mono">
-          → Minecraft Live Sync RFC v3.1
-        </div>
-      </article>
+    <!-- Signal Flow Schematic Header (Desktop SVG Bus Line) -->
+    <div class="hidden md:grid grid-cols-3 items-center mtk-font-mono text-[10px] tracking-[0.16em] text-[#eceae4]/45 px-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 bg-[#00e5b8]"></span>
+        <span>UPSTREAM GAME WORLD</span>
+        <span class="flex-1 h-[1px] bg-gradient-to-r from-[#00e5b8]/60 to-[#3f89fc]/60 ml-2"></span>
+      </div>
+      <div class="flex items-center justify-center gap-2">
+        <span class="flex-1 h-[1px] bg-[#3f89fc]/60"></span>
+        <span class="px-2 py-0.5 border border-[#3f89fc]/50 text-[#9bc4ff]">RFC v3.1 / JSONL IPC</span>
+        <span class="flex-1 h-[1px] bg-gradient-to-r from-[#3f89fc]/60 to-[#ea7601]/60"></span>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <span class="flex-1 h-[1px] bg-[#ea7601]/50 mr-2"></span>
+        <span>DOWNSTREAM DCC &amp; WEB</span>
+        <span class="w-2 h-2 bg-[#ea7601]"></span>
+      </div>
+    </div>
 
-      <article
-        class="mtk-scroll-reveal rounded-2xl border border-[#3f89fc]/40 bg-[#151a2a] p-6 space-y-4 shadow-lg shadow-[#3f89fc]/10"
+    <!-- Three-Node Industrial Switchboard (Zero Rounded SaaS Cards) -->
+    <div
+      id="mtk-topo-grid"
+      class="mtk-scroll-reveal grid grid-cols-1 md:grid-cols-3 border border-[#eceae4]/16 divide-y md:divide-y-0 md:divide-x divide-[#eceae4]/16"
+    >
+      <button
+        type="button"
+        data-node="yefira"
+        aria-pressed="false"
+        class="mtk-topo-node text-left p-6 sm:p-8 bg-[#12141b] hover:bg-[#171a23] transition-colors cursor-pointer space-y-3"
       >
-        <div class="flex items-center justify-between">
-          <span class="px-2.5 py-1 rounded-md bg-[#3f89fc]/20 text-[#7cb2ff] text-xs font-mono">
-            CORE · RUST
-          </span>
-          <span class="text-xs text-gray-500 font-mono">PyO3 / ABI3 / WASM</span>
+        <div class="flex items-center justify-between mtk-font-mono text-[10px] tracking-[0.16em]">
+          <span class="text-[#00e5b8]">NODE-01 // MOD · JAVA</span>
+          <span class="text-[#eceae4]/40">1.20 – 26.2+</span>
         </div>
-        <h3 class="text-xl font-bold text-white">libmozitoolkit 内核</h3>
-        <p class="text-sm text-gray-400 leading-relaxed">
-          无头体素计算底座：负责 `.mca` 直读、1.21+ 模型烘焙、6 向遮挡剔除、2D 图集装箱、66 种 Biome 色彩与下方浏览器 WASM 预览。
-        </p>
-        <div class="pt-2 text-xs text-[#7cb2ff] font-mono">
-          → Zero External Python Deps
+        <h3 class="mtk-font-serif text-2xl sm:text-3xl text-[#f2ece1] font-normal">
+          Yefira 伴生模组
+        </h3>
+        <div class="mtk-font-mono text-[11px] text-[#eceae4]/50">
+          Fabric / Forge / NeoForge · Iris Guard
         </div>
-      </article>
+      </button>
 
-      <article
-        class="mtk-scroll-reveal rounded-2xl border border-white/10 bg-[#151722] p-6 space-y-4"
+      <button
+        type="button"
+        data-node="core"
+        aria-pressed="true"
+        class="mtk-topo-node text-left p-6 sm:p-8 bg-[#181d2b] border-b-2 border-[#3f89fc] transition-colors cursor-pointer space-y-3"
       >
-        <div class="flex items-center justify-between">
-          <span class="px-2.5 py-1 rounded-md bg-white/10 text-gray-200 text-xs font-mono">
-            DCC · BLENDER 5.0+
-          </span>
-          <span class="text-xs text-gray-500 font-mono">Python + DNA</span>
+        <div class="flex items-center justify-between mtk-font-mono text-[10px] tracking-[0.16em]">
+          <span class="text-[#3f89fc]">NODE-02 // CORE · RUST</span>
+          <span class="text-[#eceae4]/55">API v13 · ABI3 · WASM</span>
         </div>
-        <h3 class="text-xl font-bold text-white">MoziToolKit 扩展</h3>
-        <p class="text-sm text-gray-400 leading-relaxed">
-          Blender 宿主 UI 与场景装配层：通过 Buffer Protocol 与 Blender DNA 裸指针零拷贝直写几何，自动构建 Eevee Next / Cycles 规范 PBR 节点树。
+        <h3 class="mtk-font-serif text-2xl sm:text-3xl text-[#f2ece1] font-normal">
+          libmozitoolkit 内核
+        </h3>
+        <div class="mtk-font-mono text-[11px] text-[#9bc4ff]">
+          wgpu 3D Selector · 4-Pass OIT · Rayon
+        </div>
+      </button>
+
+      <button
+        type="button"
+        data-node="blender"
+        aria-pressed="false"
+        class="mtk-topo-node text-left p-6 sm:p-8 bg-[#12141b] hover:bg-[#171a23] transition-colors cursor-pointer space-y-3"
+      >
+        <div class="flex items-center justify-between mtk-font-mono text-[10px] tracking-[0.16em]">
+          <span class="text-[#ea7601]">NODE-03 // DCC · BLENDER</span>
+          <span class="text-[#eceae4]/40">4.2 – 5.0+ LTS</span>
+        </div>
+        <h3 class="mtk-font-serif text-2xl sm:text-3xl text-[#f2ece1] font-normal">
+          MoziToolKit 扩展
+        </h3>
+        <div class="mtk-font-mono text-[11px] text-[#eceae4]/50">
+          Zero-Copy DNA · R2 Beta · Lifecycle FSM
+        </div>
+      </button>
+    </div>
+
+    <!-- Single Quiet Telemetry Detail Drawer -->
+    <div
+      class="mtk-fiducial border border-[#eceae4]/16 bg-[#101218] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center"
+    >
+      <div class="lg:col-span-7 space-y-3">
+        <div
+          id="mtk-topo-tag"
+          class="mtk-font-mono text-[11px] tracking-[0.18em] text-[#3f89fc] uppercase"
+        >
+          CORE · RUST // ACTIVE TELEMETRY
+        </div>
+        <p id="mtk-topo-desc" class="mtk-prose text-sm sm:text-[15px] text-[#eceae4]/75 leading-[1.85]">
+          宿主无关的高性能体素底座：统筹 Minecraft 26.3/26.4 紧凑区块并行直读、网格期共面消重（红石无损烘焙）、6 向遮挡剔除、独立 wgpu 原生 3D 存档选区器以及下方浏览器 WebAssembly 引擎。
         </p>
-        <div class="pt-2 text-xs text-gray-500 font-mono">
-          → Buffer Protocol & GN Point Cloud
-        </div>
-      </article>
+      </div>
+
+      <ul
+        id="mtk-topo-specs"
+        class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-[#eceae4]/12 pt-5 lg:pt-0 lg:pl-8 space-y-2.5 mtk-font-mono text-xs text-[#eceae4]/75"
+      >
+        <li>→ ZERO EXTERNAL PYTHON DEPS</li>
+        <li>→ 4-LAYER FRONT-TO-BACK DEPTH PEELING OIT</li>
+        <li>→ CONFIGURABLE LRU CACHE BUDGET</li>
+      </ul>
     </div>
   </div>
 </section>
+
+<script>
+  const setupTopologyDrawer = () => {
+    const nodes = Array.from(document.querySelectorAll<HTMLButtonElement>(".mtk-topo-node"));
+    const tagEl = document.getElementById("mtk-topo-tag");
+    const descEl = document.getElementById("mtk-topo-desc");
+    const specsEl = document.getElementById("mtk-topo-specs");
+    if (nodes.length === 0 || !tagEl || !descEl || !specsEl) return;
+
+    const ac = new AbortController();
+
+    const DATA: Record<
+      string,
+      { tag: string; color: string; border: string; desc: string; specs: string[] }
+    > = {
+      yefira: {
+        tag: "MOD · JAVA // FABRIC · FORGE · NEOFORGE",
+        color: "#00e5b8",
+        border: "border-[#00e5b8]",
+        desc: "服务端权威体素扫描与幽灵选区实时协同，通过全双工 WebSocket / ipc:// 推送 66Hz 增量体素；最新统一 RenderType 契约，内置 Iris / OptiFine 阴影渲染保护与静态实体同步。",
+        specs: [
+          "→ MINECRAFT LIVE SYNC RFC v3.1",
+          "→ XXHASH64 0MS LOSSLESS RECONNECT",
+          "→ 10-TARGET RUNTIME E2E VERIFIED",
+        ],
+      },
+      core: {
+        tag: "CORE · RUST // ACTIVE TELEMETRY",
+        color: "#3f89fc",
+        border: "border-[#3f89fc]",
+        desc: "宿主无关的高性能体素底座：统筹 Minecraft 26.3/26.4 紧凑区块并行直读、网格期共面消重（红石无损烘焙）、6 向遮挡剔除、独立 wgpu 原生 3D 存档选区器以及下方浏览器 WebAssembly 引擎。",
+        specs: [
+          "→ ZERO EXTERNAL PYTHON DEPS",
+          "→ 4-LAYER FRONT-TO-BACK DEPTH PEELING OIT",
+          "→ CONFIGURABLE LRU CACHE BUDGET",
+        ],
+      },
+      blender: {
+        tag: "DCC · BLENDER 4.2 – 5.0+ LTS // PYTHON + DNA",
+        color: "#ea7601",
+        border: "border-[#ea7601]",
+        desc: "Blender 宿主 UI 与规范场景装配层：通过 Buffer Protocol 与 Blender DNA 裸指针零拷贝直写几何，内置原生引擎生命周期状态机、重启安全注册与零遥测本地诊断。",
+        specs: [
+          "→ BUFFER PROTOCOL ZERO-COPY DNA",
+          "→ NATIVE LIFECYCLE STATE MACHINE",
+          "→ R2 BETA CHANNEL & ZERO TELEMETRY",
+        ],
+      },
+    };
+
+    nodes.forEach((btn) => {
+      btn.addEventListener(
+        "click",
+        () => {
+          const key = btn.dataset.node || "core";
+          const item = DATA[key] || DATA.core;
+          tagEl.textContent = item.tag;
+          tagEl.style.color = item.color;
+          descEl.textContent = item.desc;
+          specsEl.innerHTML = item.specs.map((s) => `<li>${s}</li>`).join("");
+
+          nodes.forEach((el) => {
+            const active = el === btn;
+            el.setAttribute("aria-pressed", active ? "true" : "false");
+            el.className = active
+              ? `mtk-topo-node text-left p-6 sm:p-8 bg-[#181d2b] border-b-2 ${item.border} transition-colors cursor-pointer space-y-3`
+              : "mtk-topo-node text-left p-6 sm:p-8 bg-[#12141b] hover:bg-[#171a23] transition-colors cursor-pointer space-y-3";
+          });
+        },
+        { signal: ac.signal },
+      );
+    });
+
+    document.addEventListener("astro:before-swap", () => ac.abort(), { once: true });
+  };
+
+  document.addEventListener("astro:page-load", setupTopologyDrawer);
+</script>

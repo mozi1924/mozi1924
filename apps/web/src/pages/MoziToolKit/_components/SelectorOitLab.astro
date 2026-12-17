@@ -1,0 +1,720 @@
+---
+// Chapter III: Warm Paper Editorial Frame housing two Dark Industrial Optical Instruments
+// Showcases Dec 2026 milestones: mtk-selector (Y-Clip + 3-Tier Multi-LOD) & 4-Layer Front-to-Back Depth Peeling OIT
+---
+
+<section
+  id="selector-oit-lab"
+  class="mtk-paper-surface border-b border-[#171614]/15 py-20 sm:py-28 lg:py-32 scroll-mt-16"
+>
+  <div class="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 space-y-14">
+    <!-- Section Header -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-8 border-b border-[#171614]/15">
+      <div class="lg:col-span-7 space-y-3">
+        <div class="flex flex-wrap items-center gap-3 mtk-font-mono text-[11px] tracking-[0.2em] uppercase">
+          <span class="text-[#d9680b] font-semibold">SEC-03 // OPTICAL &amp; VOLUMETRIC LAB</span>
+          <span class="text-[#171614]/30">·</span>
+          <span class="text-[#5c574f]">WGPU + WEBGL2 DUAL PARITY</span>
+        </div>
+        <h2 class="mtk-font-serif text-3xl sm:text-5xl text-[#171614] font-normal leading-[1.15]">
+          独立 3D 存档剖切，<br />与四层深度剥离光学。
+        </h2>
+      </div>
+      <div class="lg:col-span-5 lg:pl-6">
+        <p class="mtk-prose text-sm sm:text-base leading-[1.85] text-[#3d3933]">
+          无需启动游戏，在独立 <code class="mtk-font-mono text-[#171614] bg-[#171614]/[0.07] px-1.5 py-0.5 text-xs">wgpu</code> 侧车窗口中实时剖开基岩洞穴；同时在选区器与浏览器预览双端引入 4-Pass Depth Peeling OIT，彻底消除冰层叠水与染色玻璃的半透明穿帮。
+        </p>
+      </div>
+    </div>
+
+    <!-- Dual Embedded Obsidian Industrial Instruments on Archival Paper -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Instrument A: mtk-selector Interactive Y-Clip & Multi-LOD Simulator -->
+      <div class="mtk-scroll-reveal lg:col-span-7 bg-[#0d0e12] text-[#eceae4] border border-[#171614]/30 p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-[8px_8px_0_rgba(23,22,20,0.12)]">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#eceae4]/12">
+          <div class="flex items-center gap-2.5 mtk-font-mono text-xs">
+            <span class="px-2 py-0.5 bg-[#d9680b] text-[#0d0e12] font-bold tracking-[0.08em]">
+              MTK-SELECTOR
+            </span>
+            <span class="text-[#eceae4]/55">Y-CLIP // MULTI-LOD</span>
+          </div>
+          <div id="mtk-lab-lod-btns" class="flex items-center gap-1 mtk-font-mono text-[11px]">
+            <button
+              type="button"
+              data-lod="0"
+              class="mtk-lab-lod-btn px-2.5 py-1 border border-[#00e5b8] bg-[#00e5b8]/15 text-[#00e5b8] cursor-pointer transition-colors"
+            >
+              NEAR 1:1
+            </button>
+            <button
+              type="button"
+              data-lod="1"
+              class="mtk-lab-lod-btn px-2.5 py-1 border border-[#eceae4]/15 text-[#eceae4]/55 hover:text-white cursor-pointer transition-colors"
+            >
+              LOD-1
+            </button>
+            <button
+              type="button"
+              data-lod="2"
+              class="mtk-lab-lod-btn px-2.5 py-1 border border-[#eceae4]/15 text-[#eceae4]/55 hover:text-white cursor-pointer transition-colors"
+            >
+              LOD-2 · 64C
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Y-Clip Canvas -->
+        <div class="relative border border-[#eceae4]/12 bg-[#090a0e] overflow-hidden">
+          <canvas
+            id="mtk-lab-selector-canvas"
+            width="640"
+            height="330"
+            class="w-full h-[250px] sm:h-[300px] block mtk-pixelated"
+            aria-label="mtk-selector 交互式 Y-Clip 地质剖面与多级 LOD 模拟器"
+          ></canvas>
+          <div class="pointer-events-none absolute top-3 left-3 mtk-font-mono text-[10px] leading-relaxed bg-[#0d0e12]/88 border border-[#eceae4]/16 px-2.5 py-1.5 text-[#eceae4]/75">
+            <div>
+              Y-CLIP CEILING:
+              <span id="mtk-lab-yclip-val" class="text-[#ea7601] font-bold">Y = 64 (SURFACE)</span>
+            </div>
+            <div>
+              STREAM TIER:
+              <span id="mtk-lab-lod-val" class="text-[#00e5b8]">NEAR FULL-MODEL + ATLAS</span>
+            </div>
+            <div>CAP SEAL: <span class="text-[#f2ece1]">SINGLE-SLICE ZERO-REMESH</span></div>
+          </div>
+        </div>
+
+        <!-- Y-Clip Slider Control -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 pt-1">
+          <label
+            for="mtk-lab-yclip-slider"
+            class="mtk-font-mono text-[11px] tracking-[0.12em] text-[#eceae4]/75 shrink-0"
+          >
+            拖动 Y-CLIP 剖面高度：
+          </label>
+          <input
+            id="mtk-lab-yclip-slider"
+            type="range"
+            min="18"
+            max="64"
+            value="64"
+            class="mtk-tech-slider flex-1"
+          />
+          <span class="mtk-font-mono text-[10px] text-[#eceae4]/45 shrink-0">
+            GPU 侧零重建封盖
+          </span>
+        </div>
+      </div>
+
+      <!-- Instrument B: 4-Layer Front-to-Back Depth Peeling OIT Inspector -->
+      <div class="mtk-scroll-reveal lg:col-span-5 bg-[#0d0e12] text-[#eceae4] border border-[#171614]/30 p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-[8px_8px_0_rgba(23,22,20,0.12)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#eceae4]/12">
+          <span class="mtk-font-mono text-xs tracking-[0.1em] text-[#eceae4]/80">
+            OIT OPTICAL LAYER TEST
+          </span>
+          <button
+            id="mtk-lab-oit-toggle"
+            type="button"
+            class="mtk-font-mono text-[11px] px-3 py-1 border border-[#00e5b8] bg-[#00e5b8]/15 text-[#00e5b8] hover:bg-[#00e5b8]/25 transition-colors cursor-pointer"
+          >
+            当前: 4-PASS DEPTH PEELING
+          </button>
+        </div>
+
+        <!-- OIT Optical Comparison Canvas -->
+        <div class="relative border border-[#eceae4]/12 bg-[#090a0e] overflow-hidden">
+          <canvas
+            id="mtk-lab-oit-canvas"
+            width="460"
+            height="250"
+            class="w-full h-[220px] sm:h-[245px] block mtk-pixelated"
+            aria-label="4-Layer Depth Peeling OIT 冰水与染色玻璃透明层级对比"
+          ></canvas>
+          <div
+            id="mtk-lab-oit-badge"
+            class="pointer-events-none absolute bottom-3 left-3 mtk-font-mono text-[10px] px-2.5 py-1 bg-[#0d0e12]/90 border border-[#00e5b8]/55 text-[#00e5b8]"
+          >
+            EXACT ORDER: ICE → GLASS → WATER → BEDROCK
+          </div>
+        </div>
+
+        <!-- Crisp 3-Row Hairline Engineering Spec -->
+        <div class="divide-y divide-[#eceae4]/10 mtk-font-mono text-[11px]">
+          <div class="py-2 flex items-center justify-between gap-2">
+            <span class="text-[#eceae4]/45">WEBGL2 / WGPU</span>
+            <span class="text-[#f2ece1]">DEPTH32F + HDR HALF-FLOAT</span>
+          </div>
+          <div class="py-2 flex items-center justify-between gap-2">
+            <span class="text-[#eceae4]/45">SPRITE ALPHA MODE</span>
+            <span class="text-[#f2ece1]">OPAQUE / CUTOUT / TRANSLUCENT</span>
+          </div>
+          <div class="py-2 flex items-center justify-between gap-2">
+            <span class="text-[#eceae4]/45">26.4 COVERAGE</span>
+            <span class="text-[#ea7601]">BRITTLE_ICE · PORTAL · GLASS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const setupSelectorOitLab = () => {
+    const selCanvas = document.getElementById("mtk-lab-selector-canvas") as HTMLCanvasElement | null;
+    const oitCanvas = document.getElementById("mtk-lab-oit-canvas") as HTMLCanvasElement | null;
+    const slider = document.getElementById("mtk-lab-yclip-slider") as HTMLInputElement | null;
+    const yclipVal = document.getElementById("mtk-lab-yclip-val");
+    const lodVal = document.getElementById("mtk-lab-lod-val");
+    const lodBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".mtk-lab-lod-btn"));
+    const oitBtn = document.getElementById("mtk-lab-oit-toggle") as HTMLButtonElement | null;
+    const oitBadge = document.getElementById("mtk-lab-oit-badge");
+
+    if (!selCanvas || !oitCanvas || !slider || !oitBtn) return;
+
+    const selCtx = selCanvas.getContext("2d");
+    const oitCtx = oitCanvas.getContext("2d");
+    if (!selCtx || !oitCtx) return;
+
+    const ac = new AbortController();
+    let lod = 0;
+    let yClip = Number(slider.value) || 64;
+    let oitEnabled = true;
+
+    const LOD_LABELS = [
+      "NEAR FULL-MODEL + ATLAS",
+      "LOD-1 · 1×1×1 GREEDY CUBE",
+      "LOD-2 · 2×2×2 AVG-COLOR (64 CHUNKS)",
+    ];
+
+    // Preload real 16x16 Minecraft 26.4 textures for Selector terrain & OIT demonstration
+    const texUrls = {
+      stone: "/mtk-assets/textures/stone_bricks.png",
+      ice: "/mtk-assets/textures/ice.png",
+      water: "/mtk-assets/textures/water_still.png",
+      amberGlass: "/mtk-assets/textures/orange_stained_glass.png",
+      blueGlass: "/mtk-assets/textures/blue_stained_glass.png",
+      grassTop: "/mtk-assets/textures/grass_block_top.png",
+      grassSide: "/mtk-assets/textures/grass_block_side.png",
+      grassOverlay: "/mtk-assets/textures/grass_block_side_overlay.png",
+      dirt: "/mtk-assets/textures/dirt.png",
+      stoneRaw: "/mtk-assets/textures/stone.png",
+      deepslate: "/mtk-assets/textures/deepslate.png",
+      deepslateTop: "/mtk-assets/textures/deepslate_top.png",
+      deepslateDiamond: "/mtk-assets/textures/deepslate_diamond_ore.png",
+      bedrock: "/mtk-assets/textures/bedrock.png",
+    };
+    const imgs: Partial<Record<keyof typeof texUrls, HTMLImageElement>> = {};
+    let loadedCount = 0;
+    const totalTex = Object.keys(texUrls).length;
+    const tileCache = new Map<string, HTMLCanvasElement>();
+
+    const GRASS_TINT: [number, number, number] = [0x79, 0xc0, 0x5a];
+    const WATER_TINT: [number, number, number] = [0x3f, 0x76, 0xe4];
+
+    const getProcessedTile = (
+      img: HTMLImageElement,
+      tint?: [number, number, number],
+      shade = 1,
+    ): HTMLCanvasElement => {
+      const key = `p|${img.src}|${tint ? tint.join(",") : "none"}|${shade}`;
+      const cached = tileCache.get(key);
+      if (cached) return cached;
+
+      const size = img.naturalWidth || 16;
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext("2d");
+      if (octx) {
+        octx.imageSmoothingEnabled = false;
+        // Slice frame 0 for vertical animated strips (e.g. 16x512 water_still.png)
+        octx.drawImage(img, 0, 0, size, size, 0, 0, size, size);
+        if (tint || shade < 0.999) {
+          const imgData = octx.getImageData(0, 0, size, size);
+          const d = imgData.data;
+          const tr = tint ? tint[0] / 255 : 1;
+          const tg = tint ? tint[1] / 255 : 1;
+          const tb = tint ? tint[2] / 255 : 1;
+          for (let i = 0; i < d.length; i += 4) {
+            d[i] = Math.round(d[i] * tr * shade);
+            d[i + 1] = Math.round(d[i + 1] * tg * shade);
+            d[i + 2] = Math.round(d[i + 2] * tb * shade);
+          }
+          octx.putImageData(imgData, 0, 0);
+        }
+      }
+      tileCache.set(key, off);
+      return off;
+    };
+
+    const getGrassSideTile = (shade: number): HTMLCanvasElement | undefined => {
+      const side = imgs.grassSide;
+      const ov = imgs.grassOverlay;
+      if (!side?.complete || !ov?.complete || side.naturalWidth === 0) return undefined;
+      const key = `gs|${shade}`;
+      const cached = tileCache.get(key);
+      if (cached) return cached;
+
+      const size = side.naturalWidth || 16;
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext("2d");
+      if (octx) {
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(side, 0, 0, size, size, 0, 0, size, size);
+        octx.drawImage(getProcessedTile(ov, GRASS_TINT, 1), 0, 0);
+        if (shade < 0.999) {
+          const imgData = octx.getImageData(0, 0, size, size);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            d[i] = Math.round(d[i] * shade);
+            d[i + 1] = Math.round(d[i + 1] * shade);
+            d[i + 2] = Math.round(d[i + 2] * shade);
+          }
+          octx.putImageData(imgData, 0, 0);
+        }
+      }
+      tileCache.set(key, off);
+      return off;
+    };
+
+    const drawIsoFace = (
+      ctx: CanvasRenderingContext2D,
+      src: CanvasImageSource,
+      p0: [number, number],
+      pU: [number, number],
+      pV: [number, number],
+    ) => {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      const size = 16;
+      const a = (pU[0] - p0[0]) / size;
+      const b = (pU[1] - p0[1]) / size;
+      const e = (pV[0] - p0[0]) / size;
+      const f = (pV[1] - p0[1]) / size;
+      ctx.transform(a, b, e, f, p0[0], p0[1]);
+      ctx.drawImage(src, 0, 0, size, size, 0, 0, size, size);
+      ctx.restore();
+    };
+
+    const drawSelector = () => {
+      const w = selCanvas.width;
+      const h = selCanvas.height;
+      selCtx.fillStyle = "#090a0e";
+      selCtx.fillRect(0, 0, w, h);
+
+      // Architectural survey grid
+      selCtx.strokeStyle = "rgba(236, 234, 228, 0.045)";
+      selCtx.lineWidth = 1;
+      for (let x = 32; x < w; x += 32) {
+        selCtx.beginPath();
+        selCtx.moveTo(x, 0);
+        selCtx.lineTo(x, h);
+        selCtx.stroke();
+      }
+      for (let y = 32; y < h; y += 32) {
+        selCtx.beginPath();
+        selCtx.moveTo(0, y);
+        selCtx.lineTo(w, y);
+        selCtx.stroke();
+      }
+
+      const gridN = lod === 0 ? 8 : lod === 1 ? 12 : 16;
+      const tileW = lod === 0 ? 27 : lod === 1 ? 19 : 14;
+      const tileH = tileW * 0.5;
+      const blockH = tileH * 0.94;
+      const cx = w * 0.52;
+      const baseY = h * 0.69;
+      const maxLayers = Math.max(1, Math.round(((yClip - 18) / (64 - 18)) * 4) + 1);
+      const texReady = loadedCount === totalTex;
+      const useTextures = texReady && lod < 2;
+
+      const isSolid = (gx: number, gz: number, ly: number): boolean => {
+        if (gx < 0 || gz < 0 || gx >= gridN || gz >= gridN || ly < 0 || ly >= maxLayers) return false;
+        const cave =
+          gx > gridN * 0.28 &&
+          gx < gridN * 0.72 &&
+          gz > gridN * 0.24 &&
+          gz < gridN * 0.68;
+        if (ly >= 1 && ly <= 2 && cave && yClip < 50) return false;
+        return true;
+      };
+
+      for (let gx = 0; gx < gridN; gx++) {
+        for (let gz = 0; gz < gridN; gz++) {
+          const sx = cx + (gx - gz) * tileW;
+          const sy = baseY + (gx + gz) * tileH - gridN * tileH * 0.54;
+          const isRiver = Math.abs(gx - gz) <= (lod === 2 ? 2 : 1);
+          const isCave =
+            gx > gridN * 0.28 &&
+            gx < gridN * 0.72 &&
+            gz > gridN * 0.24 &&
+            gz < gridN * 0.68;
+          const isOre = (gx + gz * 3) % 7 === 0 && isCave;
+
+          for (let ly = 0; ly < maxLayers; ly++) {
+            if (!isSolid(gx, gz, ly)) continue;
+
+            // Face visibility culling for performance & clean depth
+            const showTop = !isSolid(gx, gz, ly + 1);
+            const showLeft = !isSolid(gx, gz + 1, ly);
+            const showRight = !isSolid(gx + 1, gz, ly);
+            if (!showTop && !showLeft && !showRight) continue;
+
+            const px = sx;
+            const py = sy - ly * blockH;
+            const isCapTop = ly === maxLayers - 1 && yClip < 58;
+
+            const pTop: [number, number] = [px, py - tileH];
+            const pRight: [number, number] = [px + tileW, py];
+            const pBottom: [number, number] = [px, py + tileH];
+            const pLeft: [number, number] = [px - tileW, py];
+            const pLeftBot: [number, number] = [px - tileW, py + blockH];
+            const pMidBot: [number, number] = [px, py + tileH + blockH];
+            const pRightBot: [number, number] = [px + tileW, py + blockH];
+
+            if (useTextures) {
+              let topSrc: CanvasImageSource | undefined;
+              let leftSrc: CanvasImageSource | undefined;
+              let rightSrc: CanvasImageSource | undefined;
+
+              if (ly === 0) {
+                const tex = isOre ? imgs.deepslateDiamond! : imgs.bedrock!;
+                topSrc = getProcessedTile(tex, undefined, 1.0);
+                leftSrc = getProcessedTile(tex, undefined, 0.8);
+                rightSrc = getProcessedTile(tex, undefined, 0.62);
+              } else if (ly === 1) {
+                const topImg = isOre ? imgs.deepslateDiamond! : imgs.deepslateTop!;
+                const sideImg = isOre ? imgs.deepslateDiamond! : imgs.deepslate!;
+                topSrc = getProcessedTile(topImg, undefined, 1.0);
+                leftSrc = getProcessedTile(sideImg, undefined, 0.82);
+                rightSrc = getProcessedTile(sideImg, undefined, 0.64);
+              } else if (ly === 2) {
+                const tex = imgs.stoneRaw!;
+                topSrc = getProcessedTile(tex, undefined, 1.0);
+                leftSrc = getProcessedTile(tex, undefined, 0.82);
+                rightSrc = getProcessedTile(tex, undefined, 0.65);
+              } else if (ly === 3) {
+                if (isRiver) {
+                  topSrc = getProcessedTile(imgs.water!, WATER_TINT, 1.0);
+                  leftSrc = getProcessedTile(imgs.water!, WATER_TINT, 0.82);
+                  rightSrc = getProcessedTile(imgs.water!, WATER_TINT, 0.68);
+                } else {
+                  const tex = imgs.dirt!;
+                  topSrc = getProcessedTile(tex, undefined, 1.0);
+                  leftSrc = getProcessedTile(tex, undefined, 0.82);
+                  rightSrc = getProcessedTile(tex, undefined, 0.65);
+                }
+              } else {
+                if (isRiver) {
+                  topSrc = getProcessedTile(imgs.water!, WATER_TINT, 1.0);
+                  leftSrc = getProcessedTile(imgs.water!, WATER_TINT, 0.82);
+                  rightSrc = getProcessedTile(imgs.water!, WATER_TINT, 0.68);
+                } else {
+                  topSrc = getProcessedTile(imgs.grassTop!, GRASS_TINT, 1.0);
+                  leftSrc = getGrassSideTile(0.82);
+                  rightSrc = getGrassSideTile(0.65);
+                }
+              }
+
+              if (showTop && topSrc) {
+                drawIsoFace(selCtx, topSrc, pTop, pRight, pLeft);
+                if (isCapTop) {
+                  // GPU Y-Clip single-slice translucent highlight over real geological texture
+                  selCtx.beginPath();
+                  selCtx.moveTo(pTop[0], pTop[1]);
+                  selCtx.lineTo(pRight[0], pRight[1]);
+                  selCtx.lineTo(pBottom[0], pBottom[1]);
+                  selCtx.lineTo(pLeft[0], pLeft[1]);
+                  selCtx.closePath();
+                  selCtx.fillStyle = isOre
+                    ? "rgba(0, 229, 184, 0.34)"
+                    : "rgba(217, 104, 11, 0.34)";
+                  selCtx.fill();
+                  selCtx.strokeStyle = isOre
+                    ? "rgba(0, 229, 184, 0.85)"
+                    : "rgba(234, 118, 1, 0.72)";
+                  selCtx.lineWidth = 0.9;
+                  selCtx.stroke();
+                } else {
+                  selCtx.beginPath();
+                  selCtx.moveTo(pTop[0], pTop[1]);
+                  selCtx.lineTo(pRight[0], pRight[1]);
+                  selCtx.lineTo(pBottom[0], pBottom[1]);
+                  selCtx.lineTo(pLeft[0], pLeft[1]);
+                  selCtx.closePath();
+                  selCtx.strokeStyle = "rgba(9,10,14,0.28)";
+                  selCtx.lineWidth = 0.65;
+                  selCtx.stroke();
+                }
+              }
+              if (showLeft && leftSrc) {
+                drawIsoFace(selCtx, leftSrc, pLeft, pBottom, pLeftBot);
+              }
+              if (showRight && rightSrc) {
+                drawIsoFace(selCtx, rightSrc, pBottom, pRight, pMidBot);
+              }
+            } else {
+              // LOD-2 (2x2x2 Avg-Color distant chunks) or pre-load fallback
+              let topCol = "#629b4a";
+              let leftCol = "#6e5139";
+              let rightCol = "#523c2a";
+              if (ly === 0) {
+                topCol = isOre ? "#29dac5" : "#3a3a3d";
+                leftCol = "#2b2b2e";
+                rightCol = "#1f1f22";
+              } else if (ly === 1) {
+                topCol = isOre ? "#29dac5" : "#4b4c52";
+                leftCol = "#3b3c42";
+                rightCol = "#2e2f34";
+              } else if (ly === 2) {
+                topCol = "#7d7d7d";
+                leftCol = "#656565";
+                rightCol = "#505050";
+              } else if (isRiver) {
+                topCol = "#3c6ec4";
+                leftCol = "#2e5599";
+                rightCol = "#224075";
+              } else if (ly === 3) {
+                topCol = "#866043";
+                leftCol = "#6b4d35";
+                rightCol = "#523b28";
+              }
+
+              if (isCapTop) {
+                topCol = isOre ? "#00e5b8" : "#d9680b";
+              }
+
+              if (showTop) {
+                selCtx.beginPath();
+                selCtx.moveTo(pTop[0], pTop[1]);
+                selCtx.lineTo(pRight[0], pRight[1]);
+                selCtx.lineTo(pBottom[0], pBottom[1]);
+                selCtx.lineTo(pLeft[0], pLeft[1]);
+                selCtx.closePath();
+                selCtx.fillStyle = topCol;
+                selCtx.fill();
+                selCtx.strokeStyle = "rgba(9,10,14,0.34)";
+                selCtx.lineWidth = 0.7;
+                selCtx.stroke();
+              }
+              if (showLeft) {
+                selCtx.beginPath();
+                selCtx.moveTo(pLeft[0], pLeft[1]);
+                selCtx.lineTo(pBottom[0], pBottom[1]);
+                selCtx.lineTo(pMidBot[0], pMidBot[1]);
+                selCtx.lineTo(pLeftBot[0], pLeftBot[1]);
+                selCtx.closePath();
+                selCtx.fillStyle = leftCol;
+                selCtx.fill();
+              }
+              if (showRight) {
+                selCtx.beginPath();
+                selCtx.moveTo(pRight[0], pRight[1]);
+                selCtx.lineTo(pBottom[0], pBottom[1]);
+                selCtx.lineTo(pMidBot[0], pMidBot[1]);
+                selCtx.lineTo(pRightBot[0], pRightBot[1]);
+                selCtx.closePath();
+                selCtx.fillStyle = rightCol;
+                selCtx.fill();
+              }
+            }
+          }
+        }
+      }
+
+      // Yefira-aligned Selection Box & 3-axis Gizmo
+      const boxY = baseY - maxLayers * blockH - 16;
+      selCtx.strokeStyle = "#00e5b8";
+      selCtx.lineWidth = 1.6;
+      selCtx.strokeRect(cx - 88, boxY, 176, 108);
+
+      const gx0 = cx + 88;
+      const gy0 = boxY + 54;
+      selCtx.lineWidth = 2.2;
+      selCtx.strokeStyle = "#ea7601";
+      selCtx.beginPath();
+      selCtx.moveTo(gx0, gy0);
+      selCtx.lineTo(gx0 + 36, gy0);
+      selCtx.stroke();
+      selCtx.strokeStyle = "#00e5b8";
+      selCtx.beginPath();
+      selCtx.moveTo(gx0, gy0);
+      selCtx.lineTo(gx0, gy0 - 36);
+      selCtx.stroke();
+      selCtx.strokeStyle = "#3f89fc";
+      selCtx.beginPath();
+      selCtx.moveTo(gx0, gy0);
+      selCtx.lineTo(gx0 - 22, gy0 + 20);
+      selCtx.stroke();
+    };
+
+    const tileFill = (
+      ctx: CanvasRenderingContext2D,
+      img: HTMLImageElement | undefined,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      tileSize: number,
+      alpha = 1,
+      tint?: [number, number, number],
+    ) => {
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+      const srcSize = img.naturalWidth;
+      const source: CanvasImageSource = tint ? getProcessedTile(img, tint, 1) : img;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = alpha;
+      for (let ty = y; ty < y + h; ty += tileSize) {
+        for (let tx = x; tx < x + w; tx += tileSize) {
+          ctx.drawImage(source, 0, 0, srcSize, srcSize, tx, ty, tileSize, tileSize);
+        }
+      }
+      ctx.restore();
+    };
+
+    const drawOit = () => {
+      const w = oitCanvas.width;
+      const h = oitCanvas.height;
+      oitCtx.fillStyle = "#090a0e";
+      oitCtx.fillRect(0, 0, w, h);
+
+      // Opaque riverbed stone bricks + bedrock substrate
+      oitCtx.fillStyle = "#262b35";
+      oitCtx.fillRect(36, 146, 388, 68);
+      tileFill(oitCtx, imgs.stone, 36, 146, 388, 36, 34, 0.9);
+      tileFill(oitCtx, imgs.bedrock, 36, 182, 388, 32, 32, 0.95);
+
+      if (oitEnabled) {
+        // Exact 4-Pass Depth Peeling Front-to-Back composition:
+        // Pass 3: Deep water volume (vanilla MC plains water biome tint #3F76E4)
+        oitCtx.fillStyle = "rgba(32, 102, 198, 0.45)";
+        oitCtx.fillRect(36, 98, 388, 90);
+        tileFill(oitCtx, imgs.water, 36, 98, 388, 90, 32, 0.78, [0x3f, 0x76, 0xe4]);
+
+        // Pass 2: Submerged Stained Glass Columns (Amber + Cobalt)
+        tileFill(oitCtx, imgs.amberGlass, 132, 58, 64, 128, 32, 0.9);
+        oitCtx.strokeStyle = "rgba(255, 194, 128, 0.72)";
+        oitCtx.lineWidth = 1;
+        oitCtx.strokeRect(132, 58, 64, 128);
+
+        tileFill(oitCtx, imgs.blueGlass, 264, 66, 64, 114, 32, 0.9);
+        oitCtx.strokeStyle = "rgba(155, 196, 255, 0.72)";
+        oitCtx.strokeRect(264, 66, 64, 114);
+
+        // Pass 1: Top Glacial Ice Sheet
+        oitCtx.fillStyle = "rgba(176, 226, 255, 0.34)";
+        oitCtx.fillRect(36, 74, 388, 32);
+        tileFill(oitCtx, imgs.ice, 36, 74, 388, 32, 32, 0.82);
+        oitCtx.strokeStyle = "rgba(220, 245, 255, 0.75)";
+        oitCtx.strokeRect(36, 74, 388, 32);
+
+        // Pass labels
+        oitCtx.fillStyle = "#00e5b8";
+        oitCtx.font = "700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        oitCtx.fillText("PASS 1 · GLACIAL ICE", 42, 65);
+        oitCtx.fillText("PASS 2 · STAINED GLASS", 132, 48);
+        oitCtx.fillText("PASS 3 · WATER VOLUME", 42, 136);
+      } else {
+        // Broken Naive Alpha Sorting Artifacts
+        tileFill(oitCtx, imgs.ice, 36, 74, 388, 32, 32, 0.95);
+        // Unsorted water overwrites ice surface
+        oitCtx.fillStyle = "rgba(38, 116, 214, 0.84)";
+        oitCtx.fillRect(72, 80, 316, 108);
+        tileFill(oitCtx, imgs.water, 72, 80, 316, 108, 32, 0.82, [0x3f, 0x76, 0xe4]);
+        // Cutout depth-write punch-through holes in stained glass
+        oitCtx.fillStyle = "#090a0e";
+        oitCtx.fillRect(142, 70, 44, 96);
+        oitCtx.strokeStyle = "#f87171";
+        oitCtx.lineWidth = 1.2;
+        oitCtx.strokeRect(142, 70, 44, 96);
+        oitCtx.fillRect(274, 78, 44, 86);
+        oitCtx.strokeRect(274, 78, 44, 86);
+
+        oitCtx.fillStyle = "#f87171";
+        oitCtx.font = "700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        oitCtx.fillText("✗ NAIVE DEPTH-WRITE: WATER OVER ICE & GLASS PUNCH-THROUGH", 42, 54);
+      }
+    };
+
+    (Object.keys(texUrls) as Array<keyof typeof texUrls>).forEach((k) => {
+      const img = new Image();
+      img.onload = () => {
+        loadedCount += 1;
+        if (loadedCount === totalTex) {
+          drawSelector();
+          drawOit();
+        }
+      };
+      img.src = texUrls[k];
+      imgs[k] = img;
+    });
+
+    slider.addEventListener(
+      "input",
+      () => {
+        yClip = Number(slider.value);
+        if (yclipVal) {
+          yclipVal.textContent =
+            yClip < 58 ? `Y = ${yClip} (CAVE EXPOSED)` : `Y = ${yClip} (SURFACE)`;
+        }
+        drawSelector();
+      },
+      { signal: ac.signal },
+    );
+
+    lodBtns.forEach((btn) => {
+      btn.addEventListener(
+        "click",
+        () => {
+          lod = Number(btn.dataset.lod || 0);
+          if (lodVal) lodVal.textContent = LOD_LABELS[lod];
+          lodBtns.forEach((b) => {
+            const active = Number(b.dataset.lod || 0) === lod;
+            b.className = active
+              ? "mtk-lab-lod-btn px-2.5 py-1 border border-[#00e5b8] bg-[#00e5b8]/15 text-[#00e5b8] cursor-pointer transition-colors"
+              : "mtk-lab-lod-btn px-2.5 py-1 border border-[#eceae4]/15 text-[#eceae4]/55 hover:text-white cursor-pointer transition-colors";
+          });
+          drawSelector();
+        },
+        { signal: ac.signal },
+      );
+    });
+
+    oitBtn.addEventListener(
+      "click",
+      () => {
+        oitEnabled = !oitEnabled;
+        oitBtn.textContent = oitEnabled
+          ? "当前: 4-PASS DEPTH PEELING"
+          : "当前: 传统 NAIVE ALPHA (穿帮)";
+        oitBtn.className = oitEnabled
+          ? "mtk-font-mono text-[11px] px-3 py-1 border border-[#00e5b8] bg-[#00e5b8]/15 text-[#00e5b8] hover:bg-[#00e5b8]/25 transition-colors cursor-pointer"
+          : "mtk-font-mono text-[11px] px-3 py-1 border border-red-400 bg-red-500/15 text-red-300 hover:bg-red-500/25 transition-colors cursor-pointer";
+        if (oitBadge) {
+          oitBadge.textContent = oitEnabled
+            ? "EXACT ORDER: ICE → GLASS → WATER → BEDROCK"
+            : "SORTING FAILURE: TRANSLUCENT DEPTH FIGHTING";
+          oitBadge.className = oitEnabled
+            ? "pointer-events-none absolute bottom-3 left-3 mtk-font-mono text-[10px] px-2.5 py-1 bg-[#0d0e12]/90 border border-[#00e5b8]/55 text-[#00e5b8]"
+            : "pointer-events-none absolute bottom-3 left-3 mtk-font-mono text-[10px] px-2.5 py-1 bg-[#0d0e12]/90 border border-red-400/60 text-red-300";
+        }
+        drawOit();
+      },
+      { signal: ac.signal },
+    );
+
+    drawSelector();
+    drawOit();
+
+    document.addEventListener("astro:before-swap", () => ac.abort(), { once: true });
+  };
+
+  document.addEventListener("astro:page-load", setupSelectorOitLab);
+</script>

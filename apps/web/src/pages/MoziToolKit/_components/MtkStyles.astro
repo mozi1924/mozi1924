@@ -1,16 +1,214 @@
+<link
+  rel="preconnect"
+  href="https://fonts.googleapis.com"
+/>
+<link
+  rel="preconnect"
+  href="https://fonts.gstatic.com"
+  crossorigin
+/>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap"
+/>
+
 <style is:global>
-  :root {
-    --mtk-blue: #3f89fc;
-    --mtk-amber: #ea7601;
-    --mtk-gold: #bb7907;
-    --mtk-indigo: #201f35;
+  /* ====== Self-Hosted Editorial Serif (Instrument Serif, SIL OFL 1.1) ====== */
+  @font-face {
+    font-family: "Instrument Serif";
+    src: url("/fonts/instrument-serif-latin.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
   }
 
-  .mtk-gradient-text {
-    background: linear-gradient(135deg, #ffffff 0%, #9bc4ff 48%, #ffb347 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  @font-face {
+    font-family: "Instrument Serif";
+    src: url("/fonts/instrument-serif-latin-italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  :root {
+    /* Brand Anchors */
+    --mtk-blue: #3f89fc;
+    --mtk-amber: #d9680b;
+    --mtk-amber-bright: #ea7601;
+    --mtk-gold: #bb7907;
+    --mtk-cyan: #00e5b8;
+    --mtk-indigo: #201f35;
+
+    /* Dual-Register Monograph Surfaces */
+    --mtk-paper: #f2ece1;
+    --mtk-paper-alt: #e7dfcf;
+    --mtk-ink: #171614;
+    --mtk-ink-body: #3d3933;
+    --mtk-ink-muted: #5c574f;
+    --mtk-rule-paper: rgba(23, 22, 20, 0.16);
+
+    --mtk-obsidian: #0d0e12;
+    --mtk-obsidian-elev: #13151c;
+    --mtk-obsidian-panel: #101218;
+    --mtk-bone: #eceae4;
+    --mtk-rule-dark: rgba(236, 234, 228, 0.12);
+  }
+
+  /* ====== Editorial & Telemetry Typography ====== */
+  .mtk-font-serif {
+    font-family:
+      "Instrument Serif",
+      "Noto Serif SC",
+      "Source Han Serif SC",
+      "Songti SC",
+      "STSong",
+      "SimSun",
+      Georgia,
+      serif;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  .mtk-font-mono {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mtk-prose {
+    text-wrap: pretty;
+  }
+
+  /* ====== Tactile Rough Archival Paper Surface ====== */
+  .mtk-paper-surface {
+    position: relative;
+    background-color: var(--mtk-paper);
+    color: var(--mtk-ink);
+  }
+
+  .mtk-paper-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.44;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
+  }
+
+  /* ====== Matte Obsidian Industrial Surface ====== */
+  .mtk-obsidian-surface {
+    position: relative;
+    background-color: var(--mtk-obsidian);
+    color: var(--mtk-bone);
+  }
+
+  .mtk-obsidian-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.22;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.16'/%3E%3C/svg%3E");
+  }
+
+  /* ====== Endfield / 2077 Surgical Industrial Primitives ====== */
+  .mtk-chamfer-sm {
+    clip-path: polygon(
+      0 0,
+      calc(100% - 10px) 0,
+      100% 10px,
+      100% 100%,
+      10px 100%,
+      0 calc(100% - 10px)
+    );
+  }
+
+  .mtk-chamfer-md {
+    clip-path: polygon(
+      0 0,
+      calc(100% - 16px) 0,
+      100% 16px,
+      100% 100%,
+      16px 100%,
+      0 calc(100% - 16px)
+    );
+  }
+
+  .mtk-hazard-micro {
+    background: repeating-linear-gradient(
+      -55deg,
+      var(--mtk-amber),
+      var(--mtk-amber) 4px,
+      transparent 4px,
+      transparent 9px
+    );
+  }
+
+  .mtk-fiducial {
+    position: relative;
+  }
+
+  .mtk-fiducial::before,
+  .mtk-fiducial::after {
+    content: "+";
+    position: absolute;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0.42;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .mtk-fiducial::before {
+    top: -6px;
+    left: -4px;
+  }
+
+  .mtk-fiducial::after {
+    bottom: -6px;
+    right: -4px;
+  }
+
+  .mtk-pixelated {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Custom sharp industrial range input */
+  input[type="range"].mtk-tech-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type="range"].mtk-tech-slider::-webkit-slider-runnable-track {
+    height: 2px;
+    background: rgba(236, 234, 228, 0.24);
+  }
+
+  input[type="range"].mtk-tech-slider::-moz-range-track {
+    height: 2px;
+    background: rgba(236, 234, 228, 0.24);
+  }
+
+  input[type="range"].mtk-tech-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 20px;
+    margin-top: -9px;
+    background: var(--mtk-amber-bright);
+    border: 1px solid #f2ece1;
+  }
+
+  input[type="range"].mtk-tech-slider::-moz-range-thumb {
+    width: 12px;
+    height: 20px;
+    border-radius: 0;
+    background: var(--mtk-amber-bright);
+    border: 1px solid #f2ece1;
   }
 
   /* ====== Fullscreen Opening Animation Hero ====== */
@@ -53,11 +251,11 @@
     font-weight: 400;
     letter-spacing: 0.03em;
     line-height: 1;
-    color: #ffffff;
+    color: #f2ece1;
     white-space: nowrap;
     pointer-events: none;
     user-select: none;
-    text-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 8px 32px rgba(0, 0, 0, 0.48);
   }
 
   .mtk-wordmark-char {
@@ -88,28 +286,27 @@
     padding-inline: 1.5rem;
   }
 
-  /* Upgraded Hero CTA Buttons */
+  /* Upgraded Sharp Industrial Hero CTA Controls */
   .mtk-cta-primary {
     position: relative;
-    background: linear-gradient(135deg, #4b94ff 0%, #2b6ef2 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      0 12px 30px -8px rgba(63, 137, 252, 0.55);
+    background: #d9680b;
+    color: #0d0e12;
+  }
+
+  .mtk-cta-primary:hover {
+    background: #ea7601;
   }
 
   .mtk-cta-secondary {
-    background: rgba(17, 20, 32, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(14px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    background: rgba(13, 14, 18, 0.78);
+    border: 1px solid rgba(242, 236, 225, 0.26);
+    color: #f2ece1;
+    backdrop-filter: blur(12px);
   }
 
   .mtk-cta-secondary:hover {
-    background: rgba(26, 31, 48, 0.9);
-    border-color: rgba(234, 118, 1, 0.65);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 12px 28px -10px rgba(234, 118, 1, 0.42);
+    background: rgba(20, 22, 29, 0.94);
+    border-color: rgba(242, 236, 225, 0.62);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -126,11 +323,9 @@
     .mtk-cta-primary,
     .mtk-cta-secondary {
       transition:
-        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.22s ease,
-        border-color 0.22s ease,
-        background 0.22s ease,
-        filter 0.22s ease;
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.2s ease,
+        background-color 0.2s ease;
     }
 
     .mtk-cta-primary:hover,
@@ -150,8 +345,9 @@
     }
 
     @keyframes mtk-bounce {
-      0%, 100% {
-        transform: translateY(-25%);
+      0%,
+      100% {
+        transform: translateY(-20%);
         animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
       }
       50% {
@@ -161,18 +357,18 @@
     }
 
     .mtk-scroll-bounce {
-      animation: mtk-bounce 1.8s infinite;
+      animation: mtk-bounce 2s infinite;
     }
   }
 
-  /* ====== Pipeline Sticky Track (unified desktop & mobile) ====== */
+  /* ====== Pipeline Sticky Track (Expanded pacing with dwell plateaus) ====== */
   .mtk-pipeline-track {
-    height: 780dvh;
+    height: 1380dvh;
   }
 
   @media (max-width: 1023px) {
     .mtk-pipeline-track {
-      height: 620dvh;
+      height: 980dvh;
     }
   }
 
@@ -195,19 +391,14 @@
     contain: layout style;
   }
 
-  /* ====== Download Pill Drag Cleanliness & Branded Select ====== */
+  /* ====== Download Cartridge Drag Cleanliness & Paper-Native Select ====== */
   .mtk-drag-pill {
     isolation: isolate;
     background-clip: padding-box;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     transition:
-      background 0.2s ease,
-      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease,
       transform 0.18s ease;
-  }
-
-  .mtk-drag-pill:hover {
-    border-color: rgba(255, 255, 255, 0.4);
   }
 
   @supports (appearance: base-select) {
@@ -221,121 +412,108 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      min-width: 210px;
+      min-width: 220px;
     }
 
     .mtk-platform-select::picker-icon {
-      color: #9ca3af;
+      color: #5c574f;
       transition: rotate 0.2s ease;
     }
 
     .mtk-platform-select:open::picker-icon {
       rotate: 180deg;
-      color: #7cb2ff;
+      color: #d9680b;
     }
 
     .mtk-platform-select::picker(select) {
-      margin-top: 6px;
-      padding: 6px;
-      border-radius: 12px;
-      background-color: #141928;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7);
-      color: #f3f4f6;
+      margin-top: 4px;
+      padding: 4px;
+      border-radius: 0;
+      background-color: #f2ece1;
+      border: 1px solid rgba(23, 22, 20, 0.28);
+      box-shadow: 0 14px 32px -12px rgba(23, 22, 20, 0.28);
+      color: #171614;
     }
 
     .mtk-platform-select option {
       padding: 8px 10px;
-      border-radius: 8px;
-      color: #e5e7eb;
+      border-radius: 0;
+      color: #171614;
       cursor: pointer;
     }
 
     .mtk-platform-select option:hover,
     .mtk-platform-select option:focus-visible {
-      background-color: rgba(63, 137, 252, 0.18);
-      color: #ffffff;
+      background-color: rgba(217, 104, 11, 0.14);
+      color: #171614;
     }
 
     .mtk-platform-select option:checked {
-      background-color: rgba(63, 137, 252, 0.24);
-      color: #9bc4ff;
-      font-weight: 500;
+      background-color: #171614;
+      color: #f2ece1;
+      font-weight: 600;
     }
 
     .mtk-platform-select option::checkmark {
-      color: #3f89fc;
+      color: #d9680b;
     }
   }
 
-  /* ====== Scroll-Driven Reveal Effects (Progressive Enhancement) ====== */
+  /* ====== Scroll-Driven Reveal Effects (Modern Web Guidance compliant) ====== */
   @media (prefers-reduced-motion: no-preference) {
-    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
       @keyframes mtk-reveal-in {
         from {
           opacity: 0;
-          transform: translateY(28px) scale(0.98);
+          transform: translateY(24px);
         }
         to {
           opacity: 1;
-          transform: translateY(0) scale(1);
+          transform: translateY(0);
         }
       }
 
       .mtk-scroll-reveal {
         animation: mtk-reveal-in auto linear both;
         animation-timeline: view();
-        animation-range: entry 0% entry 78%;
+        animation-range: entry 0% entry 65%;
       }
     }
   }
 
-  /* ====== Native <details> Accordion Styling ====== */
-  .mtk-accordion details summary {
+  /* ====== Native <details> Editorial Ledger Accordion ====== */
+  .mtk-ledger details summary {
     list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
     cursor: pointer;
   }
 
-  .mtk-accordion details summary::-webkit-details-marker {
+  .mtk-ledger details summary::-webkit-details-marker {
     display: none;
   }
 
-  .mtk-accordion details summary::before {
-    content: "";
-    inline-size: 1em;
-    block-size: 1em;
-    flex-shrink: 0;
-    background-color: #3f89fc;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")
-      no-repeat center / contain;
-    rotate: -90deg;
-  }
-
-  .mtk-accordion details[open] > summary::before {
-    rotate: 0deg;
+  .mtk-ledger details[open] .mtk-ledger-plus {
+    transform: rotate(45deg);
+    color: var(--mtk-amber);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .mtk-accordion details summary::before {
-      transition: rotate 0.2s ease-out;
+    .mtk-ledger .mtk-ledger-plus {
+      transition: transform 0.22s ease-out, color 0.2s ease;
     }
   }
 
-  .mtk-accordion details::details-content {
+  .mtk-ledger details::details-content {
     interpolate-size: allow-keywords;
     overflow: clip;
     contain: layout;
   }
 
-  .mtk-accordion details:not([open])::details-content {
+  .mtk-ledger details:not([open])::details-content {
     block-size: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .mtk-accordion details::details-content {
+    .mtk-ledger details::details-content {
       transition-property: block-size, content-visibility, display;
       transition-duration: 0.28s;
       transition-timing-function: ease-in-out;
