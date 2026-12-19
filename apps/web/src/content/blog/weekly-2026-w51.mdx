@@ -1,0 +1,83 @@
+---
+lang: zh
+categories: ["周报", "开发记录", "Rust", "Blender"]
+title: "周报 #51：Depth Peeling OIT、3D 选区器 v5 与 VFX SfM 引擎起步"
+date: "2026-12-20"
+desc: "这周主要把 libmozitoolkit 的透明分层渲染、无损预烘焙解耦和 mtk-selector 多容器工作流做到了 2.0.0-beta.2 状态，顺手把主站 MoziToolKit 专题页改成了新古典工业图鉴风格，并初始化了基于 Rust + wgpu 的 VFX SfM 相机追踪项目。"
+image: "../../assets/weekly-2026-w51/cover.webp"
+---
+
+这周的精力主要压在三条线上：一是把 `libmozitoolkit` 和 `MoziToolKit` 推向 `2.0.0-beta.2`，集中解决冰水叠加的半透明穿帮、跨渲染器缓存共享，以及 3D 选区器（`mtk-selector`）从 API v2 到 v5 的多容器交互闭环；二是把主站 `/MoziToolKit/` 专题页重构成新古典工业图鉴风格并对齐十二月特性；三是在 `arasaka-ltd` 下开了一个新坑——把之前验证过的「Rust + `wgpu` 核心 + PyO3 桥接 + Blender 热重载前端」架构，复用到 VFX 相机追踪与代理网格重建（`vfx-sfm-core` / `vfx-sfm-blender`）。
+
+## 主线一：`libmozitoolkit` 渲染分层、OIT 透明合成与 `mtk-selector` v5
+
+这周 `libmozitoolkit` 的改动最重，核心驱动力只有一个：**之前这套渲染与预烘焙管线在「Blender DCC」和「实时硬件渲染器（`wgpu` / WebGL2）」之间耦合太死，稍微复杂一点的场景就会在某一边露馅。**
+
+### 1. 4 层 Front-to-Back Depth Peeling OIT 解决冰水叠层穿帮
+
+最典型的翻车现场是冻河（冰层盖在水面上）、彩色玻璃和传送门。之前 `wgpu` 选区器和 WebGL2 浏览器预览都会在半透明物体上直接花掉，原因不是单一 bug，而是几个历史假设叠在一起炸了：
+
+- **批次按 `chunk_id` 混装**：`RenderBatch` 原本只按 `chunk_id` 分组，不透明、二值镂空（cutout）和半透明全挤在同一个 draw call 里。
+- **Web 端靠 `isAnimated` 猜透明**：结果静态冰被当成全不透明渲染，染色玻璃中心被二值裁切穿洞，岩浆和灯笼这类带动画的不透明方块反倒被塞进双面透明通道。
+- **`wgpu` 端硬编码阈值与关剔除**：选区器之前用 `0.90` alpha 硬切两遍，并且在半透明 Pass 里关了背面剔除，导致 `-Y` 暗面直接混叠到冰面表层；再加上贪心网格合并出来的 `16×16` 大面片和跨图集叠加（静态冰 + 动画水），基于质心的 CPU 排序彻底失效，WBOIT 在常见视距下又容易发白冲淡。
+
+这周把这套链路从缓存层到着色器彻底拆开了：
+
+1. **像素级透明语义落盘**：图集烘焙阶段按像素计算 `SpriteAlphaMode`（`opaque`、`cutout`、`translucent`）写入 `AtlasSpriteLocation`，覆盖 CTM 活跃区域、Overlay 以及动态实体槽位（缓存格式 `ASSET_CACHE_FORMAT_VERSION` 升至 `23`，旧版 `.mtkscene` v11 通过 `#[serde(default)]` 保持只读兼容）。
+2. **显式三层拆批**：`libmtk::RenderBatch` 改为按 `(RenderLayer, chunk_id)` 划分，严格按 `Opaque -> Cutout -> Translucent` 顺序输出，并同步暴露 `render_layer` 给 `WasmRenderBatch`。
+3. **双端 4-Pass Depth Peeling OIT**：在 `mtk-selector`（`crates/mtk-selector/src/render/oit.rs`）与 WebGL2 Three.js 预览器里同步实现 4 层 Front-to-Back 深度剥离。`wgpu` 侧使用 `Rgba16Float` 线性 HDR 缓冲配合 `peel_under_pipeline` / `peel_over_pipeline` 做精确 Porter-Duff 合成，开启背面剔除并在顶点着色器标记 `@invariant` 裁剪坐标；当视锥内没有半透明瓦片时直接跳过 OIT Pass，零额外开销。
+
+顺手清掉了一批审核时翻出来的老坑：把 `packed_ice` 与 `blue_ice` 恢复为 `SolidOpaque` 剔除（只保留 `ice`、`frosted_ice`、`brittle_ice` 走半透明）；对齐 LOD `build_section_kinds` 与 `build_section_grid` 的下采样优先级（上方 `dy` 优先，再 `Opaque > Cutout > Translucent`），修掉 LOD 2/3 的区块边界漏洞；关掉 Web 端 2px padding 图集的完整 mipmap 链，避免远处树叶因 alpha 衰减消失。
+
+### 2. 无损预烘焙解耦与 Minecraft 26.3/26.4 存档支持
+
+另一个跨端冲突在于零厚度平面元素（植物、红石线、梯子）。为了防止 Blender 里的重叠共面引发 Z-fighting 或误剔除，之前直接在 `ModelBaker` 预烘焙阶段把背面裁成了单面。但同一份 `.mtkcache` 拿给依赖硬件背面剔除的 WebGL2 / `wgpu` 渲染器时，植物的背面直接看不见了。
+
+这周在 `ASSET_CACHE_FORMAT_VERSION = 22` 里把职责重新划清：**预烘焙阶段（`.mtkcache`）恢复无损保留完整正反两面与内部接触面，共面去重下沉到网格化阶段通过 `MesherConfig::deduplicate_coplanar_faces` 按宿主需求开启**（Blender DCC 端默认启用，`mtk-selector` / Web 端关闭）。`MoziToolKit` 侧也同步将 `REQUIRED_API_VERSION` 提至 `13`，并补上了红石线无损/去重烘焙的断言测试。
+
+存档读取模块 `mtk-save` 也跟进了 Minecraft 26.3 / 26.4 的格式变化：
+
+- `ChunkParser` 兼容了新版的紧凑调色板条目（既支持直接字符串条目，也支持小写的 `id` + `properties` 结构）。
+- `LevelData` 适配了迁移至 `Data.difficulty_settings.hardcore` 的极限模式标志，以及 `Data.singleplayer_uuid`（`IntArray(4)`）与 `players/data/<uuid>.dat` 玩家存档目录布局，并补入 `5012` 版本的探险家地图等 DataFixer 重命名映射。
+
+### 3. `mtk-selector` API v5、Blender 5.x 主题与重启安全状态机
+
+周后半段集中在 `mtk-selector` 与 Blender 插件桥接层的可用性闭环，协议一口气从 v2 推到 v5：
+
+- **自动视口地平线与 16-chunk 近景稳定**：去掉了顶栏手动调 Horizon 和 Detail 的控制项。之前 `MAX_GPU_TILES`（`4096`）按欧氏距离驱逐瓦片，拉远视角时会把视锥内可见外圈瓦片裁成圆形并触发后台 worker 反复重建震荡；现在改为视锥内可见瓦片绝不驱逐，并把 `MAX_NEAR_TILES` 从 `128` 提到 `320`，保证完整 16-chunk LOD 0 半径加滞回环不再来回降级抖动。
+- **多容器绑定与实时 Shader 分区辅助线**：在 `protocol.rs` 引入 `TargetContainer`、`TargetsUpdated` 和 `MeshingOptions`（涵盖 `weld_mode`、`region_chunks`、`enable_ao`、`mesh_fluids`、`enable_ctm` 等）。选区器侧栏现在可以直接绑定、切换或解绑 Blender 里的已有容器进行原地更新；同时在 `voxel.wgsl` 与 `lod.wgsl` 里用 `fwidth()` 实现了 `apply_region_seam_overlay`，直接在地形表面渲染屏幕自适应的 Region 分区蓝线，并用 `step(0.5, n.x)` / `step(0.5, n.z)` 屏蔽平行于边界的崖壁法线，避免山体侧壁变成一整块发光蓝墙。
+- **外置 i18n、Blender 5.x 主题透传与三态生命周期机**：把硬编码在 Rust 里的中文文本拆成外部 JSON 语言包，按宿主传入的 `--translation-file` 加载；扩展 `ThemePalette` 覆盖顶栏、状态栏、输入框与弹窗描边。更重要的是，在 Blender 侧落地了 `bridge/engine_lifecycle.py` 三态状态机（`READY` / `RESTART_REQUIRED` / `ERROR`）与基于进程会话指纹的 `engine_lifecycle.json`：Windows 首次安装或就地升级时旧 `.pyd` 被锁定不会再直接让插件注册炸掉，而是通过 neutral RNA 默认值完成安全注册并弹窗引导重启。
+
+## 主线二：新项目起步 —— `arasaka-ltd/vfx-sfm-core` 与 `vfx-sfm-blender`
+
+借着把 `libmozitoolkit` 这套「宿主无关 Rust + `wgpu` 原生核心 + PyO3 + Blender 扩展」跑顺的手感，这周新开了 `arasaka-ltd/vfx-sfm-core` 和 `arasaka-ltd/vfx-sfm-blender`，目标是做一个轻量、崩溃隔离的 VFX 相机追踪（SfM）、稀疏点云重建与稠密代理网格（Proxy Mesh）工具链。
+
+### 架构与核心模块落地
+
+整个工程按职责拆成三层：
+
+1. **核心格式与数学库（`vfx-sfm-core`）**：定义紧凑小端二进制 `.vsfm`（`VSFM0001` 魔数 + JSON 头 + 连续 `positions` / `colors` / `errors` / `track_len` 数组）和 `.vmesh` 格式、COLMAP 文本导出、HDR 到 SDR 代理色调映射，以及面向 Blender 场景校准的 `align_floor_from_3_points`、`scale_from_2_points` 和轨迹平滑/插值算法。
+2. **独立解算进程（`vfx-sfm-worker`）**：把重计算与 GPU 上下文放进独立子进程，防止显存溢出或解算异常拖垮 Blender 主进程。追踪流水线串联了 SIFT GPU 特征提取与匹配、RANSAC 基础矩阵几何校验、P3P + Gauss-Newton PnP 相机姿态追踪与 COLMAP 增量式重建；代理网格侧则接入 `visloc-mvs` 的 GPU PatchMatch MVS 与 TSDF Surface Nets，用来生成 Cycles Shadow-Catcher 所需的轻量化场景网格。
+3. **Blender 扩展前端（`vfx-sfm-blender`）**：
+   - 支持将视频、图片序列、`.vsfm` 或 `.vmesh` 直接拖放进 3D 视口触发导入或解算（`FileHandler`）。
+   - 点云渲染以 Blender 原生 `bpy.data.pointclouds` 作为单点事实源，通过 Vulkan/Metal 兼容的 `GPUShaderCreateInfo` 把 `matrix_world` 作为 uniform 传入着色器实现零拷贝变换；并在 `.blend` 保存钩子（`save_pre` / `save_post`）自动切换 Geometry Nodes 回退节点树，保证脱离插件也能正常显示。
+   - 复用了符号链接开发加载器（`dev/loader.py`），编译 Rust 后在面板点击 **Hot Reload Native Binary** 即可热更新 `.so` / `.pyd`。
+
+初始化之后的第二个提交（`c3bbc98`）随即修了两处实际使用障碍：给所有重建、对齐、平滑、导入 Operator 补齐 `{"REGISTER", "UNDO"}` 撤销栈支持；并修复 `scene/builder.py` 与 `point_cloud_renderer.py` 在父级或旧点云对象被隐藏时世界矩阵解析失效及 Geometry Nodes 回退开关不同步的问题。
+
+## 主线三：`mozi1924.com` MoziToolKit 专题页改版（PR #1）
+
+配合 `libmozitoolkit` 十二月集中落地的几个新特性，这周把主站 `/MoziToolKit/` 专题页整体重做了一遍（`mozi1924/mozi1924#1`），从原先偏向常规产品落地页的排版转向「新古典工业图鉴（Neo-Classical Industrial Monograph）」风格：
+
+- **OpenCV 轮廓对齐的开篇蓝图（`Manifesto.astro`）**：用 OpenCV 轮廓与地标分析从 `antiochus-bust.webp` 提取出 58 顶点遮罩路径，在统一的 `880×960` SVG 坐标系下把古典游标卡尺尺寸标注、量角弧线与等轴测投影射线套在石膏像与 3D 体素方块之间。
+- **真实 MC 26.4 材质替换与光学实验台（`SelectorOitLab.astro`、`act5MtkSelector.ts`）**：换掉了早期页面里的纯色占位方块，直接引入原版 `26.4` 贴图资产（如 `deepslate`、`copper_block`、`blue_stained_glass`、`ice` 等），在暖纸底色上嵌了两个黑曜石工业仪表面板，分别交互演示 `mtk-selector` 的实时 Y-Clip 剖面 / 3 级 LOD 切换，以及 4-Pass Depth Peeling OIT 的透明叠层对比。
+
+## 其他零碎进展
+
+- **CI 与测试提速**：`libmozitoolkit` 将测试执行器迁移到 `cargo-nextest` 并优化了资源缓存与 wheel 构建矩阵；`MoziToolKit` 抽取了独立的 `.github/actions/setup-blender` action，精简了 CI 与发布流水线，同时整理发出 `2.0.0-beta.2` 的 Changelog。
+- **Biome 后缀表与废弃属性清理**：`MoziToolKit` 把 `biome` 后缀清洗彻底收敛到 Rust 侧「最长后缀优先」单一事实源，修掉 `stone_dark_forest` 先被 `_forest` 错截成 `stone_dark` 的 bug，并物理停产已废弃的逐面字符串溯源属性 `mtk_source_texture_key`（统一走 `mtk_source_textures` 调色板 + `mtk_source_texture_idx` 索引）。
+
+## 下周计划与遗留问题
+
+- 继续打磨 `MoziToolKit` `2.0.0-beta.2` 的跨平台打包验证，重点盯着 Windows 首次安装和就地升级时 `RESTART_REQUIRED` 状态机在实际用户环境里的提示链路。
+- 推进 `vfx-sfm-core` / `vfx-sfm-blender` 的实拍素材端到端测试，补齐真实序列下的 PnP 追踪稳定性与代理网格尺度校准体验。
