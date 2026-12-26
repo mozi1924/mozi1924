@@ -1,0 +1,83 @@
+---
+lang: zh
+categories: ["周报", "开发记录", "Rust", "Blender"]
+title: "周报 #52：mtk-gui 多窗口重构、bext-rs 与 agy-server 无头网关"
+date: "2026-12-26"
+desc: "这周将 libmozitoolkit 的 3D 选区器拆解为支持多窗口常驻与异步引导的 mtk-gui 框架并统一本地 IPC；新写了 1:1 复刻 Blender 扩展工具链的 Rust CLI bext-rs 替代 CI 中的 Blender 依赖；同时在 build-agy 落地纯 Rust 无头反代网关 agy-server，并推进了 rig2_opus 面部自适应单调笼重构。"
+image: "../../assets/weekly-2026-w52/cover.webp"
+---
+
+这周的工程重心主要落在四条线上：一是把 `libmozitoolkit` 的本地 IPC 协议和 3D 选区器彻底模块化，从单窗口阻塞启动重构成支持多窗口常驻、共享 GPU 上下文与 Frame 1 异步引导的 `mtk-gui`；二是新开 `arasaka-ltd/bext-rs`，用纯 Rust 1:1 复刻 Blender 扩展工具链，彻底拿掉 `MoziToolKit` CI 里的完整 Blender 客户端依赖；三是在 `build-agy` 补齐独立 `language_server` 打包与纯 Rust 无头反代网关 `agy-server`；四是在 `rig2_opus` 用自适应单调笼和动态平面 UV 重建了面部绑定管线。
+
+## 主线一：`libmozitoolkit` 原生 `mtk-gui` 重构、统一 `mtk-ipc` 与异步引导
+
+上周把 `mtk-selector` 的协议推到了 API v5，但实际在 Blender 里反复开关和拖拽时，两个结构性限制很快就露出来了：第一，之前选区器和 `libmtk_selector` 之间用的是手搓回环 TCP + JSONL，每次重开选区器都要重新拉起独立进程并重建图集，`StateSync`、选区草稿和锚点坐标无法在拖拽过程中双向同步而不误触发 `.mca` 重烘焙；第二，选区器启动时直接在主线程同步读取 `level.dat`、解析 `.mtkcache` 并并行解码贴图，存档或资源包一大，窗口打开前就要黑屏卡住几秒。
+
+### 1. 抽出 `mtk-ipc`、3D 世界锚点 Gizmo 与零解压存档跳过
+
+周初先把底层数据流和本地通信边界理顺，核心做了三件事：
+
+- **通用本地 IPC 层（`mtk-ipc`）**：之前 `mtk-sync` 里已经有一套跨平台的本机 Socket 帧传输实现，但一直是私有的。这周把它抽成独立的 Layer-1 Crate `mtk-ipc`——在 macOS/Linux 走 Unix Domain Socket（默认放在短路径 `/tmp/mtk-ipc` 下，避开 macOS `sun_path` 的 104 字节长度限制），在 Windows 走带 `PeekNamedPipe` 非阻塞探测的 Named Pipe，提供单线程非阻塞双工 `LocalIpcServer` / `LocalIpcClient` 并暴露给 `libmtk_py`。原来的回环 TCP 桥接被整块删掉，控制面升级成带修订号和回声抑制基线的双向同步（`StateSync`、`DraftUpdated`、`TargetSelected`、`AnchorSyncState`）。
+- **视口内 3D 锚点 Gizmo 与显式 `OriginAnchor`**：把过去靠布尔值切换的 `origin_centered` 替换成显式世界坐标 `OriginAnchor`（`BoundsBottomCenter` / `FixedWorld([f32; 3])`）。固定锚点下缩放选区边界时，`VoxelWorld::set_bounds` 只脏化裁剪边缘与新增区块，内部未动的 `section_mesh_cache` 全数保留。选区器视口里也直接画出了金色八面体锚点标记和 RGB 三轴平移箭头，支持 `0.0 / 0.5 / 1.0` m 网格吸附，拖动期间自动抑制入站 `StateSync` 回声，松手即可发轻量的 `CommitAnchor` 消息就地改写容器原点，不用重新读一遍 `.mca`。
+- **零解压 `.mca` 指纹跳过与超大贴图分级路由**：在 `mtk-save` 新增 `fingerprint.rs`，直接对 `region/*.mca` 和 `entities/*.mca` 的原始压缩块字节以及 `data/map_*.dat` 文件元数据计算 `xxHash64` 指纹，并把各宏区块的 1-chunk halo 裁剪边界纳入哈希。刷新存档时，只要宏区块和邻域剔除边界没变，直接跳过 zlib/lz4 解压与 NBT 解析。另外针对整合包里动辄几千像素的静态载体/方块贴图（`e6945f1`），图集烘焙器新增分级路由：超过半页或大于 `2048px` 的静态贴图不再硬塞进共享 `4096×4096` 图集，而是路由到非 POT、零 padding 的独立 chunk（UV 为 `[0, 0, 1, 1]`），超长竖向动画条在伴随图集对齐前先截断到首帧，MaxRects 空闲矩形剪枝复杂度也从 `O(F^2)` 降到了增量式 `O(k * F)`。
+
+### 2. 拆出 `mtk-gui-core` 多窗口宿主与 Frame 1 异步加载
+
+周后半段做了一次比较彻底的架构拆解，把原本单体化的 `crates/mtk-selector` 拆成 `gui/mtk-gui-core`、`gui/mtk-gui-selector` 与 `mtk-gui-host`：
+
+```text
+Blender (MoziToolKit / libmtk_gui)
+  │  LocalIpcServer (UDS / Named Pipe)
+  ▼
+mtk-gui host (常驻多窗口宿主)
+  ├── SharedGpuContext + SharedAssetHub (.mtkcache 内存与 GPU 纹理复用)
+  ├── HostCommand / HostEvent (dedup_key 去重 + catch_unwind 窗口故障隔离)
+  └── GuiToolWindow 实例
+        └── SelectorWindow (Frame 1 秒开) ──▶ BootstrapEvent 后台分段加载
+```
+
+- **常驻多窗口宿主与原地复用**：`host.rs` 引入 `HostCommand`（`OpenWindow`、`UpdateWindow`、`FocusWindow`、`CloseWindow`）和 `HostEvent`（`WindowOpened`、`WindowFaulted`、`RecoverySnapshot`），单窗口回调包一层 `catch_unwind` 做 panic 隔离，不再因为单个子工具异常拖垮整个宿主或重复创建 GPU 设备。`MoziToolKit` 侧把 `libmtk_selector` 整体迁到 `libmtk_gui`（`1b6a04e`、`eccc2ae`），用户重新打开选区器时直接通过 `update_session(..., focus=True)` 唤醒已有窗口并复用 `SharedAssetHub`。
+- **原生 Blender UI 视觉对齐**：在 `mtk-gui-core` 内置了从 Blender `icons_svg` 光栅化打包出来的 `blender_icons_atlas.png`（`28×29` 网格、`1064×1102` 图集与 `BlenderIcon` 枚举），加上 `anim.rs`（`animate_bool`、`EaseOutQuint`、`blender_side_drawer`）和整套自定义控件族，让外部 `wgpu` 窗口的边栏抽屉、数值拖拽条和主题色板与 Blender 5.x 保持一致。
+- **非阻塞 Frame 1 启动（`4861f2f`）**：`SelectorWindow::new` 不再在构造阶段读取 `level.dat` 或打开 `.mtkcache`，而是先用目录名作为占位信息立刻出首帧，在 3D 视口中央渲染 `ViewportLoadingState` 进度浮层；随后后台线程通过 `BootstrapEvent` 分段回传 `WorldMetaReady` 和带逐张解码进度回调的 `AssetsReady`，同时支持通过 `load_generation` 取消过期的热重载任务。
+
+## 主线二：用 Rust 1:1 复刻 Blender 扩展工具链 `arasaka-ltd/bext-rs`
+
+`MoziToolKit` 之前的 CI 和跨平台打包脚本一直依赖在 runner 里先下载安装完整 Blender 客户端，只为了跑 `blender --command extension validate / build`。在 Windows 和 macOS runner 上拉整包 Blender 既慢又容易碰上版本或环境差异。
+
+这周索性把这部分拆出来新开了 `arasaka-ltd/bext-rs`（`131e3ba`），用原生 Rust 把 Blender `bl_pkg` 扩展 CLI 1:1 复刻了一遍：
+
+- **完整的子命令与行为对齐**：实现了 `bext validate`、`bext build --split-platforms`、`bext server-generate`（生成静态仓库 `index.json` v1，推断 `python_versions`、处理 `blender_repo.toml` 屏蔽列表）、`bext sync-wheels` 以及统一的 `bext fetch-wheels`（同时支持 GitHub Releases 的 `latest` / `prerelease` / `tag-prefix` / `ci-latest` 滚动标签与 PyPI SHA-256 校验下载）。
+- **结构化输出与差异化对拍**：完整兼容 Blender 的 `--output-type TEXT|JSON|JSON_0`（以空字节分隔的 `["STATUS"|"WARN"|"ERROR", ...]` 事件流），并在 `crates/bext-cli/tests/differential_oracle.rs` 里直接拉真实的 `blender_ext.py` 做输出与归档产物对拍校验。打包成可复用 GitHub Action `arasaka-ltd/bext-rs@v0` 时，顺手修掉了 Windows 下 GNU `sha256sum` 对带路径文件输出前导反斜杠 `\` 导致校验失败的兼容问题（`da4c3c1`）。
+
+`MoziToolKit` 在 `c23bbf3` 正式把 `build.py` 和发布工作流切到 `bext`，打包任务不再需要安装 Blender。另外在 `tools/publish_cdn.py` 还排查修掉了一个很隐蔽的扩展仓库索引 bug（`4d25841`）：Blender 客户端解析 `index.json` 时如果发现同一个扩展 `id` 有多条兼容版本记录，后面的旧版本会覆盖前面的新版本；加上 Blender 请求时会附带 `?platform=...&blender_version=...&python_version=...` 查询参数，Cloudflare 单 URL purge 很容易漏清边缘缓存。现在的做法是在合并 `index.json` 时按 `(id, platforms, blender_version, python_versions)` 兼容槽只保留最高 SemVer，并把 `index.json` 缓存头设为 `no-cache, max-age=0, s-maxage=0, must-revalidate` 强制走 ETag 校验。
+
+## 主线三：`build-agy` 独立 `language_server` 打包与 `agy-server` 无头网关
+
+之前想在无桌面的 Linux VPS 上跑 Antigravity Hub 的 Web UI 和后台持久化能力，要么装完整几百兆的 Electron 桌面客户端，要么把内置的 `language_server` 直接暴露出来——但后者默认只能绑定 `127.0.0.1`、每次启动生成动态 CSRF Token、缺少外部认证，走反向代理还会因为 `Origin` 不匹配直接被拒。
+
+这周在 `mozi1924/build-agy` 做了一次完整拆分（`9dd26e6`）：
+
+- **双包解耦避免重复下载**：把官方 Linux 无压缩 ELF 二进制拆成独立包 `antigravity-language-server`，同时新增纯 Rust 网关/启动器包 `agy-server`（基于 `axum` / `hyper` / `tokio`）。打包元数据里声明 `antigravity-language-server | antigravity | antigravity-cli` 或依赖（RPM 侧加 `Suggests: antigravity-language-server`），已经装了 Hub 或 CLI 的机器不会再重复拉取 200+ MB 安装包。
+- **回环隔离 + 会话认证桥接**：后端进程仍然锁死在 loopback，并完整保留 `ANTIGRAVITY_SERVER_CSRF_TOKEN`、`AGY_REQUIRE_AUTHENTICATED_UI_BOOTSTRAP` 和从标准输入读取的 `X-Codeium-UI-Token` 三道防线；`agy-server` 对外监听配置好的网卡地址，提供 Argon2id 密码校验（签发 `HMAC-SHA256` 保护的 `agy_gw_session` Cookie）或受信任反向代理 Header 认证，入站重写 `Host` / `Origin`、剥离网关 Cookie、桥接 `POST /auth/mint` 到 `/#t=` 的引导令牌跳转防止循环重定向，并透传 ConnectRPC 与 WebSocket 流量。
+- **二进制流式探测与 systemd 直管**：启动前对后端二进制（自动解开外层 wrapper 脚本）做 1MB 分块流式扫描，探测支持哪些 CLI 参数和环境变量，从而兼容原生 `language_server` 和 `agy --hub` 两种后端并自动注入 `--enable_sidecars`。systemd 单元则配合 `ensure-secrets`（`0600` 权限落盘密钥）、`StandardInput=file:...` 和 `exec-backend`（直接 `execve` 替换自身进程），避免多套一层子进程监控树。
+
+同时在 `91aff7a` 把 `scripts/fetch_metadata.py` 从原来脆弱的网页 HTML 抓取切换成了直连官方 Updater API 与 `changelog.md`，修掉了上游页面改版引起的版本号和更新日志解析异常。
+
+## 主线四（私有仓库进展摘要）：`rig2_opus` 面部自适应单调笼重构
+
+`mozi1924/rig2_opus`（开发中的私有仓库，这里仅记录公开可讨论的几何与绑定架构思路）这周集中重构了面部管线（`19c4029`）。之前沿用静态正面挖洞网格时，一旦把眼睛拉到 `2×2` 大眼或做夸张张嘴，周围环圈就会自交折叠，下颌下拉还会把整块下半张脸一起拽糊。
+
+这次在不引入原版重型骨骼、晶格和实时 Boolean 布尔运算的前提下，改用纯解析几何重写了面部拓扑与求解器：
+
+- **自适应单调笼（Adaptive Monotonic Cage）+ 1:1 零 T-junction 焊接**：把正面人脸切分成左眼、右眼和嘴三个 O-grid 区域加紧贴外围的轴对齐缓冲环，通过动态分割线随表情单调调整，并把嘴部水平分段设为单眼边分段的整两倍（`MOUTH_HORIZ_SEGS = 2 * EYE_EDGE_SEGS`），让下方嘴部区域与上方左右眼底部边界顶点 1:1 焊接，消除 T-junction 和极端表情下的面片翻折；再配合 `head_front_planar_uv` 动态平面重投影，在零拉伸像素贴图上达到等价实时 Boolean 的效果。
+- **统一语义与程序化器官**：对齐 `EyePose`（`open` 覆盖 `[-1, 1]` 闭眼到 `2×2` 极限、`close_level` 随瞳孔追踪）、`MouthPose`（10 点双 B-Bone 嘴唇、独立下巴的 `Jaw` 与牙齿/牙龈遮挡修正）以及 52 通道 ARKit BlendShape 映射，同时补齐了 `10×10` Coons 曲面眼白（`EyeWhite`）、封闭 3D 口腔内腔、U 形牙弓与连续平滑舌体。
+
+## 其他零碎进展
+
+- **协议与生态许可证统一**：`MoziToolKit/libmozitoolkit`（`7dc8f28`）、`MoziToolKit/MoziToolKit`（`01e980c`）以及 `MoziToolKit/yefira`（`387bb1b`）统一迁移至 `AGPL-3.0-or-later` 并附带 Section 7 附加条款（`ADDITIONAL_TERMS.md`）。
+- **构建与发布细节修复**：`libmozitoolkit` 进一步调整了 Cargo profile 与 CI 缓存策略（`1bc3fd0`）并修复 `build_wheels.py` 里未定义的 `LIB_ROOT` 引用（`659559c`）；`MoziToolKit` 整理发布了 `2.0.0-beta.3` Changelog（`b23b117`）。
+
+## 下周计划与遗留问题
+
+- 继续打磨 `mtk-gui` 多窗口宿主与异步引导在大型 modded 存档和 Windows/macOS 实机下的生命周期与崩溃恢复链路，并把更多侧栏辅助面板迁入 `mtk-gui-core`。
+- 在真实 Linux 无头环境下验证 `agy-server` 的 systemd 部署、`--enable_sidecars` 兼容矩阵与远程 WebSocket 长连接稳定性。
